@@ -1,0 +1,20 @@
+{
+  "version": "0.1.1-preliminary",
+  "platform": "Windows x64",
+  "artifacts": [
+    {
+      "filename": "MeshToCAD-0.1.1-preliminary-portable-Windows-x64.zip",
+      "bytes": 299376418,
+      "sha256": "6e119fdec61dff45713c9d1105bcc699f66d9f8bc333042215b4098efe490541"
+    },
+    {
+      "filename": "MeshToCAD-0.1.1-preliminary-third-party-sources.zip",
+      "bytes": 136317923,
+      "sha256": "4834f58e3d4e8ca4f9b00e611450b921e23b1765f3aad8f5e2a566c58626a454"
+    }
+  ],
+  "site": "https://mesh-to-cad.camchatt.chatgpt.site/",
+  "site_source_commit": "0dba24663088dfaecb7cd4097baa7979a5a16cb3",
+  "site_version": 13,
+  "site_project_id": "appgprj_6b124541bd5c81919e6c34d17e731adf"
+}

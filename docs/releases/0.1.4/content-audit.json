@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "files": 1490,
+  "unpacked_bytes": 638957459,
+  "executable_sha256": "bc45d61af8e2fab243db82a5b86772319bd0af1c24829717aabc5a9ac28beecc",
+  "compiled_custom_modules": [
+    "converter_app.atomic_json",
+    "converter_app.config",
+    "converter_app.desktop",
+    "converter_app.mesh_routes",
+    "converter_app.services.mesh_jobs",
+    "recovery.browser_worker",
+    "recovery.convert",
+    "recovery.mesh_import",
+    "recovery.mesh_repair",
+    "recovery.occ_tools",
+    "recovery.support_join",
+    "recovery.surface_proxy",
+    "recovery.topology_audit",
+    "recovery.validation"
+  ],
+  "custom_implementation_bytecode": [],
+  "bundled_upstream_archives_verified": 11,
+  "failures": [],
+  "limit": "Content gate and native compilation raise inspection effort; they do not guarantee secrecy."
+}

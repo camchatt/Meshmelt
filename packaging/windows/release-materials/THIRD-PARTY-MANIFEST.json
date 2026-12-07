@@ -1,0 +1,1568 @@
+{
+  "python": [
+    {
+      "name": "altgraph",
+      "version": "0.17.5",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "licenses\\python\\altgraph\\altgraph-0.17.5.dist-info\\LICENSE"
+      ]
+    },
+    {
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "license_expression": "MIT",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\annotated-doc\\annotated_doc-0.0.7.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "license_expression": "MIT",
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "licenses\\python\\annotated-types\\annotated_types-0.8.0.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "license_expression": "MIT",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\anyio\\anyio-4.16.0.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "cadquery-ocp",
+      "version": "7.8.1.1.post1",
+      "license_expression": null,
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\cadquery-ocp\\cadquery_ocp\\LICENSE"
+      ]
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "license_expression": "BSD-3-Clause",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\click\\click-8.5.1.dist-info\\licenses\\LICENSE.txt"
+      ]
+    },
+    {
+      "name": "contourpy",
+      "version": "1.4.0",
+      "license_expression": "BSD-3-Clause",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\contourpy\\contourpy-1.4.0.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "cycler",
+      "version": "0.12.1",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "licenses\\python\\cycler\\cycler-0.12.1.dist-info\\LICENSE"
+      ]
+    },
+    {
+      "name": "fastapi",
+      "version": "0.165.1",
+      "license_expression": "MIT",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\fastapi\\fastapi-0.165.1.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "fonttools",
+      "version": "4.69.1",
+      "license_expression": null,
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\fonttools\\fonttools-4.69.1.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\fonttools\\fonttools-4.69.1.dist-info\\licenses\\LICENSE.external"
+      ]
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "licenses\\python\\h11\\h11-0.16.0.dist-info\\licenses\\LICENSE.txt"
+      ]
+    },
+    {
+      "name": "idna",
+      "version": "3.21",
+      "license_expression": "BSD-3-Clause",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\idna\\idna-3.21.dist-info\\licenses\\LICENSE.md"
+      ]
+    },
+    {
+      "name": "kiwisolver",
+      "version": "1.5.1",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "licenses\\python\\kiwisolver\\kiwisolver-1.5.1.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "libigl",
+      "version": "2.6.3",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+      ],
+      "license_files": [
+        "licenses\\python\\libigl\\libigl-2.6.3.dist-info\\licenses\\LICENSE.GPL",
+        "licenses\\python\\libigl\\libigl-2.6.3.dist-info\\licenses\\LICENSE.MPL2",
+        "licenses\\python\\libigl\\share\\doc\\libigl\\LICENSE.txt"
+      ]
+    },
+    {
+      "name": "lxml",
+      "version": "6.2.1",
+      "license_expression": null,
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\lxml\\lxml-6.2.1.dist-info\\licenses\\LICENSE.txt",
+        "licenses\\python\\lxml\\lxml-6.2.1.dist-info\\licenses\\LICENSES.txt"
+      ]
+    },
+    {
+      "name": "matplotlib",
+      "version": "3.11.2",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: Python Software Foundation License"
+      ],
+      "license_files": [
+        "licenses\\python\\matplotlib\\matplotlib-3.11.2.dist-info\\LICENSE",
+        "licenses\\python\\matplotlib\\matplotlib\\mpl-data\\fonts\\ttf\\LICENSE_DEJAVU",
+        "licenses\\python\\matplotlib\\matplotlib\\mpl-data\\fonts\\ttf\\LICENSE_STIX"
+      ]
+    },
+    {
+      "name": "mesh2cad",
+      "version": "0.1.0",
+      "license_expression": null,
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\mesh2cad\\mesh2cad-0.1.0.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "networkx",
+      "version": "3.7",
+      "license_expression": "BSD-3-Clause",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\networkx\\networkx-3.7.dist-info\\licenses\\LICENSE.txt"
+      ]
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.5",
+      "license_expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\LICENSE.txt",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\_core\\include\\numpy\\libdivide\\LICENSE.txt",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\_core\\src\\common\\pythoncapi-compat\\COPYING",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\_core\\src\\highway\\LICENSE",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\_core\\src\\multiarray\\dragon4_LICENSE.txt",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\_core\\src\\npysort\\x86-simd-sort\\LICENSE.md",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\_core\\src\\umath\\svml\\LICENSE",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\fft\\pocketfft\\LICENSE.md",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\linalg\\lapack_lite\\LICENSE.txt",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\ma\\LICENSE",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\random\\LICENSE.md",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\random\\src\\distributions\\LICENSE.md",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\random\\src\\mt19937\\LICENSE.md",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\random\\src\\pcg64\\LICENSE.md",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\random\\src\\philox\\LICENSE.md",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\random\\src\\sfc64\\LICENSE.md",
+        "licenses\\python\\numpy\\numpy-2.5.5.dist-info\\licenses\\numpy\\random\\src\\splitmix64\\LICENSE.md",
+        "licenses\\python\\numpy\\numpy\\_core\\include\\numpy\\random\\LICENSE.txt",
+        "licenses\\python\\numpy\\numpy\\ma\\LICENSE",
+        "licenses\\python\\numpy\\numpy\\random\\LICENSE.md"
+      ]
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.45.3",
+      "license_expression": "Apache-2.0",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\opentelemetry-api\\opentelemetry_api-1.45.3.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "license_expression": "Apache-2.0 OR BSD-2-Clause",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\packaging\\packaging-26.4.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\packaging\\packaging-26.4.dist-info\\licenses\\LICENSE.APACHE",
+        "licenses\\python\\packaging\\packaging-26.4.dist-info\\licenses\\LICENSE.BSD"
+      ]
+    },
+    {
+      "name": "pefile",
+      "version": "2024.8.26",
+      "license_expression": null,
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\pefile\\pefile-2024.8.26.dist-info\\LICENSE"
+      ]
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "license_expression": "MIT-CMU",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\pillow\\pillow-13.0.0.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "pip",
+      "version": "25.0.1",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "licenses\\python\\pip\\pip-25.0.1.dist-info\\LICENSE.txt"
+      ]
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "license_expression": "MIT",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\pydantic\\pydantic-2.14.4.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "license_expression": "MIT",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\pydantic_core\\pydantic_core-2.50.5.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "pyinstaller",
+      "version": "6.22.3",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: GNU General Public License v2 (GPLv2)"
+      ],
+      "license_files": [
+        "licenses\\python\\pyinstaller\\pyinstaller-6.22.3.dist-info\\licenses\\COPYING.txt"
+      ]
+    },
+    {
+      "name": "pyinstaller-hooks-contrib",
+      "version": "2026.10",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: Apache Software License",
+        "License :: OSI Approved :: GNU General Public License v2 (GPLv2)"
+      ],
+      "license_files": [
+        "licenses\\python\\pyinstaller-hooks-contrib\\pyinstaller_hooks_contrib-2026.10.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "pyparsing",
+      "version": "3.3.3",
+      "license_expression": "MIT",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\pyparsing\\pyparsing-3.3.3.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "python-dateutil",
+      "version": "4.0.0",
+      "license_expression": "BSD-3-Clause",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\python-dateutil\\python_dateutil-4.0.0.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.34",
+      "license_expression": "Apache-2.0",
+      "license_classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "license_files": [
+        "licenses\\python\\python-multipart\\python_multipart-0.0.34.dist-info\\licenses\\LICENSE.txt"
+      ]
+    },
+    {
+      "name": "pywin32-ctypes",
+      "version": "0.2.3",
+      "license_expression": null,
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\pywin32-ctypes\\pywin32_ctypes-0.2.3.dist-info\\LICENSE.txt"
+      ]
+    },
+    {
+      "name": "scipy",
+      "version": "1.18.1",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "licenses\\python\\scipy\\scipy-1.18.1.dist-info\\LICENSE.txt",
+        "licenses\\python\\scipy\\scipy\\_lib\\_uarray\\LICENSE",
+        "licenses\\python\\scipy\\scipy\\fft\\_duccfft\\LICENSE.md",
+        "licenses\\python\\scipy\\scipy\\integrate\\LICENSE_DOP",
+        "licenses\\python\\scipy\\scipy\\spatial\\qhull_src\\COPYING_QHULL.txt"
+      ]
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1",
+      "license_expression": "MIT",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\setuptools\\setuptools-84.2.1.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\autocommand-2.2.2.dist-info\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\backports.tarfile-1.2.0.dist-info\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\jaraco.text-4.0.0.dist-info\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\jaraco_context-6.1.0.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\jaraco_functools-4.4.0.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\more_itertools-10.8.0.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\packaging-26.3.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\packaging-26.3.dist-info\\licenses\\LICENSE.APACHE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\packaging-26.3.dist-info\\licenses\\LICENSE.BSD",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\platformdirs-4.4.0.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\tomli-2.4.0.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\wheel-0.46.3.dist-info\\licenses\\LICENSE.txt",
+        "licenses\\python\\setuptools\\setuptools\\_vendor\\zipp-3.23.0.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\setuptools\\setuptools\\config\\NOTICE",
+        "licenses\\python\\setuptools\\setuptools\\config\\_validate_pyproject\\NOTICE"
+      ]
+    },
+    {
+      "name": "starlette",
+      "version": "1.10.0",
+      "license_expression": "BSD-3-Clause",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\starlette\\starlette-1.10.0.dist-info\\licenses\\LICENSE.md"
+      ]
+    },
+    {
+      "name": "trimesh",
+      "version": "5.2.2",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "licenses\\python\\trimesh\\trimesh-5.2.2.dist-info\\licenses\\LICENSE.md"
+      ]
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "license_expression": "PSF-2.0",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\typing_extensions\\typing_extensions-4.16.0.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "license_expression": "MIT",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\typing-inspection\\typing_inspection-0.4.5.dist-info\\licenses\\LICENSE"
+      ]
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6",
+      "license_expression": null,
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\tzdata\\tzdata-2026.6.dist-info\\licenses\\LICENSE",
+        "licenses\\python\\tzdata\\tzdata-2026.6.dist-info\\licenses\\licenses\\LICENSE_APACHE"
+      ]
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.55.0",
+      "license_expression": "BSD-3-Clause",
+      "license_classifiers": [],
+      "license_files": [
+        "licenses\\python\\uvicorn\\uvicorn-0.55.0.dist-info\\licenses\\LICENSE.md"
+      ]
+    },
+    {
+      "name": "vtk",
+      "version": "9.3.1",
+      "license_expression": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "licenses\\python\\vtk\\vtk-9.3.1.dist-info\\LICENSE"
+      ]
+    }
+  ],
+  "javascript": [
+    {
+      "name": "base64-js",
+      "version": "1.5.1",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\base64-js\\LICENSE"
+      ]
+    },
+    {
+      "name": "baseline-browser-mapping",
+      "version": "2.11.25",
+      "license": "Apache-2.0",
+      "license_files": [
+        "licenses\\javascript\\baseline-browser-mapping\\LICENSE.txt"
+      ]
+    },
+    {
+      "name": "bidi-js",
+      "version": "1.1.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\bidi-js\\LICENSE.txt"
+      ]
+    },
+    {
+      "name": "browserslist",
+      "version": "4.29.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\browserslist\\LICENSE"
+      ]
+    },
+    {
+      "name": "buffer",
+      "version": "6.0.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\buffer\\LICENSE"
+      ]
+    },
+    {
+      "name": "camera-controls",
+      "version": "3.1.2",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\camera-controls\\LICENSE"
+      ]
+    },
+    {
+      "name": "caniuse-lite",
+      "version": "1.0.30001810",
+      "license": "CC-BY-4.0",
+      "license_files": [
+        "licenses\\javascript\\caniuse-lite\\LICENSE"
+      ]
+    },
+    {
+      "name": "convert-source-map",
+      "version": "2.0.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\convert-source-map\\LICENSE"
+      ]
+    },
+    {
+      "name": "cross-env",
+      "version": "7.0.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\cross-env\\LICENSE"
+      ]
+    },
+    {
+      "name": "cross-spawn",
+      "version": "7.0.6",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\cross-spawn\\LICENSE"
+      ]
+    },
+    {
+      "name": "csstype",
+      "version": "3.2.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\csstype\\LICENSE"
+      ]
+    },
+    {
+      "name": "debug",
+      "version": "4.4.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\debug\\LICENSE"
+      ]
+    },
+    {
+      "name": "detect-gpu",
+      "version": "5.0.70",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\detect-gpu\\LICENSE"
+      ]
+    },
+    {
+      "name": "draco3d",
+      "version": "1.5.7",
+      "license": "Apache-2.0",
+      "license_files": [],
+      "included_in_frontend_bundle": false,
+      "inclusion_evidence": "Release Vite sourcemap module inventory, retained in private release validation."
+    },
+    {
+      "name": "electron-to-chromium",
+      "version": "1.5.431",
+      "license": "ISC",
+      "license_files": [
+        "licenses\\javascript\\electron-to-chromium\\LICENSE"
+      ]
+    },
+    {
+      "name": "esbuild",
+      "version": "0.25.12",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\esbuild\\LICENSE.md"
+      ]
+    },
+    {
+      "name": "escalade",
+      "version": "3.2.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\escalade\\license"
+      ]
+    },
+    {
+      "name": "fdir",
+      "version": "6.5.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\fdir\\LICENSE"
+      ]
+    },
+    {
+      "name": "fflate",
+      "version": "0.8.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\fflate\\LICENSE"
+      ]
+    },
+    {
+      "name": "gensync",
+      "version": "1.0.0-beta.2",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\gensync\\LICENSE"
+      ]
+    },
+    {
+      "name": "glsl-noise",
+      "version": "0.0.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\glsl-noise\\LICENSE"
+      ]
+    },
+    {
+      "name": "hls.js",
+      "version": "1.7.3",
+      "license": "Apache-2.0",
+      "license_files": [
+        "licenses\\javascript\\hls.js\\LICENSE"
+      ]
+    },
+    {
+      "name": "ieee754",
+      "version": "1.2.1",
+      "license": "BSD-3-Clause",
+      "license_files": [
+        "licenses\\javascript\\ieee754\\LICENSE"
+      ]
+    },
+    {
+      "name": "immediate",
+      "version": "3.0.6",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\immediate\\LICENSE.txt"
+      ]
+    },
+    {
+      "name": "is-promise",
+      "version": "2.2.2",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\is-promise\\LICENSE"
+      ]
+    },
+    {
+      "name": "isexe",
+      "version": "2.0.0",
+      "license": "ISC",
+      "license_files": [
+        "licenses\\javascript\\isexe\\LICENSE"
+      ]
+    },
+    {
+      "name": "its-fine",
+      "version": "2.0.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\its-fine\\LICENSE"
+      ]
+    },
+    {
+      "name": "js-tokens",
+      "version": "4.0.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\js-tokens\\LICENSE"
+      ]
+    },
+    {
+      "name": "jsesc",
+      "version": "3.1.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\jsesc\\LICENSE-MIT.txt"
+      ]
+    },
+    {
+      "name": "json5",
+      "version": "2.2.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\json5\\LICENSE.md"
+      ]
+    },
+    {
+      "name": "lie",
+      "version": "3.3.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\lie\\license.md"
+      ]
+    },
+    {
+      "name": "lru-cache",
+      "version": "5.1.1",
+      "license": "ISC",
+      "license_files": [
+        "licenses\\javascript\\lru-cache\\LICENSE"
+      ]
+    },
+    {
+      "name": "maath",
+      "version": "0.10.8",
+      "license": "MIT",
+      "license_files": [],
+      "included_in_frontend_bundle": false,
+      "inclusion_evidence": "Release Vite sourcemap module inventory, retained in private release validation."
+    },
+    {
+      "name": "meshline",
+      "version": "3.3.1",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\meshline\\LICENSE"
+      ]
+    },
+    {
+      "name": "meshoptimizer",
+      "version": "0.18.1",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\meshoptimizer\\LICENSE.md"
+      ]
+    },
+    {
+      "name": "ms",
+      "version": "2.1.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\ms\\license.md"
+      ]
+    },
+    {
+      "name": "nanoid",
+      "version": "3.3.19",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\nanoid\\LICENSE"
+      ]
+    },
+    {
+      "name": "node-releases",
+      "version": "2.0.56",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\node-releases\\LICENSE"
+      ]
+    },
+    {
+      "name": "path-key",
+      "version": "3.1.1",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\path-key\\license"
+      ]
+    },
+    {
+      "name": "picocolors",
+      "version": "1.1.1",
+      "license": "ISC",
+      "license_files": [
+        "licenses\\javascript\\picocolors\\LICENSE"
+      ]
+    },
+    {
+      "name": "picomatch",
+      "version": "4.0.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\picomatch\\LICENSE"
+      ]
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.28",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\postcss\\LICENSE"
+      ]
+    },
+    {
+      "name": "potpack",
+      "version": "1.0.2",
+      "license": "ISC",
+      "license_files": [
+        "licenses\\javascript\\potpack\\LICENSE"
+      ]
+    },
+    {
+      "name": "promise-worker-transferable",
+      "version": "1.0.4",
+      "license": "Apache-2.0",
+      "license_files": [
+        "licenses\\javascript\\promise-worker-transferable\\LICENSE"
+      ]
+    },
+    {
+      "name": "react",
+      "version": "19.2.4",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\react\\LICENSE"
+      ]
+    },
+    {
+      "name": "react-dom",
+      "version": "19.2.4",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\react-dom\\LICENSE"
+      ]
+    },
+    {
+      "name": "react-refresh",
+      "version": "0.17.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\react-refresh\\LICENSE"
+      ]
+    },
+    {
+      "name": "react-use-measure",
+      "version": "2.1.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\react-use-measure\\LICENSE"
+      ]
+    },
+    {
+      "name": "require-from-string",
+      "version": "2.0.2",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\require-from-string\\license"
+      ]
+    },
+    {
+      "name": "rollup",
+      "version": "4.63.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\rollup\\LICENSE.md"
+      ]
+    },
+    {
+      "name": "scheduler",
+      "version": "0.27.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\scheduler\\LICENSE"
+      ]
+    },
+    {
+      "name": "semver",
+      "version": "6.3.1",
+      "license": "ISC",
+      "license_files": [
+        "licenses\\javascript\\semver\\LICENSE"
+      ]
+    },
+    {
+      "name": "shebang-command",
+      "version": "2.0.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\shebang-command\\license"
+      ]
+    },
+    {
+      "name": "shebang-regex",
+      "version": "3.0.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\shebang-regex\\license"
+      ]
+    },
+    {
+      "name": "source-map-js",
+      "version": "1.2.1",
+      "license": "BSD-3-Clause",
+      "license_files": [
+        "licenses\\javascript\\source-map-js\\LICENSE"
+      ]
+    },
+    {
+      "name": "stats-gl",
+      "version": "2.4.2",
+      "license": "MIT",
+      "license_files": [],
+      "included_in_frontend_bundle": false,
+      "inclusion_evidence": "Release Vite sourcemap module inventory, retained in private release validation."
+    },
+    {
+      "name": "stats.js",
+      "version": "0.17.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\stats.js\\LICENSE"
+      ]
+    },
+    {
+      "name": "suspend-react",
+      "version": "0.1.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\suspend-react\\LICENSE"
+      ]
+    },
+    {
+      "name": "three",
+      "version": "0.175.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\three\\LICENSE"
+      ]
+    },
+    {
+      "name": "three-mesh-bvh",
+      "version": "0.8.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\three-mesh-bvh\\LICENSE"
+      ]
+    },
+    {
+      "name": "three-stdlib",
+      "version": "2.36.1",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\three-stdlib\\LICENSE"
+      ]
+    },
+    {
+      "name": "tinyglobby",
+      "version": "0.2.17",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\tinyglobby\\LICENSE"
+      ]
+    },
+    {
+      "name": "troika-three-text",
+      "version": "0.52.5",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\troika-three-text\\LICENSE"
+      ]
+    },
+    {
+      "name": "troika-three-utils",
+      "version": "0.52.5",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\troika-three-utils\\LICENSE"
+      ]
+    },
+    {
+      "name": "troika-worker-utils",
+      "version": "0.52.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\troika-worker-utils\\LICENSE"
+      ]
+    },
+    {
+      "name": "tunnel-rat",
+      "version": "0.1.2",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\tunnel-rat\\LICENSE"
+      ]
+    },
+    {
+      "name": "typescript",
+      "version": "5.8.3",
+      "license": "Apache-2.0",
+      "license_files": [
+        "licenses\\javascript\\typescript\\LICENSE.txt",
+        "licenses\\javascript\\typescript\\ThirdPartyNoticeText.txt"
+      ]
+    },
+    {
+      "name": "update-browserslist-db",
+      "version": "1.3.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\update-browserslist-db\\LICENSE"
+      ]
+    },
+    {
+      "name": "use-sync-external-store",
+      "version": "1.7.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\use-sync-external-store\\LICENSE"
+      ]
+    },
+    {
+      "name": "utility-types",
+      "version": "3.11.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\utility-types\\LICENSE"
+      ]
+    },
+    {
+      "name": "vite",
+      "version": "6.4.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\vite\\LICENSE.md"
+      ]
+    },
+    {
+      "name": "webgl-constants",
+      "version": "1.1.1",
+      "license": null,
+      "license_files": [
+        "licenses\\javascript\\webgl-constants\\LICENSE"
+      ]
+    },
+    {
+      "name": "webgl-sdf-generator",
+      "version": "1.1.1",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\webgl-sdf-generator\\LICENSE.txt"
+      ]
+    },
+    {
+      "name": "which",
+      "version": "2.0.2",
+      "license": "ISC",
+      "license_files": [
+        "licenses\\javascript\\which\\LICENSE"
+      ]
+    },
+    {
+      "name": "yallist",
+      "version": "3.1.1",
+      "license": "ISC",
+      "license_files": [
+        "licenses\\javascript\\yallist\\LICENSE"
+      ]
+    },
+    {
+      "name": "zustand",
+      "version": "5.0.15",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\zustand\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/code-frame",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_code-frame\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/compat-data",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_compat-data\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/core",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_core\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/generator",
+      "version": "7.29.8",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_generator\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/helper-compilation-targets",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_helper-compilation-targets\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/helper-globals",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_helper-globals\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/helper-module-imports",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_helper-module-imports\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/helper-module-transforms",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_helper-module-transforms\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/helper-plugin-utils",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_helper-plugin-utils\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/helper-string-parser",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_helper-string-parser\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/helper-validator-identifier",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_helper-validator-identifier\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/helper-validator-option",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_helper-validator-option\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/helpers",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_helpers\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/parser",
+      "version": "7.29.8",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_parser\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/plugin-transform-react-jsx-self",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_plugin-transform-react-jsx-self\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/plugin-transform-react-jsx-source",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_plugin-transform-react-jsx-source\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_runtime\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/template",
+      "version": "7.29.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_template\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/traverse",
+      "version": "7.29.8",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_traverse\\LICENSE"
+      ]
+    },
+    {
+      "name": "@babel/types",
+      "version": "7.29.8",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@babel_types\\LICENSE"
+      ]
+    },
+    {
+      "name": "@esbuild/win32-x64",
+      "version": "0.25.12",
+      "license": "MIT",
+      "license_files": []
+    },
+    {
+      "name": "@jridgewell/gen-mapping",
+      "version": "0.3.13",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@jridgewell_gen-mapping\\LICENSE"
+      ]
+    },
+    {
+      "name": "@jridgewell/remapping",
+      "version": "2.3.5",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@jridgewell_remapping\\LICENSE"
+      ]
+    },
+    {
+      "name": "@jridgewell/resolve-uri",
+      "version": "3.1.2",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@jridgewell_resolve-uri\\LICENSE"
+      ]
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@jridgewell_sourcemap-codec\\LICENSE"
+      ]
+    },
+    {
+      "name": "@jridgewell/trace-mapping",
+      "version": "0.3.31",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@jridgewell_trace-mapping\\LICENSE"
+      ]
+    },
+    {
+      "name": "@mediapipe/tasks-vision",
+      "version": "0.10.17",
+      "license": "Apache-2.0",
+      "license_files": [],
+      "included_in_frontend_bundle": false,
+      "inclusion_evidence": "Release Vite sourcemap module inventory, retained in private release validation."
+    },
+    {
+      "name": "@monogrid/gainmap-js",
+      "version": "3.4.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@monogrid_gainmap-js\\LICENSE"
+      ]
+    },
+    {
+      "name": "@react-three/drei",
+      "version": "10.7.8",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@react-three_drei\\LICENSE"
+      ]
+    },
+    {
+      "name": "@react-three/fiber",
+      "version": "9.7.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses/javascript/@react-three_fiber/LICENSE"
+      ]
+    },
+    {
+      "name": "@rolldown/pluginutils",
+      "version": "1.0.0-beta.27",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@rolldown_pluginutils\\LICENSE"
+      ]
+    },
+    {
+      "name": "@rollup/rollup-win32-x64-gnu",
+      "version": "4.63.3",
+      "license": "MIT",
+      "license_files": []
+    },
+    {
+      "name": "@rollup/rollup-win32-x64-msvc",
+      "version": "4.63.3",
+      "license": "MIT",
+      "license_files": []
+    },
+    {
+      "name": "@tweenjs/tween.js",
+      "version": "23.1.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@tweenjs_tween.js\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/babel__core",
+      "version": "7.20.5",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_babel__core\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/babel__generator",
+      "version": "7.27.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_babel__generator\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/babel__template",
+      "version": "7.4.4",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_babel__template\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/babel__traverse",
+      "version": "7.28.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_babel__traverse\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/draco3d",
+      "version": "1.4.10",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_draco3d\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/estree",
+      "version": "1.0.9",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_estree\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/offscreencanvas",
+      "version": "2019.7.3",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_offscreencanvas\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/react",
+      "version": "19.3.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_react\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "19.3.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_react-dom\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/react-reconciler",
+      "version": "0.28.9",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_react-reconciler\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/stats.js",
+      "version": "0.17.4",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_stats.js\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/three",
+      "version": "0.175.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_three\\LICENSE"
+      ]
+    },
+    {
+      "name": "@types/webxr",
+      "version": "0.5.24",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@types_webxr\\LICENSE"
+      ]
+    },
+    {
+      "name": "@use-gesture/core",
+      "version": "10.3.1",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@use-gesture_core\\LICENSE"
+      ]
+    },
+    {
+      "name": "@use-gesture/react",
+      "version": "10.3.1",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@use-gesture_react\\LICENSE"
+      ]
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "version": "4.7.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\@vitejs_plugin-react\\LICENSE"
+      ]
+    },
+    {
+      "name": "@webgpu/types",
+      "version": "0.1.72",
+      "license": "BSD-3-Clause",
+      "license_files": [
+        "licenses\\javascript\\@webgpu_types\\LICENSE"
+      ]
+    },
+    {
+      "name": "three",
+      "version": "0.170.0",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\three\\LICENSE"
+      ]
+    },
+    {
+      "name": "fflate",
+      "version": "0.6.11",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\fflate\\LICENSE"
+      ]
+    },
+    {
+      "name": "zustand",
+      "version": "4.5.7",
+      "license": "MIT",
+      "license_files": [
+        "licenses\\javascript\\zustand\\LICENSE"
+      ]
+    }
+  ],
+  "source_archives": [
+    {
+      "file": "OCCT-V7_8_1.zip",
+      "url": "https://codeload.github.com/Open-Cascade-SAS/OCCT/zip/refs/tags/V7_8_1",
+      "bytes": 67234793,
+      "sha256": "05e1fc2d8d14acecb3c2fcfd962255f1eb35b384d5b5619d516eef329131f3db"
+    },
+    {
+      "file": "OCP-7.8.1.1.zip",
+      "url": "https://codeload.github.com/CadQuery/OCP/zip/refs/tags/7.8.1.1",
+      "bytes": 10631089,
+      "sha256": "7873a3fc3c6ce8ea90bb679b2675381acd4661e2cad0c2dd709ccbcfd096ecf2"
+    },
+    {
+      "file": "libigl-2.6.3.tar.gz",
+      "url": "https://files.pythonhosted.org/packages/5c/41/8b04eb112af0579790af6a04f7d0ffc9be6827ce44e99495d30c6820e1fc/libigl-2.6.3.tar.gz",
+      "bytes": 41273089,
+      "sha256": "e2a3ff17b88cae728cb60ea63850131315bb661045a8642db73aea98c91486ab"
+    },
+    {
+      "file": "FreeImage3180.zip",
+      "url": "https://downloads.sourceforge.net/freeimage/FreeImage3180.zip",
+      "bytes": 7415716,
+      "sha256": "f41379682f9ada94ea7b34fe86bf9ee00935a3147be41b6569c9605a53e438fd"
+    },
+    {
+      "file": "libigl-f68f01c23ac82351e2543ce8c529b6d4c89fdf16.zip",
+      "url": "https://codeload.github.com/libigl/libigl/zip/f68f01c23ac82351e2543ce8c529b6d4c89fdf16",
+      "bytes": 2386162,
+      "sha256": "4ea8d51966c4f55f33fa4f36e42aa37dee8b3f00308f83866fc3681c3d15af1f"
+    },
+    {
+      "file": "eigen-3.4.0.tar.gz",
+      "url": "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz",
+      "bytes": 2705005,
+      "sha256": "8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72"
+    },
+    {
+      "file": "nanobind-v2.7.0.zip",
+      "url": "https://codeload.github.com/wjakob/nanobind/zip/refs/tags/v2.7.0",
+      "bytes": 1017446,
+      "sha256": "3cadbd08fdf07101d70467adbf9e9a203287519869af6bce1f2ab65df3caafc7"
+    },
+    {
+      "file": "freetype-VER-2-12-1.zip",
+      "url": "https://codeload.github.com/freetype/freetype/zip/refs/tags/VER-2-12-1",
+      "bytes": 2935389,
+      "sha256": "4d8b843452260bc88257eb2f111f16bd25de3369afcb7f5971bdf8cb08a8ca39"
+    },
+    {
+      "file": "LibRaw-0.21.3-github.tar.gz",
+      "url": "https://codeload.github.com/LibRaw/LibRaw/tar.gz/refs/tags/0.21.3",
+      "bytes": 566017,
+      "sha256": "dc3d8b54e333d9d5441336049db255d14b27f19bd326a306cf5aea866806780a"
+    },
+    {
+      "file": "LibRaw-cmake-eb98e4325aef2ce85d2eb031c2ff18640ca616d3.tar.gz",
+      "url": "https://codeload.github.com/LibRaw/LibRaw-cmake/tar.gz/eb98e4325aef2ce85d2eb031c2ff18640ca616d3",
+      "bytes": 14063,
+      "sha256": "3cd218bf6d1254de86e27269541277fbfc5bae57a9002ce0b46fbe2a97088b43"
+    },
+    {
+      "file": "ocp-build-system-473331b00f8d64ae1a728eb657f34a4dc88e85cf.zip",
+      "url": "https://codeload.github.com/CadQuery/ocp-build-system/zip/473331b00f8d64ae1a728eb657f34a4dc88e85cf",
+      "bytes": 76796,
+      "sha256": "ba80a7b82507181f28f2045026f08a9db6fe8bd88915294d8b8a2073aa06284c"
+    }
+  ],
+  "libigl_scope": "Only igl.pyigl_core (MPL-2.0) is included. igl.copyleft, restricted triangle, embree and other optional module binaries are excluded.",
+  "native_build_provenance": {
+    "library": "LibRaw 0.21.3",
+    "upstream_package": "conda-forge/win-64/libraw-0.21.3-h0f5434b_0.conda",
+    "package_sha256": "0d2610b684cd8712bdcf0873b17b1fa3d7ce1105550264b7fd91b184a00d1a28",
+    "bundled_dll": "raw-a565ff1576d800bc9e48748096dd9e2a.dll",
+    "bundled_dll_sha256": "9c294a95d2a2342a23c070865b1294393ff79084b6a8d5617943b4eb067d8cbe",
+    "bundled_and_original_PE_text_sha256": "26025d08de7e21b05490de198ca497b424a5af775333796229c62ad40aa236dc",
+    "comparison": "Executable .text section matches byte for byte; delvewheel renames imported DLL dependencies in wheel packaging.",
+    "license_choice": "LGPL-2.1-only, matching the binary package license",
+    "recipe": "build-provenance/libraw/info/recipe/meta.yaml",
+    "ocp_build_recipe": "ocp-build-system commit 473331b00f8d64ae1a728eb657f34a4dc88e85cf, release-date workflow for OCP 7.8.1.1; includes upstream OCCT patches."
+  }
+}

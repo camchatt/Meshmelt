@@ -1,0 +1,17 @@
+{
+  "version": "0.1.5",
+  "files": {
+    "windows": {
+      "available": true,
+      "bytes": 303333265,
+      "sha256": "b0b409ceb9e740a2a0acfc3c8b5a23753c00f9ed1f9b0b500a526b285f624825",
+      "url": "https://mesh-to-cad.camchatt.chatgpt.site/downloads/windows"
+    },
+    "sources": {
+      "available": true,
+      "bytes": 136317923,
+      "url": "https://mesh-to-cad.camchatt.chatgpt.site/downloads/sources"
+    }
+  },
+  "coffeeUrl": null
+}

@@ -1,0 +1,12 @@
+{
+  "library": "LibRaw 0.21.3",
+  "upstream_package": "conda-forge/win-64/libraw-0.21.3-h0f5434b_0.conda",
+  "package_sha256": "0d2610b684cd8712bdcf0873b17b1fa3d7ce1105550264b7fd91b184a00d1a28",
+  "bundled_dll": "raw-a565ff1576d800bc9e48748096dd9e2a.dll",
+  "bundled_dll_sha256": "9c294a95d2a2342a23c070865b1294393ff79084b6a8d5617943b4eb067d8cbe",
+  "bundled_and_original_PE_text_sha256": "26025d08de7e21b05490de198ca497b424a5af775333796229c62ad40aa236dc",
+  "comparison": "Executable .text section matches byte for byte; delvewheel renames imported DLL dependencies in wheel packaging.",
+  "license_choice": "LGPL-2.1-only, matching the binary package license",
+  "recipe": "build-provenance/libraw/info/recipe/meta.yaml",
+  "ocp_build_recipe": "ocp-build-system commit 473331b00f8d64ae1a728eb657f34a4dc88e85cf, release-date workflow for OCP 7.8.1.1; includes upstream OCCT patches."
+}

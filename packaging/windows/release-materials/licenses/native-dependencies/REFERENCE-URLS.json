@@ -1,0 +1,67 @@
+[
+  {
+    "file": "zlib-LICENSE.txt",
+    "license_reference_url": "https://raw.githubusercontent.com/madler/zlib/v1.3.1/LICENSE",
+    "bytes": 1002
+  },
+  {
+    "file": "zstd-LICENSE.txt",
+    "license_reference_url": "https://raw.githubusercontent.com/facebook/zstd/v1.5.6/LICENSE",
+    "bytes": 1549
+  },
+  {
+    "file": "libdeflate-COPYING.txt",
+    "license_reference_url": "https://raw.githubusercontent.com/ebiggers/libdeflate/v1.20/COPYING",
+    "bytes": 1052
+  },
+  {
+    "file": "libpng-LICENSE.txt",
+    "license_reference_url": "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.43/LICENSE",
+    "bytes": 5345
+  },
+  {
+    "file": "libjpeg-turbo-LICENSE.md",
+    "license_reference_url": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.0.2/LICENSE.md",
+    "bytes": 5213
+  },
+  {
+    "file": "libwebp-COPYING.txt",
+    "license_reference_url": "https://raw.githubusercontent.com/webmproject/libwebp/v1.3.2/COPYING",
+    "bytes": 1496
+  },
+  {
+    "file": "lcms2-COPYING.txt",
+    "license_reference_url": "https://raw.githubusercontent.com/mm2/Little-CMS/master/LICENSE",
+    "bytes": 1080
+  },
+  {
+    "file": "Lerc-LICENSE.txt",
+    "license_reference_url": "https://raw.githubusercontent.com/Esri/lerc/v4.0.0/LICENSE",
+    "bytes": 9198
+  },
+  {
+    "file": "OpenEXR-LICENSE.md",
+    "license_reference_url": "https://raw.githubusercontent.com/AcademySoftwareFoundation/openexr/v3.2.3/LICENSE.md",
+    "bytes": 1501
+  },
+  {
+    "file": "Imath-LICENSE.md",
+    "license_reference_url": "https://raw.githubusercontent.com/AcademySoftwareFoundation/Imath/v3.1.11/LICENSE.md",
+    "bytes": 1497
+  },
+  {
+    "file": "xz-COPYING.txt",
+    "license_reference_url": "https://raw.githubusercontent.com/tukaani-project/xz/v5.4.6/COPYING",
+    "bytes": 3347
+  },
+  {
+    "file": "libtiff-COPYRIGHT.txt",
+    "license_reference_url": "https://raw.githubusercontent.com/vadz/libtiff/master/COPYRIGHT",
+    "bytes": 1146
+  },
+  {
+    "file": "expat-COPYING.txt",
+    "license_reference_url": "https://raw.githubusercontent.com/libexpat/libexpat/R_2_6_2/expat/COPYING",
+    "bytes": 1144
+  }
+]

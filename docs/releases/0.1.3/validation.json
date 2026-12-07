@@ -1,0 +1,299 @@
+{
+  "version": "0.1.3-preliminary",
+  "source_sha256": "d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670",
+  "source_tests": {
+    "passed": true,
+    "count": 41,
+    "localhost_security_tests": 2
+  },
+  "source_run": {
+    "seconds": 129.20030869997572,
+    "faces": 563,
+    "step_bytes": 9629677,
+    "forward_max_mm": 0.044441596487197796,
+    "reverse_max_mm": 0.07724538743884324,
+    "acceptance": {
+      "valid_complete_solid": true,
+      "sampled_fidelity_within_target": false,
+      "has_recovered_curved_faces": true,
+      "source_topology_preserved": true,
+      "accepted": true,
+      "manifold_step_topology": true,
+      "exact_curve_on_surface_valid": false,
+      "native_curve_on_surface_within_bound": true,
+      "manifold_source_topology": true,
+      "source_immutable": true,
+      "user_dimensions_satisfied": true,
+      "thread_feature_evidence_supported": true
+    },
+    "warnings": [
+      "Smooth intent was selected: this inferred reconstruction does not match every STL facet within 0.01 mm. Full bidirectional and per-feature deviations are reported.",
+      "The exported rational STEP curves have a parameter-correspondence warning in OCCT exact checking. Every native pre-conversion edge/pcurve passed the separately reported 0.000001 mm numerical consistency bound. The raw exported exact-check flag remains false; this bound is not a manufacturing tolerance."
+    ],
+    "native_curve_consistency": {
+      "method": "OCCT GeomLib_CheckCurveOnSurface adaptive extrema for every nondegenerate face-edge use",
+      "numerical_bound_mm": 1e-06,
+      "numerical_bound_authority": "Internal serialization consistency bound, not manufacturing or mesh deviation tolerance.",
+      "edge_uses_checked": 2684,
+      "degenerate_uses_skipped": 1,
+      "all_checks_completed": true,
+      "max_distance_mm": 1.4002327195528022e-07,
+      "within_numerical_bound": true,
+      "geometry_modified": false,
+      "tolerance_annotations_updated": false
+    }
+  },
+  "flank_supports": [
+    {
+      "input_faces": 3,
+      "output_faces": 1,
+      "profile_landmark_range": [
+        0,
+        1,
+        2
+      ],
+      "exact_composition_identity_max_mm": 0.0,
+      "C1": {
+        "operation": "local_OCCT_profile_knot_removal",
+        "classification": "bounded C1 surface approximation",
+        "budget_mm": 5e-07,
+        "common_basis_control_hull_bound_mm": 3.769303123887122e-09,
+        "endpoint_max_mm": 3.66205343881779e-15,
+        "genuine_C1_profile": true,
+        "u_basis_unchanged": true,
+        "v_degree": 3,
+        "v_poles": 16,
+        "knot_operations": [
+          {
+            "v": 1.0,
+            "localized": true,
+            "parameter_half_width": 4.2971909451502545e-08
+          },
+          {
+            "v": 2.0,
+            "localized": true,
+            "parameter_half_width": 4.2971909451502545e-08
+          }
+        ]
+      }
+    },
+    {
+      "input_faces": 7,
+      "output_faces": 1,
+      "profile_landmark_range": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "exact_composition_identity_max_mm": 0.0,
+      "C1": {
+        "operation": "local_OCCT_profile_knot_removal",
+        "classification": "bounded C1 surface approximation",
+        "budget_mm": 5e-07,
+        "common_basis_control_hull_bound_mm": 1.2309808965219902e-09,
+        "endpoint_max_mm": 3.580361673049448e-15,
+        "genuine_C1_profile": true,
+        "u_basis_unchanged": true,
+        "v_degree": 3,
+        "v_poles": 40,
+        "knot_operations": [
+          {
+            "v": 1.0,
+            "localized": true,
+            "parameter_half_width": 3.86994370778124e-08
+          },
+          {
+            "v": 2.0,
+            "localized": true,
+            "parameter_half_width": 3.86994370778124e-08
+          },
+          {
+            "v": 3.0,
+            "localized": true,
+            "parameter_half_width": 3.86994370778124e-08
+          },
+          {
+            "v": 4.0,
+            "localized": true,
+            "parameter_half_width": 3.86994370778124e-08
+          },
+          {
+            "v": 5.0,
+            "localized": true,
+            "parameter_half_width": 3.86994370778124e-08
+          },
+          {
+            "v": 6.0,
+            "localized": true,
+            "parameter_half_width": 3.86994370778124e-08
+          }
+        ]
+      }
+    }
+  ],
+  "external_cad": {
+    "application": "Rhino 5",
+    "valid": true,
+    "solid": true,
+    "faces": 563,
+    "edges": 1348,
+    "long_surfaces": [
+      {
+        "kind": "falling_flank",
+        "poles": [
+          210,
+          40
+        ],
+        "degree": [
+          14,
+          3
+        ]
+      },
+      {
+        "kind": "crest",
+        "poles": [
+          210,
+          2
+        ],
+        "degree": [
+          14,
+          1
+        ]
+      },
+      {
+        "kind": "rising_flank",
+        "poles": [
+          210,
+          16
+        ],
+        "degree": [
+          14,
+          3
+        ]
+      }
+    ]
+  },
+  "frozen_release_verification": {
+    "standalone_smoke": "passed",
+    "both_plate_modes": "passed",
+    "bolt_sample_API": "passed; SHA and confirmed intent persisted",
+    "single_instance": "passed",
+    "malformed_worker": "passed",
+    "clean_shutdown": "passed",
+    "content_audit": {
+      "passed": true,
+      "files": 1471,
+      "bundled_upstream_archives_verified": 11,
+      "custom_implementation_bytecode": []
+    },
+    "utf8": {
+      "passed": true,
+      "utf8_assets_checked": 3
+    },
+    "license_bytes": {
+      "license_files_checked": 249,
+      "all_match_reviewed_materials": true
+    },
+    "actual_bolt": {
+      "launcher_environment": "Windows PATH only; PYTHONPATH/PYTHONHOME removed",
+      "total_prepare_convert_preview_seconds": 125.84664110001177,
+      "conversion_seconds": 110.96212869998999,
+      "source_sha256": "d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670",
+      "step_sha256": "5522864c4fe9d72231d9393182974963f256b110409243a3af1ea0242c6a90f0",
+      "step_bytes": 9629677,
+      "acceptance": {
+        "valid_complete_solid": true,
+        "sampled_fidelity_within_target": false,
+        "has_recovered_curved_faces": true,
+        "source_topology_preserved": true,
+        "accepted": true,
+        "manifold_step_topology": true,
+        "exact_curve_on_surface_valid": false,
+        "native_curve_on_surface_within_bound": true,
+        "manifold_source_topology": true,
+        "source_immutable": true,
+        "user_dimensions_satisfied": true,
+        "thread_feature_evidence_supported": true
+      },
+      "report_sections_exactly_equal": {
+        "acceptance": true,
+        "fidelity": true,
+        "feature_evidence": true,
+        "step_quality": true,
+        "native_curve_consistency": true,
+        "topology_audit": true,
+        "warnings": true,
+        "required_acceptance_checks": true
+      },
+      "source_immutable": true,
+      "preview_ready": true,
+      "log_bytes": 1893,
+      "flank_support_composition": {
+        "status": "applied",
+        "faces_before": 571,
+        "faces_after": 563,
+        "genuine_C1_flanks": 2,
+        "displacement_bounds_mm": [
+          3.769303123887122e-09,
+          1.2309808965219902e-09
+        ]
+      },
+      "preview": {
+        "bytes": 36033943,
+        "vertices": 137540,
+        "triangles": 262443,
+        "cad_face_labels_preserved": true,
+        "linear_deflection_mm": 0.025,
+        "angular_deflection_rad": 0.3,
+        "edge_source": "brep_curves"
+      }
+    }
+  },
+  "publication_status": "pending",
+  "third_party_source_release": "0.1.1-preliminary",
+  "protected_geometry_comparison": {
+    "protected_upper_faces": 542,
+    "head_and_recess_subset": 191,
+    "max_numeric_property_delta": 0.0,
+    "properties": [
+      "surface_area",
+      "centroid",
+      "bounding_box",
+      "edge_count"
+    ],
+    "authority": "Independent root comparison of exported BRep face properties; supporting evidence, not a symbolic identity proof"
+  },
+  "source_preview_probe": {
+    "linear_deflection_mm": 0.025,
+    "angular_deflection_rad": 0.3,
+    "seconds": 10.9564887000015,
+    "bytes": 36033896,
+    "previous_bytes": 147936911,
+    "known_cylinder_chord_test": "passed",
+    "final_frozen_bytes": 36033943
+  },
+  "zip_integrity": {
+    "passed": true,
+    "files": 1471,
+    "zip_crc": "passed",
+    "bolt_sample_sha256": "d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670",
+    "unchanged_source_archive_sha256": "4834f58e3d4e8ca4f9b00e611450b921e23b1765f3aad8f5e2a566c58626a454",
+    "bytes": 300292712,
+    "sha256": "c072369a82bd87918cd1e13eccc1a4dbe892b2669443c161a82975412979388b"
+  },
+  "native_periodic_region_face_counts": {
+    "before": 29,
+    "after": 21,
+    "rising_flank_before": 3,
+    "falling_flank_before": 7,
+    "rising_flank_after": 1,
+    "falling_flank_after": 1,
+    "crest_preserved": 1,
+    "measured_transition_preserved": 351,
+    "head_and_recess_preserved": 191
+  }
+}

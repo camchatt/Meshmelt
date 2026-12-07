@@ -1,0 +1,68 @@
+[
+  {
+    "file": "OCCT-V7_8_1.zip",
+    "url": "https://codeload.github.com/Open-Cascade-SAS/OCCT/zip/refs/tags/V7_8_1",
+    "bytes": 67234793,
+    "sha256": "05e1fc2d8d14acecb3c2fcfd962255f1eb35b384d5b5619d516eef329131f3db"
+  },
+  {
+    "file": "OCP-7.8.1.1.zip",
+    "url": "https://codeload.github.com/CadQuery/OCP/zip/refs/tags/7.8.1.1",
+    "bytes": 10631089,
+    "sha256": "7873a3fc3c6ce8ea90bb679b2675381acd4661e2cad0c2dd709ccbcfd096ecf2"
+  },
+  {
+    "file": "libigl-2.6.3.tar.gz",
+    "url": "https://files.pythonhosted.org/packages/5c/41/8b04eb112af0579790af6a04f7d0ffc9be6827ce44e99495d30c6820e1fc/libigl-2.6.3.tar.gz",
+    "bytes": 41273089,
+    "sha256": "e2a3ff17b88cae728cb60ea63850131315bb661045a8642db73aea98c91486ab"
+  },
+  {
+    "file": "FreeImage3180.zip",
+    "url": "https://downloads.sourceforge.net/freeimage/FreeImage3180.zip",
+    "bytes": 7415716,
+    "sha256": "f41379682f9ada94ea7b34fe86bf9ee00935a3147be41b6569c9605a53e438fd"
+  },
+  {
+    "file": "libigl-f68f01c23ac82351e2543ce8c529b6d4c89fdf16.zip",
+    "url": "https://codeload.github.com/libigl/libigl/zip/f68f01c23ac82351e2543ce8c529b6d4c89fdf16",
+    "bytes": 2386162,
+    "sha256": "4ea8d51966c4f55f33fa4f36e42aa37dee8b3f00308f83866fc3681c3d15af1f"
+  },
+  {
+    "file": "eigen-3.4.0.tar.gz",
+    "url": "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz",
+    "bytes": 2705005,
+    "sha256": "8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72"
+  },
+  {
+    "file": "nanobind-v2.7.0.zip",
+    "url": "https://codeload.github.com/wjakob/nanobind/zip/refs/tags/v2.7.0",
+    "bytes": 1017446,
+    "sha256": "3cadbd08fdf07101d70467adbf9e9a203287519869af6bce1f2ab65df3caafc7"
+  },
+  {
+    "file": "freetype-VER-2-12-1.zip",
+    "url": "https://codeload.github.com/freetype/freetype/zip/refs/tags/VER-2-12-1",
+    "bytes": 2935389,
+    "sha256": "4d8b843452260bc88257eb2f111f16bd25de3369afcb7f5971bdf8cb08a8ca39"
+  },
+  {
+    "file": "LibRaw-0.21.3-github.tar.gz",
+    "url": "https://codeload.github.com/LibRaw/LibRaw/tar.gz/refs/tags/0.21.3",
+    "bytes": 566017,
+    "sha256": "dc3d8b54e333d9d5441336049db255d14b27f19bd326a306cf5aea866806780a"
+  },
+  {
+    "file": "LibRaw-cmake-eb98e4325aef2ce85d2eb031c2ff18640ca616d3.tar.gz",
+    "url": "https://codeload.github.com/LibRaw/LibRaw-cmake/tar.gz/eb98e4325aef2ce85d2eb031c2ff18640ca616d3",
+    "bytes": 14063,
+    "sha256": "3cd218bf6d1254de86e27269541277fbfc5bae57a9002ce0b46fbe2a97088b43"
+  },
+  {
+    "file": "ocp-build-system-473331b00f8d64ae1a728eb657f34a4dc88e85cf.zip",
+    "url": "https://codeload.github.com/CadQuery/ocp-build-system/zip/473331b00f8d64ae1a728eb657f34a4dc88e85cf",
+    "bytes": 76796,
+    "sha256": "ba80a7b82507181f28f2045026f08a9db6fe8bd88915294d8b8a2073aa06284c"
+  }
+]

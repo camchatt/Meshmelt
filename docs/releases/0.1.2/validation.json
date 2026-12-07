@@ -1,0 +1,61 @@
+{
+  "version": "0.1.2-preliminary",
+  "source_tests": {
+    "cpu_reuse": 5,
+    "existing_regression": 24,
+    "additional_benchmark_fixture": 1,
+    "all_passed": true,
+    "benchmark_fixture_evidence": "Parent-owned parametric benchmark test/results"
+  },
+  "frozen_standalone_smoke": "passed",
+  "content_audit": {
+    "passed": true,
+    "files": 1465,
+    "source_archives_verified": 11,
+    "private_implementation_bytecode": []
+  },
+  "frontend_utf8": {
+    "passed": true,
+    "utf8_assets_checked": 3
+  },
+  "frozen_bolt": {
+    "launcher_environment": "Windows PATH only; PYTHONPATH/PYTHONHOME removed",
+    "total_prepare_convert_preview_seconds": 49.25023330003023,
+    "conversion_seconds": 38.29315860004863,
+    "source_sha256": "d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670",
+    "step_sha256": "e2a90ff0f3620d7d830b4186669bbd16c81f56c4ba9e693139836ab5f921dd1c",
+    "step_bytes": 9112042,
+    "acceptance": {
+      "valid_complete_solid": true,
+      "sampled_fidelity_within_target": false,
+      "has_recovered_curved_faces": true,
+      "source_topology_preserved": true,
+      "accepted": true,
+      "manifold_step_topology": true,
+      "exact_curve_on_surface_valid": false,
+      "native_curve_on_surface_within_bound": true,
+      "manifold_source_topology": true,
+      "source_immutable": true,
+      "user_dimensions_satisfied": true,
+      "thread_feature_evidence_supported": true
+    },
+    "report_sections_exactly_equal": {
+      "acceptance": true,
+      "fidelity": true,
+      "feature_evidence": true,
+      "step_quality": true,
+      "native_curve_consistency": true,
+      "topology_audit": true,
+      "warnings": true,
+      "required_acceptance_checks": true
+    },
+    "source_immutable": true,
+    "preview_ready": true,
+    "log_bytes": 1772
+  },
+  "zip_crc_passed": true,
+  "unchanged_0_1_1_source_archive_hash_verified": true,
+  "human_visual_review": "pending",
+  "publication_status": "pending",
+  "gpu_compute_implemented": false
+}

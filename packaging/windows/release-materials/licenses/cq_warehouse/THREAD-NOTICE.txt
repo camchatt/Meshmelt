@@ -1,0 +1,10 @@
+Thread construction attribution
+
+Copyright 2021 Gumyr.
+The helical ruled-face construction in recovery/thread_kernel.py adapts
+cq_warehouse Thread.make_thread_faces, licensed under Apache License 2.0.
+https://github.com/gumyr/cq_warehouse/blob/main/src/cq_warehouse/thread.py
+
+Modified in 2026 for typed OCP-only operations, explicit measured profiles,
+deterministic validation, and audit checks. No cq_warehouse runtime is bundled.
+The accompanying THREAD-APACHE-2.0.txt contains the license terms.

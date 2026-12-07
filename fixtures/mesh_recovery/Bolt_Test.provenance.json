@@ -1,0 +1,13 @@
+{
+  "file": "Bolt_Test.stl",
+  "provenance": "Owner-provided geometry generated in Rhino using BoltGen; publication and sample download explicitly requested by the owner. No plugin code is included.",
+  "units": "mm",
+  "source_sha256": "d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670",
+  "triangles": 26062,
+  "confirmed_dimensions": {
+    "thread_pitch_mm": 1.5,
+    "head_diameter_mm": 16.0,
+    "overall_length_mm": 34.8
+  },
+  "limitations": "Demonstration geometry, not a manufacturing specification. No standard thread designation or original CAD history is asserted."
+}

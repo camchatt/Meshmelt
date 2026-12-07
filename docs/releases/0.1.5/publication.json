@@ -1,0 +1,14 @@
+{
+  "project_id": "appgprj_6b124541bd5c81919e6c34d17e731adf",
+  "version_id": "appgprj_6b124541bd5c81919e6c34d17e731adf~appgver_2dfa2dde16d48191978dc92ae8594439",
+  "source_commit": "f25caee325b9d1ce80db856d11512897a82ab978",
+  "deployment_id": "appgdep_6b139fbe30f081918d66186cb0deb6ba",
+  "status": "succeeded",
+  "environment_revision": 21,
+  "url": "https://mesh-to-cad.camchatt.chatgpt.site",
+  "windows_bytes": 303333265,
+  "windows_sha256": "b0b409ceb9e740a2a0acfc3c8b5a23753c00f9ed1f9b0b500a526b285f624825",
+  "hosted_full_download_verified": true,
+  "publisher_token_removed": true,
+  "anonymous_upload_status": 403
+}

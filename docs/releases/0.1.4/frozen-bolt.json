@@ -1,0 +1,71 @@
+{
+  "status": "passed",
+  "job_id": "d782c88968bc4d42b2e5c015fc842400",
+  "elapsed_seconds": 130.13999999995576,
+  "faces": 563,
+  "step_bytes": 9629677,
+  "step_sha256": "31eda5f9489aaf2a600b68ef1e610ce7ac3bf651c398ca1e222bdf2345dfb618",
+  "acceptance": {
+    "valid_complete_solid": true,
+    "sampled_fidelity_within_target": false,
+    "has_recovered_curved_faces": true,
+    "source_topology_preserved": true,
+    "accepted": true,
+    "manifold_step_topology": true,
+    "exact_curve_on_surface_valid": false,
+    "native_curve_on_surface_within_bound": true,
+    "manifold_source_topology": true,
+    "source_immutable": true,
+    "user_dimensions_satisfied": true,
+    "thread_feature_evidence_supported": true
+  },
+  "fidelity": {
+    "method": "libigl point-to-triangle distance; source vertices, triangle centroids and seeded area samples in both directions",
+    "random_samples_per_direction": 20000,
+    "seed": [
+      73,
+      74
+    ],
+    "step_proxy_deflection_mm": 0.001,
+    "proxy_partitioning": {
+      "authoritative_cad_faces": 563,
+      "proxy_faces": 563,
+      "partitions": [],
+      "method": "OCCT exact continuity partition on temporary faces; parent CAD and UV labels preserved"
+    },
+    "missing_face_proxy_replacements": [],
+    "reverse_points": "UV interpolated on tessellated face domain, evaluated on exact OCP surface",
+    "limitation": "Sampled surface comparison, not a certified global Hausdorff bound. STEP is represented by an OCP tessellation; proxy deflection is additional approximation.",
+    "mesh_to_step_proxy": {
+      "samples": 59095,
+      "mean_mm": 0.0018812443369443132,
+      "rms_mm": 0.002954150931529014,
+      "p95_mm": 0.005788455342785909,
+      "p99_mm": 0.009477160930930538,
+      "max_mm": 0.044441596487197796,
+      "coverage_within_tolerance": 0.9918605634994501
+    },
+    "step_surface_to_mesh": {
+      "samples": 3784292,
+      "mean_mm": 0.002306682010583285,
+      "rms_mm": 0.0035159321362551316,
+      "p95_mm": 0.004827523607802921,
+      "p99_mm": 0.006829751333138883,
+      "max_mm": 0.07724538743884324,
+      "coverage_within_tolerance": 0.9948574264353808
+    },
+    "worst_mesh_point_mm": [
+      2.268059280880515,
+      56.51841946936449,
+      47.63107367339098
+    ],
+    "worst_step_face_index": 210,
+    "worst_step_proxy_point_mm": [
+      3.536636355224948,
+      55.725189458878695,
+      47.593759861584594
+    ],
+    "worst_source_triangle": 70
+  },
+  "repair_changed": false
+}

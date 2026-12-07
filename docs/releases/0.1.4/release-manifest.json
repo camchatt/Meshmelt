@@ -1,0 +1,19 @@
+{
+  "version": "0.1.4-preliminary",
+  "platform": "Windows x64",
+  "third_party_source_release": "0.1.1-preliminary",
+  "artifacts": [
+    {
+      "filename": "MeshToCAD-0.1.4-preliminary-portable-Windows-x64.zip",
+      "path": "artifacts/releases/MeshToCAD-0.1.4-preliminary-portable-Windows-x64.zip",
+      "bytes": 303312598,
+      "sha256": "19fd68dedf9ce916d2d3a015ff7af232f127b01f90d84076d89eb589137690b3"
+    },
+    {
+      "filename": "MeshToCAD-0.1.1-preliminary-third-party-sources.zip",
+      "path": "artifacts/releases/MeshToCAD-0.1.1-preliminary-third-party-sources.zip",
+      "bytes": 136317923,
+      "sha256": "4834f58e3d4e8ca4f9b00e611450b921e23b1765f3aad8f5e2a566c58626a454"
+    }
+  ]
+}

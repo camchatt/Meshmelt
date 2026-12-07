@@ -1,0 +1,21 @@
+{
+  "sample": "drilled-plate.stl",
+  "creator": "MeshToCAD contributors",
+  "created": "2026-12-04",
+  "license": "MIT",
+  "source": "Originally authored deterministic box-minus-cylinder construction; no third-party model asset.",
+  "dimensions_mm": {
+    "plate": [
+      40,
+      30,
+      6
+    ],
+    "through_hole_diameter": 10,
+    "hole_center_xy": [
+      20,
+      15
+    ]
+  },
+  "generator": "packaging/windows/generate_owned_sample.py (included in source archive)",
+  "sha256": "6850ee0ef79b5ca3e11d23213f0baa72e943c7cb8b23d23f48c4b082172b9cc5"
+}

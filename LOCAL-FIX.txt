@@ -1,0 +1,55 @@
+Mesh to CAD 0.1.10 local build — original smooth reconstruction methods
+
+This is a local replacement build, not a newly published release.
+Extract/keep the entire folder together and run MeshToCAD.exe.
+
+Changes:
+- Smooth threaded-intent jobs retain portable rational CAD and store corrected
+  pcurves. Bounded OCCT import normalization keeps raw-import diagnostics separate,
+  requires exact normalized validity, and preserves surfaces, 3D curves and STEP.
+- Reverse fidelity validation has a disclosed 100,000-point per-face sample
+  budget. Source vertices/triangle centers remain checked; a failed 0.01 mm
+  mesh-fidelity result stays failed.
+- Auto recovery connects the original smooth-shell and measured socket-joint
+  reconstruction methods to uploaded meshes. Each candidate is freshly built,
+  reimported from STEP, measured and checked before export.
+- CaseTop uses smooth main-shell surfaces with exact curved boundary triangles
+  joining uncertain feature facets. Strict sewing replaces the former fuzzy
+  seam; the native Rhino 5.14 check gives one valid closed solid, zero naked edges.
+  Disable Rhino's optional 2,000-face STEP join limit for this large hybrid.
+  The measured Ball Joint family uses clean mechanical CAD features. Applicability
+  is checked from geometry; unsupported or failed reconstruction stays explicit.
+- Reconstruction target: 0.1 mm by default, with the joint method capped at
+  0.05 mm. Reports show the actual target and measured deviations separately
+  from the generic converter's 0.01 mm target.
+- Restored the original Smooth analytic default and Strict mesh fidelity
+  behavior. The 0.1.6 triangle-per-face substitution is removed.
+- Already-clean meshes skip redundant cleanup; validation, topology checks and
+  preview share one reopened STEP shape instead of repeatedly importing it.
+- Default geometry-job deadline is 3600 seconds instead of 900.
+- MESH_TO_CAD_JOB_TIMEOUT_SECONDS sets the deadline; 0 disables it.
+- Invalid, negative, or non-finite timeout values are rejected.
+- worker.log contains startup, stage, heartbeat, exit, timeout and error messages.
+- Windowed executable Python output goes into the same downloadable worker.log.
+- The experimental faceted-solid shortcut has been removed.
+- Rejected or incomplete conversions do not offer STEP exports. Reports and
+  logs remain available; solid validity alone is not conversion acceptance.
+- Known dimensions can be entered for smooth threaded-part reconstruction.
+  These are explicit user constraints, separate from inferred profile details
+  and the unchanged literal mesh-distance measurements.
+- Normal detection reuses seed geometry/axes and patch checks. Identical-output
+  bounded benchmarks showed about 10% faster bolt detection, not a full-run claim.
+
+To override from PowerShell before launching:
+$env:MESH_TO_CAD_JOB_TIMEOUT_SECONDS = '7200'
+.\MeshToCAD.exe
+
+The source STL remains unchanged. STL coordinates are still assumed to be
+millimetres. Confirm source units before choosing tolerances.
+There is no 5,000-triangle STL input limit. Input mesh triangles and output CAD
+faces are different counts. Preserve source detail when testing smooth recovery;
+heavy decimation can erase the profile information needed to infer a feature.
+The generic local surface detector has limits on threaded geometry. A separate
+measured-thread recognizer and deterministic kernel operation are being tested;
+only results passing their declared checks may be exported.
+The earlier license audit remains applicable; this is not redistribution clearance.

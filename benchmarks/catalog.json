@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "description": "Existing authored mechanical CAD fixtures, converted to deterministic STL inputs. These are controlled engineered-part benchmarks, not a general scan dataset.",
+  "cases": [
+    {"id":"through-hole","fixture":"block_through_hole","role":"mechanical-part"},
+    {"id":"blind-hole","fixture":"block_blind_hole","role":"mechanical-part"},
+    {"id":"stepped-shaft","fixture":"stepped_shaft","role":"mechanical-part"},
+    {"id":"four-hole-plate","fixture":"four_hole_plate","role":"mechanical-part"},
+    {"id":"filleted-block","fixture":"block_one_fillet","role":"limitation-probe"},
+    {"id":"planar-bracket","fixture":"l_bracket","role":"limitation-probe"},
+    {"id":"open-plate","fixture":"block_through_hole","role":"negative-control","remove_first_triangle":true,"expected_accepted":false}
+  ]
+}

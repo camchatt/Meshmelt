@@ -1,0 +1,81 @@
+{
+  "desktop_status": {
+    "ok": true,
+    "version": "0.1.4-preliminary",
+    "standalone": true,
+    "pid": 150036,
+    "frozen": true,
+    "executable": "dist/MeshToCAD/MeshToCAD.exe"
+  },
+  "url": "http://127.0.0.1:55306",
+  "job_id": "2300ae929693449e96c742682e572b21",
+  "acceptance": {
+    "valid_complete_solid": true,
+    "sampled_fidelity_within_target": true,
+    "has_recovered_curved_faces": true,
+    "source_topology_preserved": true,
+    "accepted": true,
+    "manifold_step_topology": true,
+    "manifold_source_topology": true,
+    "source_immutable": true
+  },
+  "surface_counts": {
+    "plane": 6,
+    "cylinder": 1
+  },
+  "forward_max_mm": 0.0003718826339779215,
+  "reverse_max_mm": 0.0004967307891982349,
+  "download_step_bytes": 20323,
+  "candidate_edge_segments": 265,
+  "source_immutable": true,
+  "step_download_hash_matches": true,
+  "ui_assets_served": true,
+  "single_instance_verified": true,
+  "launcher_environment": "PATH restricted to Windows directories; PYTHONPATH and PYTHONHOME removed before EXE launch",
+  "malformed_worker_exits_without_modal": true,
+  "smooth_analytic": {
+    "acceptance": {
+      "valid_complete_solid": true,
+      "sampled_fidelity_within_target": true,
+      "has_recovered_curved_faces": true,
+      "source_topology_preserved": true,
+      "accepted": true,
+      "manifold_step_topology": true,
+      "manifold_source_topology": true,
+      "source_immutable": true
+    },
+    "surface_counts": {
+      "plane": 6,
+      "cylinder": 1
+    },
+    "forward_max_mm": 0.0003718826339779215,
+    "reverse_max_mm": 0.0004967307891982349,
+    "status": "complete",
+    "export_check": "accepted export hash verified"
+  },
+  "both_modes_source_immutable": true,
+  "bolt_sample": {
+    "source_sha256": "d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670",
+    "confirmed_intent": {
+      "thread_pitch_mm": 1.5,
+      "head_diameter_mm": 16.0,
+      "overall_length_mm": 34.8
+    },
+    "intent_persisted": true,
+    "source_preview_ready": true
+  },
+  "common_format_imports": {
+    "boxes.obj": {
+      "triangles": 12,
+      "original_immutable": true,
+      "cleaned_download": true
+    },
+    "assembly.3mf": {
+      "triangles": 24,
+      "original_immutable": true,
+      "cleaned_download": true
+    }
+  },
+  "relaunch_clears_project": true,
+  "poll_interval_seconds": 0.05
+}

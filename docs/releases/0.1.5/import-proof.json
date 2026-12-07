@@ -1,0 +1,118 @@
+{
+  "format": "3mf",
+  "original_sha256": "032be0a1a783efcf8117f242d6282b691d1a65bfd56349be8d59933ef7a57be9",
+  "original_bytes": 14771286,
+  "triangles": 964158,
+  "instances": [
+    {
+      "source_model": "3d/objects/object_2.model",
+      "object_id": "1",
+      "object_type": "model",
+      "name": "3d/objects/object_2.model#1",
+      "source_units": "millimeter",
+      "triangles": 962718,
+      "first_triangle": 0,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          109.864803
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          136.169073
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          47.079483
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "unit_scale_to_mm": 1.0,
+      "bbox_mm": [
+        [
+          59.8648068,
+          94.9461001,
+          0.0
+        ],
+        [
+          159.8647992,
+          177.3920459,
+          94.158966
+        ]
+      ]
+    },
+    {
+      "source_model": "3d/objects/object_2.model",
+      "object_id": "2",
+      "object_type": "other",
+      "name": "3d/objects/object_2.model#2",
+      "source_units": "millimeter",
+      "triangles": 1440,
+      "first_triangle": 962718,
+      "transform": [
+        [
+          1.58203123,
+          0.0,
+          0.0,
+          108.10290811
+        ],
+        [
+          0.0,
+          1.58203123,
+          0.0,
+          132.99316636999998
+        ],
+        [
+          0.0,
+          0.0,
+          1.43090294,
+          3.4262503000000066
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "unit_scale_to_mm": 1.0,
+      "bbox_mm": [
+        [
+          87.85290804959376,
+          112.74316630959373,
+          -14.889307618180581
+        ],
+        [
+          128.35290817040624,
+          153.24316643040623,
+          21.741808218180594
+        ]
+      ]
+    }
+  ],
+  "source_units": "millimeter",
+  "working_units": "mm",
+  "unit_authority": "3MF model metadata",
+  "stl_quantization_max_mm": 1.0735515836319934e-05,
+  "external_resources_loaded": false,
+  "materials_ignored": true,
+  "slicer_roles_interpreted": false,
+  "geometry_only": true,
+  "normalized_sha256": "6b8c087fbe9aa7ec45b4ec1773720fb025b727b10eb97a286e5515fb457e5dbf",
+  "normalized_bytes": 48207984,
+  "original_immutable": true,
+  "elapsed_seconds": 6.74886560003506,
+  "peak_working_set_bytes": 1900228608,
+  "source_hash_after": "032be0a1a783efcf8117f242d6282b691d1a65bfd56349be8d59933ef7a57be9"
+}

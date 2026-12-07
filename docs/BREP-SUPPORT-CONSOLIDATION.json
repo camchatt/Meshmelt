@@ -1,0 +1,125 @@
+{
+  "status": "rejected_as_refinement",
+  "source_sha256": "d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670",
+  "legacy_intent_acceptance": {
+    "valid_complete_solid": true,
+    "sampled_fidelity_within_target": false,
+    "has_recovered_curved_faces": true,
+    "source_topology_preserved": true,
+    "accepted": true,
+    "manifold_step_topology": true,
+    "exact_curve_on_surface_valid": false,
+    "native_curve_on_surface_within_bound": true,
+    "manifold_source_topology": true,
+    "source_immutable": true,
+    "user_dimensions_satisfied": true,
+    "thread_feature_evidence_supported": true
+  },
+  "rejection_reasons": [
+    "bidirectional source deviation regressed",
+    "source vertex deviation in transition regressed",
+    "B-spline pole count and file size increased",
+    "runtime increased"
+  ],
+  "baseline": {
+    "faces": 571,
+    "step_bytes": 9112042,
+    "bspline_poles": 19368,
+    "forward_max_mm": 0.044441596487197796,
+    "reverse_max_mm": 0.07724538743884324,
+    "per_feature_source_vertices": {
+      "tip": {
+        "samples": 1539,
+        "mean_mm": 0.00036843404158278995,
+        "rms_mm": 0.0004674404476076451,
+        "p95_mm": 0.0007598296612993322,
+        "p99_mm": 0.0011182215902797179,
+        "max_mm": 0.00679868338084786,
+        "coverage_within_tolerance": 1.0
+      },
+      "periodic_thread": {
+        "samples": 10304,
+        "mean_mm": 0.0003792065332162849,
+        "rms_mm": 0.0004465953589576389,
+        "p95_mm": 0.0007710966772264615,
+        "p99_mm": 0.001144290790833834,
+        "max_mm": 0.0015737589756200732,
+        "coverage_within_tolerance": 1.0
+      },
+      "measured_runout": {
+        "samples": 670,
+        "mean_mm": 0.010207970014509779,
+        "rms_mm": 0.013325143873352843,
+        "p95_mm": 0.026877273346153578,
+        "p99_mm": 0.02879225737021254,
+        "max_mm": 0.03127217871897985,
+        "coverage_within_tolerance": 0.5567164179104478
+      },
+      "head_and_recess": {
+        "samples": 520,
+        "mean_mm": 0.0005530028011978901,
+        "rms_mm": 0.0014748920648910537,
+        "p95_mm": 0.002053130564086965,
+        "p99_mm": 0.009639326801559983,
+        "max_mm": 0.010752645243314334,
+        "coverage_within_tolerance": 0.9884615384615385
+      }
+    }
+  },
+  "refined": {
+    "faces": 232,
+    "step_bytes": 37265452,
+    "bspline_poles": 361996,
+    "seconds": 477.0286719999858,
+    "forward_max_mm": 0.05177555766845366,
+    "reverse_max_mm": 0.9132845643695161,
+    "per_feature_source_vertices": {
+      "tip": {
+        "samples": 1539,
+        "mean_mm": 0.00036843404158278995,
+        "rms_mm": 0.0004674404476076451,
+        "p95_mm": 0.0007598296612993322,
+        "p99_mm": 0.0011182215902797179,
+        "max_mm": 0.00679868338084786,
+        "coverage_within_tolerance": 1.0
+      },
+      "periodic_thread": {
+        "samples": 10304,
+        "mean_mm": 0.0003792085156043851,
+        "rms_mm": 0.0004465970215203743,
+        "p95_mm": 0.0007710966772264615,
+        "p99_mm": 0.001144290790833834,
+        "max_mm": 0.0015737589756200732,
+        "coverage_within_tolerance": 1.0
+      },
+      "measured_runout": {
+        "samples": 670,
+        "mean_mm": 0.009972079036300499,
+        "rms_mm": 0.013562333463672176,
+        "p95_mm": 0.030188195098052907,
+        "p99_mm": 0.0398278429942426,
+        "max_mm": 0.05177555766845366,
+        "coverage_within_tolerance": 0.6283582089552239
+      },
+      "head_and_recess": {
+        "samples": 520,
+        "mean_mm": 0.0005530028001229271,
+        "rms_mm": 0.001474892064890907,
+        "p95_mm": 0.002053130564086965,
+        "p99_mm": 0.009639326801559983,
+        "max_mm": 0.010752645243314334,
+        "coverage_within_tolerance": 0.9884615384615385
+      }
+    },
+    "native_curve_bound_mm": 1e-06,
+    "native_curve_max_mm": 1.4002327195528022e-07,
+    "warnings": [
+      "Smooth intent was selected: this inferred reconstruction does not match every STL facet within 0.01 mm. Full bidirectional and per-feature deviations are reported.",
+      "The exported rational STEP curves have a parameter-correspondence warning in OCCT exact checking. Every native pre-conversion edge/pcurve passed the separately reported 0.000001 mm numerical consistency bound. The raw exported exact-check flag remains false; this bound is not a manufacturing tolerance."
+    ]
+  },
+  "default_plan_matches_accepted_baseline": true,
+  "default_builder_body_ast_matches_accepted_baseline": true,
+  "public_release_changed": false,
+  "human_visual_review_of_refinement": "not recorded"
+}

@@ -1,0 +1,47 @@
+{
+  "version": "0.1.3-preliminary",
+  "platform": "Windows x64",
+  "third_party_source_release": "0.1.1-preliminary",
+  "artifacts": [
+    {
+      "filename": "MeshToCAD-0.1.3-preliminary-portable-Windows-x64.zip",
+      "bytes": 300292712,
+      "sha256": "c072369a82bd87918cd1e13eccc1a4dbe892b2669443c161a82975412979388b"
+    },
+    {
+      "filename": "MeshToCAD-0.1.1-preliminary-third-party-sources.zip",
+      "bytes": 136317923,
+      "sha256": "4834f58e3d4e8ca4f9b00e611450b921e23b1765f3aad8f5e2a566c58626a454"
+    }
+  ],
+  "bolt_sample": {
+    "filename": "Bolt_Test.stl",
+    "bytes": 1303184,
+    "sha256": "d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670",
+    "owner_confirmed_dimensions": {
+      "thread_pitch_mm": 1.5,
+      "head_diameter_mm": 16,
+      "overall_length_mm": 34.8
+    }
+  },
+  "zip_integrity": "passed",
+  "publication_status": "published",
+  "human_visual_review": "converted STEP confirmed; downloaded application test pending",
+  "site": "https://mesh-to-cad.camchatt.chatgpt.site/",
+  "site_source_commit": "70cf3ed712a461ae18c26a2f7cc388d845b6c387",
+  "site_version": 16,
+  "site_project_id": "appgprj_6b124541bd5c81919e6c34d17e731adf",
+  "site_deployment_id": "appgdep_6b138e805ab08191ac5344668cc15053",
+  "hosted_windows_full_download_sha256_verified": true,
+  "hosted_bolt_sample_full_download_sha256_verified": true,
+  "release_upload_access": "disabled",
+  "owner_step_review": "confirmed in Rhino",
+  "owner_downloaded_app_test": "pending",
+  "converted_step_example": {
+    "filename": "Bolt_Test-converted.step",
+    "bytes": 9629677,
+    "sha256": "5522864c4fe9d72231d9393182974963f256b110409243a3af1ea0242c6a90f0",
+    "url": "https://mesh-to-cad.camchatt.chatgpt.site/downloads/result",
+    "full_hosted_download_verified": true
+  }
+}
