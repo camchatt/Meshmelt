@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "version": "0.1.10-local-smooth-bolt",
+  "frozen": true,
+  "ui_assets_served": true,
+  "executable_sha256": "2274dbda39735db13cfc8bda8d88ad97641dcc734de749f638fdd9759e3b773d",
+  "startup_seconds": 6.869217799976468,
+  "environment": "PATH restricted to Windows System32; PYTHONPATH/PYTHONHOME removed",
+  "scope": "Extracted portable startup/API/UI smoke. Existing matching-EXE geometry verification is separate."
+}

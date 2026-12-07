@@ -5,8 +5,8 @@ third-party notices, published sample files, and portable website handoff.
 It does not include the parent research application's source or Git history.
 
 - Application source: local version **0.1.10**.
-- Public Windows binary linked by the website: **0.1.5**; publication of this
-  source does not claim a newer public binary release.
+- Public Windows binary linked by the website: **0.1.10 preliminary**, packaged from the verified
+  `0.1.10-local-smooth-bolt` executable; see the versioned release manifest.
 - Development source directory: `apps/mesh-to-cad`.
 - Development branch: `codex/mesh-import-performance`.
 - Last committed parent baseline: `7e83075363668729052c958578192e8ae8ab6e94`.

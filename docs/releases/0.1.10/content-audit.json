@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "files": 1996,
+  "unpacked_bytes": 1057206686,
+  "executable_sha256": "2274dbda39735db13cfc8bda8d88ad97641dcc734de749f638fdd9759e3b773d",
+  "runtime_module_representations": {
+    "converter_app.desktop": "Python archive",
+    "converter_app.mesh_routes": "Python archive",
+    "recovery.browser_worker": "Python archive",
+    "recovery.convert": "Python archive",
+    "recovery.bolt_recovery": "Python archive",
+    "recovery.curve_consistency": "Python archive",
+    "recovery.reconstruction": "Python archive",
+    "recovery.radial_shell": "Python archive",
+    "recovery.radial_stitch": "Python archive"
+  },
+  "bundled_upstream_archives_verified": 18,
+  "corresponding_source_archive": "MeshToCAD-0.1.10-preliminary-third-party-sources.zip",
+  "failures": [],
+  "policy": "Public application source and attribution are allowed. Check runtime completeness, approved samples, credential patterns, notices and corresponding-source integrity.",
+  "limits": "Packaging/content checks are evidence, not a legal opinion or a claim of secrecy."
+}

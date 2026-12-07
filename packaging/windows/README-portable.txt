@@ -1,13 +1,16 @@
-Mesh to CAD 0.1.5 preliminary - FREE portable Windows x64 application
+Mesh to CAD 0.1.10 preliminary - FREE portable Windows x64 application
 
-0.1.5 fixes multipart 3MF import and shows original/cleaned triangle counts
-and elapsed processing time. Import and cleanup support up to 2,000,000
-triangles. STEP recovery supports at most 500,000 triangles; denser meshes
-remain inspectable with an explicit warning and conversion disabled.
+0.1.10 adds bounded smooth-shell and measured-joint reconstruction and fixes
+smooth threaded-intent CAD parameter correspondence with an audited import
+normalization. Raw OCCT import diagnostics remain distinct from normalized
+exact validity. Reverse fidelity uses a disclosed per-face sample budget;
+failed mesh-fidelity targets remain failed. The tested bolt result is one
+Rhino-verified closed 563-face CAD solid; its sampled transition deviation
+is about 0.077 mm, above the separate 0.01 mm mesh-fidelity target.
 
-Opening a model or relaunching the executable starts a fresh project.
-The accepted bolt reconstruction still uses one C1 surface per thread flank.
-No GPU compute is used.
+The executable is the tested build with internal version
+0.1.10-local-smooth-bolt. It is packaged here as 0.1.10 preliminary.
+Opening a model or relaunching starts a fresh project. No GPU compute is used.
 
 1. Extract the ENTIRE ZIP with Windows "Extract All".
 2. Open MeshToCAD.exe. Keep _internal and licenses beside it.
@@ -61,9 +64,13 @@ THIRD-PARTY SOFTWARE / SOURCE ACCESS
 Read THIRD-PARTY-NOTICES.txt, THIRD-PARTY-MANIFEST.json and licenses/.
 Required third-party libraries, notices and licenses are included in this ZIP.
 The third-party-sources folder includes
-MeshToCAD-0.1.1-preliminary-third-party-sources.zip with public native library
+MeshToCAD-0.1.10-preliminary-third-party-sources.zip with public native library
 sources and build files. No separate download is required.
 OCCT is LGPL 2.1 + exception; dynamic libraries remain separate and replaceable.
 Libigl core is MPL 2.0; unused GPL/copyleft/restricted module binaries are not
 included. No additional restriction is imposed on rights granted by those
 third-party licenses. The library/application comes without warranty.
+
+Application source and website handoff: https://github.com/camchatt/mesh-to-cad
+CasADi/GCC/MinGW sources and build recipes are included in the expanded source
+companion. Read the updated notices; previous source coverage is retained once.

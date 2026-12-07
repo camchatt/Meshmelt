@@ -3,13 +3,13 @@ import argparse,json,time,urllib.request,urllib.error,re,hashlib,subprocess,os
 from pathlib import Path
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('profile',type=Path);p.add_argument('--keep-open',action='store_true');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('profile',type=Path);p.add_argument('--keep-open',action='store_true');p.add_argument('--expected-version',default='0.1.10');a=p.parse_args()
  runtime=json.loads((a.profile/'desktop-runtime.json').read_text());base='http://127.0.0.1:'+str(runtime['port'])
  def request(path,body=None,headers=None):
   data=None if body is None else json.dumps(body).encode()
   req=urllib.request.Request(base+path,data=data,headers={'Content-Type':'application/json',**(headers or {})})
   with urllib.request.urlopen(req,timeout=30) as r:return r.read()
- status=json.loads(request('/api/desktop/status'));assert status.get('frozen') is True;assert status['version']=='0.1.5-preliminary';html=request('/').decode();assert 'window.meshToCadStandalone=true' in html
+ status=json.loads(request('/api/desktop/status'));assert status.get('frozen') is True;assert status['version'].split('-',1)[0]==a.expected_version;html=request('/').decode();assert 'window.meshToCadStandalone=true' in html
  asset=re.search(r'src="([^"]+\.js)"',html).group(1);assert len(request(asset))>100000
  environment=os.environ.copy();environment.pop('PYTHONPATH',None);environment.pop('PYTHONHOME',None);environment['PATH']=os.environ.get('SystemRoot','C:/Windows')+'/System32'
  duplicate=subprocess.run([status['executable'],'--no-browser','--data-dir',str(a.profile.resolve())],env=environment,timeout=15,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)

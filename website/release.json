@@ -1,16 +1,33 @@
 {
-  "version": "0.1.5",
+  "version": "0.1.10",
   "files": {
     "windows": {
       "available": true,
-      "bytes": 303333265,
-      "sha256": "b0b409ceb9e740a2a0acfc3c8b5a23753c00f9ed1f9b0b500a526b285f624825",
-      "url": "https://mesh-to-cad.camchatt.chatgpt.site/downloads/windows"
+      "name": "MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip",
+      "bytes": 508374707,
+      "sha256": "7901dc62c50f56a83e9ccaadcc5d22cecfa133c824cd6272b0ed8b20cdff0d76",
+      "url": "https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.10/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip"
     },
     "sources": {
       "available": true,
-      "bytes": 136317923,
-      "url": "https://mesh-to-cad.camchatt.chatgpt.site/downloads/sources"
+      "name": "MeshToCAD-0.1.10-preliminary-third-party-sources.zip",
+      "bytes": 240847984,
+      "sha256": "35d3c1722e60357f1a7674cf11425770ea9e1ef782b69d283a08466b2bb2bd4d",
+      "url": "https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.10/MeshToCAD-0.1.10-preliminary-third-party-sources.zip"
+    },
+    "result": {
+      "available": true,
+      "name": "Bolt_Test-converted.step",
+      "bytes": 9648038,
+      "sha256": "2eb04c3d1ca8631446ef59c5b75b5a59ec8a5b89cdc3f0a4798f6056d57540a0",
+      "url": "https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.10/Bolt_Test-converted.step"
+    },
+    "sample": {
+      "available": true,
+      "name": "Bolt_Test.stl",
+      "bytes": 1303184,
+      "sha256": "d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670",
+      "url": "https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.10/Bolt_Test.stl"
     }
   },
   "coffeeUrl": null

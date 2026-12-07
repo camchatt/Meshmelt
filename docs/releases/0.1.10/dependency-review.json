@@ -1,0 +1,86 @@
+{
+  "application": "0.1.10-preliminary",
+  "baseline_source_archive_sha256": "4834f58e3d4e8ca4f9b00e611450b921e23b1765f3aad8f5e2a566c58626a454",
+  "expanded_source_archive_sha256": "35d3c1722e60357f1a7674cf11425770ea9e1ef782b69d283a08466b2bb2bd4d",
+  "baseline_upstream_archives": 11,
+  "expanded_upstream_archives": 18,
+  "new_sources": [
+    {
+      "name": "casadi",
+      "version": "3.8.2",
+      "file": "casadi-3.8.2.tar.gz",
+      "url": "https://files.pythonhosted.org/packages/93/d0/f314fa0cad00aec881a645d3cef25da776112cd0d6d9377b3e054728f167/casadi-3.8.2.tar.gz",
+      "bytes": 8166798,
+      "sha256": "d49d3a0cb27fe4787cee7e1e14b22de5fb5afd70189d829f194baf8cc2a344c7"
+    },
+    {
+      "name": "cadquery",
+      "version": "2.6.1",
+      "file": "cadquery-2.6.1.tar.gz",
+      "url": "https://files.pythonhosted.org/packages/c1/03/6fb5f4f980c791c20ced03d265eeab1339cdf91986eb5a8224992855c8c7/cadquery-2.6.1.tar.gz",
+      "bytes": 264955,
+      "sha256": "285ec7d6b290d326b291daa024f79265604eff82beec024c46b6378a8396fa4b"
+    },
+    {
+      "name": "GCC",
+      "version": "11.2.0",
+      "file": "gcc-11.2.0.tar.xz",
+      "url": "https://ftp.gnu.org/gnu/gcc/gcc-11.2.0/gcc-11.2.0.tar.xz",
+      "bytes": 80888824,
+      "sha256": "d08edc536b54c372a1010ff6619dd274c0f1603aa49212ba20f7aa2cda36fa8b"
+    },
+    {
+      "name": "MinGW-w64",
+      "version": "9.0.0",
+      "file": "mingw-w64-v9.0.0.tar.bz2",
+      "url": "https://downloads.sourceforge.net/project/mingw-w64/mingw-w64/mingw-w64-release/mingw-w64-v9.0.0.tar.bz2",
+      "bytes": 9537758,
+      "sha256": "1929b94b402f5ff4d7d37a9fe88daa9cc55515a6134805c104d1794ae22a4181"
+    },
+    {
+      "name": "NLopt",
+      "version": "2.11.0",
+      "file": "nlopt-v2.11.0.zip",
+      "url": "https://codeload.github.com/stevengj/nlopt/zip/refs/tags/v2.11.0",
+      "bytes": 2202633,
+      "sha256": "dba382b19849922f30073318e04d79bb5acd453b87b9e02f4b9ffc67009e979c"
+    },
+    {
+      "name": "dockcross",
+      "version": "20230108-c9273a2",
+      "file": "dockcross-c9273a2.zip",
+      "url": "https://codeload.github.com/dockcross/dockcross/zip/c9273a2",
+      "bytes": 311033,
+      "sha256": "563992df641f4c972d4c23ff2dd6418f55bc9b1c32ed3abe45a28fabaf351be3"
+    },
+    {
+      "name": "MXE",
+      "version": "8838ac3938cd8e47424a4cb5d3676d1ae9a4d670",
+      "file": "mxe-8838ac3938cd8e47424a4cb5d3676d1ae9a4d670.zip",
+      "url": "https://codeload.github.com/mxe/mxe/zip/8838ac3938cd8e47424a4cb5d3676d1ae9a4d670",
+      "bytes": 3154847,
+      "sha256": "718f2768fd0ae17eba6794406bcef4db5dd2a9ba84d354999d422907cb9b8924"
+    }
+  ],
+  "new_runtime_components": {
+    "cadquery": "2.6.1, Apache-2.0",
+    "casadi": "3.8.2, LGPL-3.0-or-later",
+    "nlopt": "2.11.0, MIT",
+    "GCC runtimes": "11.2.0, GPLv3 with GCC Runtime Library Exception 3.1",
+    "MinGW-w64 / winpthreads": "9.0.0, see preserved COPYING and source terms"
+  },
+  "binary_scope": {
+    "casadi": "Only _casadi.pyd, libcasadi.dll, libgcc_s_seh-1.dll, libstdc++-6.dll and libwinpthread-1.dll; no solver plugin DLLs. All five files match the official checksum-verified wheel.",
+    "VTK": "Native libraries and Python vtkmodules are now bundled, with BSD license preserved.",
+    "optional_component_notices": "The reconstruction dependency notice inventory can include package-wide or installed-environment notices beyond actually imported modules."
+  },
+  "build_provenance": {
+    "casadi_git_revision": "a5852c23b2100296cee23b81227fcaa3bef43f04",
+    "compiler": "x86_64-w64-mingw32.shared.posix-g++",
+    "dockcross": "20230108-c9273a2",
+    "mxe_commit": "8838ac3938cd8e47424a4cb5d3676d1ae9a4d670",
+    "GCC_and_MinGW_source_hashes": "Match the exact pinned MXE gcc11 overlay and mingw-w64 recipes."
+  },
+  "rights": "Dynamic third-party libraries remain separate and replaceable. No additional restrictions are imposed on modification/debugging/replacement rights from their licenses. Public application source does not imply an app-wide open-source license.",
+  "audit_scope": "Evidence of included material and integrity, not legal advice or proof that every possible redistribution obligation has been assessed."
+}

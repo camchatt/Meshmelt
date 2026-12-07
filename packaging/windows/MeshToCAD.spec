@@ -17,17 +17,19 @@ a=Analysis([str(root/'packaging/windows/desktop_entry.py')],pathex=[str(root),st
            binaries=[],datas=datas,hiddenimports=hidden,hookspath=[],hooksconfig={},
            excludes=['torch','matplotlib','PyQt5','PySide6','tkinter','PIL','igl.copyleft','igl.triangle','igl.embree','igl.cycodebase','igl.predicates','igl.spectra'],
            noarchive=False)
-# Dependency discovery uses the identical Python source; distributed application
-# modules are exclusively compiled extensions. Fail closed if native files miss.
+# Compiled extensions are optional. Public Python modules remain available
+# when a fresh build has no native extension; no secrecy gate applies.
 owned=[p for package in ('converter_app','recovery') for p in (root/package).rglob('*.py') if p.name != '__init__.py' and not p.name.startswith('test_')]
+compiled=set()
 for source in owned:
     module='.'.join(source.relative_to(root).with_suffix('').parts)
     parent=Path(*module.split('.')[:-1])
     matches=list((root/'build/native'/parent).glob(source.stem+'.*.pyd'))
-    if len(matches)!=1:raise RuntimeError('Missing native module: '+module)
+    if len(matches)>1:raise RuntimeError('Ambiguous native module: '+module)
+    if not matches:continue
     a.binaries.append(((parent/matches[0].name).as_posix(),str(matches[0]),'EXTENSION'))
-modules={'.'.join(p.relative_to(root).with_suffix('').parts) for p in owned}
-a.pure=[entry for entry in a.pure if entry[0] not in modules]
+    compiled.add(module)
+a.pure=[entry for entry in a.pure if entry[0] not in compiled]
 pyz=PYZ(a.pure)
 exe=EXE(pyz,a.scripts,[],exclude_binaries=True,name='MeshToCAD',debug=False,bootloader_ignore_signals=False,strip=False,upx=False,console=False,icon='NONE',disable_windowed_traceback=True,version=str(root/'packaging/windows/version.txt'))
 coll=COLLECT(exe,a.binaries,a.datas,strip=False,upx=False,name='MeshToCAD')

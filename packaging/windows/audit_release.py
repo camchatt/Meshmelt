@@ -1,125 +1,88 @@
-"""Read-only content/protection gate for a built portable converter folder."""
+"""Read-only portable redistribution audit; public application source is allowed."""
 from __future__ import annotations
-
-import argparse
-import hashlib
-import json
-import marshal
+import argparse,hashlib,json,re,zipfile
 from pathlib import Path
-import types
-import zipfile
-
 from PyInstaller.archive.readers import CArchiveReader
 
-FORBIDDEN = (
-    "spatial lab", "spatiallab", "spatial_lab", "spatial-lab", "camchatt",
-    "research.mesh_cad", "cadinspector", "#/inspect",
-)
-OWNED_PACKAGES = ("converter_app", "recovery")
-EMPTY_PACKAGES = {"converter_app", "converter_app.services", "recovery"}
-NATIVE_MODULES = {
-    "converter_app.atomic_json", "converter_app.config", "converter_app.desktop",
-    "converter_app.mesh_routes", "converter_app.services.mesh_jobs",
-    "recovery.mesh_import", "recovery.mesh_repair",
-    "recovery.browser_worker", "recovery.convert", "recovery.occ_tools",
-    "recovery.surface_proxy", "recovery.topology_audit", "recovery.validation", "recovery.support_join",
-}
+MODEL_SUFFIXES={'.stl','.obj','.3mf','.step','.stp','.3dm','.brep'}
+SECRET=re.compile(rb'(?<![A-Za-z0-9_])(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9_-]{40,})(?![A-Za-z0-9_])|-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----')
+RUNTIME_MODULES=('converter_app.desktop','converter_app.mesh_routes','recovery.browser_worker','recovery.convert',
+                 'recovery.bolt_recovery','recovery.curve_consistency','recovery.reconstruction','recovery.radial_shell','recovery.radial_stitch')
 
 
-def string_hits(value: str) -> list[str]:
-    return [term for term in FORBIDDEN if term in value.lower()]
+def digest(path):
+    with Path(path).open('rb')as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 
 
-def code_strings(code):
-    if not isinstance(code, types.CodeType):
-        return
-    yield code.co_filename
-    yield from code.co_names
-    for constant in code.co_consts:
-        if isinstance(constant, str):
-            yield constant
-        elif isinstance(constant, types.CodeType):
-            yield from code_strings(constant)
+def verify_sources(path):
+    with zipfile.ZipFile(path)as archive:
+        if archive.testzip()is not None:raise ValueError('Source archive CRC mismatch')
+        rows=json.loads(archive.read('SOURCE-MANIFEST.json'))
+        if not isinstance(rows,list)or not rows:raise ValueError('Empty source manifest')
+        for row in rows:
+            with archive.open('sources/'+row['file'])as source:
+                actual=hashlib.file_digest(source,'sha256').hexdigest()
+            if actual!=row['sha256']:raise ValueError('Upstream source checksum mismatch: '+row['file'])
+        return rows
 
 
-def audit(folder: Path) -> dict:
-    failures = []
-    total = 0
-    files = []
-    for path in sorted(folder.rglob("*")):
-        if not path.is_file():
-            continue
-        relative = path.relative_to(folder).as_posix()
-        payload = path.read_bytes()
-        total += len(payload)
-        files.append(relative)
-        if string_hits(relative):
-            failures.append({"file": relative, "reason": "private project filename"})
-        if path.suffix.lower() in {".py", ".pyc", ".pyx", ".c", ".cpp", ".map", ".pdb"}:
-            failures.append({"file": relative, "reason": "source/debug artifact"})
-        lowered = payload.lower()
-        for term in FORBIDDEN:
-            if term.encode() in lowered or term.encode("utf-16le") in lowered:
-                failures.append({"file": relative, "reason": "private project content", "term": term})
-    exe = folder / "MeshToCAD.exe"
-    archive = CArchiveReader(str(exe))
-    pure = archive.open_embedded_archive("PYZ.pyz")
-    owned_bytecode = []
-    for name in pure.toc:
-        if name.startswith(OWNED_PACKAGES) and name not in EMPTY_PACKAGES:
-            owned_bytecode.append(name)
-        if name.startswith(("spatial_lab", "research")):
-            failures.append({"module": name, "reason": "private project module"})
-        code = pure.extract(name)
-        for value in code_strings(code):
-            if string_hits(value):
-                failures.append({"module": name, "reason": "private project bytecode metadata"})
-                break
-    if owned_bytecode:
-        failures.append({"reason": "custom implementation in Python bytecode", "modules": owned_bytecode})
-    launcher = marshal.loads(archive.extract("desktop_entry"))
-    if any(string_hits(value) for value in code_strings(launcher)):
-        failures.append({"reason": "private launcher metadata"})
-    native = []
-    for module in sorted(NATIVE_MODULES):
-        parent, name = module.rsplit(".", 1)
-        matches = list((folder / "_internal" / Path(*parent.split("."))).glob(name + ".*.pyd"))
-        if len(matches) != 1:
-            failures.append({"reason": "missing/ambiguous compiled module", "module": module})
-        else:
-            native.append(module)
-    for required in ("README.txt", "THIRD-PARTY-MANIFEST.json", "THIRD-PARTY-NOTICES.txt", "licenses/MESH2CAD-MIT.txt"):
-        if not (folder / required).is_file():
-            failures.append({"reason": "missing redistribution material", "file": required})
-    source_archive = folder / "third-party-sources/MeshToCAD-0.1.1-preliminary-third-party-sources.zip"
-    source_count = 0
-    try:
-        with zipfile.ZipFile(source_archive) as sources:
-            if sources.testzip() is not None:
-                raise ValueError("Source archive CRC mismatch")
-            for item in json.loads(sources.read("SOURCE-MANIFEST.json")):
-                if hashlib.sha256(sources.read("sources/" + item["file"])).hexdigest() != item["sha256"]:
-                    raise ValueError("Upstream source checksum mismatch")
-                source_count += 1
-    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
-        failures.append({"reason": "required bundled third-party sources invalid", "detail": str(exc)})
-    return {
-        "passed": not failures, "files": len(files), "unpacked_bytes": total,
-        "executable_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
-        "compiled_custom_modules": native, "custom_implementation_bytecode": owned_bytecode,
-        "bundled_upstream_archives_verified": source_count,
-        "failures": failures,
-        "limit": "Content gate and native compilation raise inspection effort; they do not guarantee secrecy.",
-    }
+def content_failure(relative,payload,approved_models):
+    path=Path(relative);parts=set(path.parts)
+    if parts&{'mesh-jobs','.git','__pycache__'}or path.name in{'.env','.env.local','desktop-runtime.json'}:
+        return 'private runtime/cache/credential file'
+    if path.suffix.lower()in MODEL_SUFFIXES:
+        if relative not in approved_models:return 'unapproved CAD input/candidate'
+        if hashlib.sha256(payload).hexdigest()!=approved_models[relative]:return 'published sample hash mismatch'
+    if path.suffix.lower()not in{'.zip','.png','.ttf','.woff','.woff2'}and SECRET.search(payload):return 'credential/private-key pattern'
+    return None
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(__doc__)
-    parser.add_argument("folder", type=Path)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    result = audit(args.folder)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
-    print(json.dumps(result, indent=2))
-    raise SystemExit(0 if result["passed"] else 1)
+def audit(folder):
+    folder=Path(folder);failures=[];total=0;files=[]
+    app=Path(__file__).resolve().parents[2]
+    approved={('_internal/fixtures/mesh_recovery/'+name):digest(app/'fixtures/mesh_recovery'/name)
+              for name in('Bolt_Test.stl','drilled-plate.stl')}
+    for path in sorted(folder.rglob('*')):
+        if not path.is_file():continue
+        relative=path.relative_to(folder).as_posix();files.append(relative);total+=path.stat().st_size
+        # Archives are integrity-checked separately; no publication-name or
+        # Cython/bytecode secrecy gate applies to the public source project.
+        if path.suffix.lower()=='.zip':continue
+        reason=content_failure(relative,path.read_bytes(),approved)
+        if reason:failures.append({'file':relative,'reason':reason})
+    required=('MeshToCAD.exe','README.txt','THIRD-PARTY-MANIFEST.json','THIRD-PARTY-NOTICES.txt',
+              'RECONSTRUCTION-DEPENDENCIES.json','licenses/MESH2CAD-MIT.txt')
+    for name in required:
+        if not(folder/name).is_file():failures.append({'file':name,'reason':'missing redistribution material'})
+    archives=list((folder/'third-party-sources').glob('*.zip'));sources=[]
+    if len(archives)!=1:failures.append({'reason':'exactly one expanded corresponding-source archive is required'})
+    else:
+        try:sources=verify_sources(archives[0])
+        except (OSError,ValueError,KeyError,zipfile.BadZipFile)as exc:failures.append({'reason':'invalid corresponding sources','detail':str(exc)})
+    if (folder/'_internal/casadi/libcasadi.dll').is_file():
+        names={row.get('name','').lower()for row in sources}
+        for name in('casadi','gcc','mingw-w64','mxe','dockcross'):
+            if name not in names:failures.append({'reason':'new CasADi/runtime corresponding source missing','component':name})
+        for name in('licenses/native/GCC-11.2.0/COPYING3','licenses/native/GCC-11.2.0/COPYING.RUNTIME',
+                     'licenses/native/CasADi-3.8.2/LICENSE.txt','licenses/native/MinGW-w64-9.0.0/COPYING'):
+            if not(folder/name).is_file():failures.append({'reason':'new runtime license missing','file':name})
+    exe=folder/'MeshToCAD.exe';module_kinds={}
+    if exe.is_file():
+        archive=CArchiveReader(str(exe));pure=archive.open_embedded_archive('PYZ.pyz')
+        for module in RUNTIME_MODULES:
+            parent,name=module.rsplit('.',1);matches=list((folder/'_internal'/Path(*parent.split('.'))).glob(name+'.*.pyd'))
+            if len(matches)==1:module_kinds[module]='native extension'
+            elif module in pure.toc:module_kinds[module]='Python archive'
+            else:failures.append({'reason':'missing runtime module','module':module})
+    return {'passed':not failures,'files':len(files),'unpacked_bytes':total,'executable_sha256':digest(exe)if exe.is_file()else None,
+        'runtime_module_representations':module_kinds,'bundled_upstream_archives_verified':len(sources),
+        'corresponding_source_archive':archives[0].name if len(archives)==1 else None,'failures':failures,
+        'policy':'Public application source and attribution are allowed. Check runtime completeness, approved samples, credential patterns, notices and corresponding-source integrity.',
+        'limits':'Packaging/content checks are evidence, not a legal opinion or a claim of secrecy.'}
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(__doc__);parser.add_argument('folder',type=Path);parser.add_argument('--output',type=Path,required=True)
+    args=parser.parse_args();result=audit(args.folder);args.output.parent.mkdir(parents=True,exist_ok=True)
+    args.output.write_text(json.dumps(result,indent=2),encoding='utf-8');print(json.dumps(result,indent=2))
+    raise SystemExit(0 if result['passed']else 1)

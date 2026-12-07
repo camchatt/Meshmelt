@@ -2,9 +2,9 @@
 
 A portable, static copy of the reviewed download website. No build step or package install is required. Serve this directory as the web root; preview with `python -m http.server 4317 --directory website` from the repository root.
 
-Pages: `index.html`, `release-notes.html`, `privacy.html`. `app.js` loads local `release.json`; it does not call a cross-origin API. Links to downloads and the published sample intentionally use the existing hosted download service. The site performs no model conversion and has no CAD upload endpoint.
+Pages: `index.html`, `release-notes.html`, `privacy.html`. `app.js` loads local `release.json`; it does not call a cross-origin API. Downloads and the published sample link directly to immutable GitHub release assets. The site performs no model conversion and has no CAD upload endpoint.
 
-`release.json` describes the **currently hosted 0.1.5 Windows download**, verified against the live metadata on 2026-12-07. The repository application source is **0.1.10**. Do not advertise a newer downloadable ZIP until its artifact, checksum and notices have been prepared and published. Update the version, URL, size and SHA-256 together.
+`release.json` describes the **0.1.10 Windows release**, verified against the live metadata on 2026-12-07. The repository application source is **0.1.10**. The release ZIP, companion source materials and checksums are published together on GitHub. Do not advertise a later version until its artifacts are published. Update the version, URL, size and SHA-256 together.
 
 For Lovable, use the accompanying `docs/LOVABLE-HANDOFF.md`. Preserve the recorded model images and their accuracy caveat. The canonical URL still points to the existing public site; replace it only once the target domain is known. All assets use root-relative paths, so host at a domain root or adapt paths for a subdirectory.
 

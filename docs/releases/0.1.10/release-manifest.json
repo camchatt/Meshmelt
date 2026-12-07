@@ -1,0 +1,31 @@
+{
+  "version": "0.1.10-preliminary",
+  "platform": "Windows x64",
+  "executable_sha256": "2274dbda39735db13cfc8bda8d88ad97641dcc734de749f638fdd9759e3b773d",
+  "artifacts": [
+    {
+      "filename": "MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip",
+      "path": "MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip",
+      "bytes": 508374707,
+      "sha256": "7901dc62c50f56a83e9ccaadcc5d22cecfa133c824cd6272b0ed8b20cdff0d76"
+    },
+    {
+      "filename": "MeshToCAD-0.1.10-preliminary-third-party-sources.zip",
+      "path": "MeshToCAD-0.1.10-preliminary-third-party-sources.zip",
+      "bytes": 240847984,
+      "sha256": "35d3c1722e60357f1a7674cf11425770ea9e1ef782b69d283a08466b2bb2bd4d"
+    }
+  ],
+  "binary_product_version": "0.1.10-local-smooth-bolt",
+  "source_repository": "https://github.com/camchatt/mesh-to-cad",
+  "dependency_lock_sha256": {
+    "packaging/windows/requirements-build.lock.txt": "b4804b073b19d7807f9e7adfb22f9f31efcd560e323018386174b4d4f5bd18ac",
+    "frontend/package-lock.json": "f546eba61cb6ff6c954574bfd7403e86ebca1f017e35a85a1f7ee08b153a9418"
+  },
+  "verification": {
+    "content_audit": "content-audit.json",
+    "extracted_startup": "startup-smoke.json",
+    "dependency_review": "dependency-review.json",
+    "geometry": "Reuses the identical executable previously checked with the full bolt workflow and native Rhino; no geometry rerun for ZIP packaging."
+  }
+}

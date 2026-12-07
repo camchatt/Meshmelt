@@ -1,4 +1,4 @@
-# Mesh to CAD — 0.1.10 local smooth-reconstruction build
+# Mesh to CAD — 0.1.10 preliminary
 
 [Application source](https://github.com/camchatt/mesh-to-cad) ·
 [Website handoff](docs/LOVABLE-HANDOFF.md) ·
@@ -7,8 +7,8 @@
 
 The standalone Windows application is at this repository's root. The portable
 download website and its assets are in [website/](website/). Current public
-Windows download: **0.1.5**. This source snapshot includes the newer **0.1.10**
-work; it does not claim a published 0.1.10 binary. Snapshot provenance and
+Windows download: **0.1.10 preliminary** from the
+[GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.10). Snapshot provenance and
 publication exclusions are recorded in [SOURCE-SYNC.md](docs/SOURCE-SYNC.md).
 
 Independent, local Windows mesh cleanup and mesh-to-STEP converter. This
@@ -17,7 +17,7 @@ tests, license materials and release records. Its research methods originated in
 Spatial Lab; that research application is not included here.
 
 Published releases and installation guidance: https://mesh-to-cad.camchatt.chatgpt.site/
-The local 0.1.10 build described here has not been published to that download.
+Release 0.1.10 is available from that download site and the public [GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.10).
 
 ## Original reconstruction methods
 
@@ -121,34 +121,37 @@ Use the **x64 Native Tools Command Prompt for Visual Studio 2022 Build Tools**
 with the Python environment activated. After building the frontend:
 
 ```powershell
-python packaging/windows/compile_native.py
+New-Item -ItemType Directory -Force data/release-materials | Out-Null
+Invoke-WebRequest "https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.10/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip" -OutFile "data/release-materials/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip"
+# Optional: compile native extensions (Python modules also work).
+# python packaging/windows/compile_native.py
 python -m PyInstaller --noconfirm packaging/windows/MeshToCAD.spec
-python packaging/windows/restore_release_materials.py --sources <local-0.1.1-third-party-sources.zip>
-python packaging/windows/verify_release.py
-python packaging/windows/audit_release.py --help
-python packaging/windows/package_release.py
+python packaging/windows/restore_release_materials.py --archive data/release-materials/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip
+python packaging/windows/verify_release.py --folder dist/MeshToCAD --profile data/frozen-verified --expected-version 0.1.10 --startup-only
+python packaging/windows/audit_release.py dist/MeshToCAD --output data/content-audit.json
+python packaging/windows/package_release.py --folder dist/MeshToCAD --sources dist/MeshToCAD/third-party-sources/MeshToCAD-0.1.10-preliminary-third-party-sources.zip --version 0.1.10-rebuilt
 ```
 
-Obtain the reviewed source ZIP from the release's source-download link or an
-existing local archive. Its pinned SHA-256 is in the [release manifest](docs/releases/0.1.1/release-manifest.json).
-The website download alias can change in a later release; the restoration tool
-rejects a different archive. Keep a local copy for offline reproduction. No
-credentials or network access are needed by the restoration tool.
+Obtain the exact 0.1.10 portable ZIP from the immutable release asset:
+[MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip](https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.10/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip).
+Pass that local file to `--archive`. The restoration tool verifies its pinned
+SHA-256 from the [0.1.10 manifest](docs/releases/0.1.10/release-manifest.json),
+checks both dependency lockfiles, and copies only notices/licenses and the
+expanded corresponding-source companion. It preserves your freshly built EXE.
+It never downloads from a mutable website alias. Keep a local copy for offline
+reproduction; restoration itself needs no network or credentials.
 
-The tracked notice snapshot applies to the unchanged Python/npm lockfiles.
-Changing dependencies requires a fresh inclusion/license/source review. The
-older `prepare_notices.py` and `remediate_release_materials.py` preserve historical
-audit procedures and expect historical baseline inputs; they are not the fresh
-checkout build path. The current restoration command removes that dependency on
-a sibling scratch directory. New binaries need not byte-match the published
-release; upstream native builds are not claimed to be bit-reproducible.
+The 0.1.10 companion retains the older native-library sources and adds CasADi,
+GCC/MinGW runtimes and exact build recipes. Changing dependencies requires a new
+inclusion/license/source review. Historical `prepare_notices.py` and
+`remediate_release_materials.py` are not the current fresh-checkout workflow.
+A local rebuild is labelled `0.1.10-rebuilt` above to distinguish it from the
+published artifact; native builds are not claimed to be bit-reproducible.
 
 See the [0.1.1 review](docs/releases/0.1.1/REVIEW.md) for identified redistribution
 corrections and validation limits. Third-party source archives remain outside
-Git and are included in the portable distribution. The website's own source was
-already committed/pushed through Sites; its exact source commit and published
-version are recorded in the release manifest rather than copying a nested Git
-repository into this one.
+Git and are included in the portable distribution. The portable website source is included in `website/` with its reviewed handoff
+in `docs/LOVABLE-HANDOFF.md`; it is independent of the native app runtime.
 
 ## Optional acceleration research
 

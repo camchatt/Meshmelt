@@ -1,0 +1,32 @@
+{
+  "wheel": "casadi-3.8.2-cp311-abi3-win_amd64.whl",
+  "wheel_sha256": "337365cf40448d368d12cf0b6561604274f8d2a979ef7c0b672086d64188c221",
+  "wheel_url": "https://files.pythonhosted.org/packages/47/0a/6acf4ff5ee0039db2a5d69200937ce0500a5fafc94f5c220e8b20b1fd840/casadi-3.8.2-cp311-abi3-win_amd64.whl",
+  "bundled_files": [
+    {
+      "file": "_internal/casadi/libcasadi.dll",
+      "sha256": "a034179a80e77949caeda6da66be2f86a9f94278622e73242d67b2083d254ad5",
+      "matches_official_wheel": true
+    },
+    {
+      "file": "_internal/casadi/libgcc_s_seh-1.dll",
+      "sha256": "c55dcb8de1216463fb637c64981bfb5a47bc683090fc670d7e718e715cdeafc9",
+      "matches_official_wheel": true
+    },
+    {
+      "file": "_internal/casadi/libstdc++-6.dll",
+      "sha256": "b107fe0af7b88f9d095ddbea85ff0013ad87a8effd8f2eb34af1f3d3e8abcda5",
+      "matches_official_wheel": true
+    },
+    {
+      "file": "_internal/casadi/libwinpthread-1.dll",
+      "sha256": "00bb38eddc3b166f2e79ca887714f4722c8aa34175fa6c440123ca5d250d4f36",
+      "matches_official_wheel": true
+    },
+    {
+      "file": "_internal/casadi/_casadi.pyd",
+      "sha256": "8d7973239322805130f82ba0fb5d64cb5f738e394983394a35820d3791958603",
+      "matches_official_wheel": true
+    }
+  ]
+}

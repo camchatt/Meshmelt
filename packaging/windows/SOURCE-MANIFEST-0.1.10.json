@@ -1,0 +1,124 @@
+[
+  {
+    "file": "OCCT-V7_8_1.zip",
+    "url": "https://codeload.github.com/Open-Cascade-SAS/OCCT/zip/refs/tags/V7_8_1",
+    "bytes": 67234793,
+    "sha256": "05e1fc2d8d14acecb3c2fcfd962255f1eb35b384d5b5619d516eef329131f3db"
+  },
+  {
+    "file": "OCP-7.8.1.1.zip",
+    "url": "https://codeload.github.com/CadQuery/OCP/zip/refs/tags/7.8.1.1",
+    "bytes": 10631089,
+    "sha256": "7873a3fc3c6ce8ea90bb679b2675381acd4661e2cad0c2dd709ccbcfd096ecf2"
+  },
+  {
+    "file": "libigl-2.6.3.tar.gz",
+    "url": "https://files.pythonhosted.org/packages/5c/41/8b04eb112af0579790af6a04f7d0ffc9be6827ce44e99495d30c6820e1fc/libigl-2.6.3.tar.gz",
+    "bytes": 41273089,
+    "sha256": "e2a3ff17b88cae728cb60ea63850131315bb661045a8642db73aea98c91486ab"
+  },
+  {
+    "file": "FreeImage3180.zip",
+    "url": "https://downloads.sourceforge.net/freeimage/FreeImage3180.zip",
+    "bytes": 7415716,
+    "sha256": "f41379682f9ada94ea7b34fe86bf9ee00935a3147be41b6569c9605a53e438fd"
+  },
+  {
+    "file": "libigl-f68f01c23ac82351e2543ce8c529b6d4c89fdf16.zip",
+    "url": "https://codeload.github.com/libigl/libigl/zip/f68f01c23ac82351e2543ce8c529b6d4c89fdf16",
+    "bytes": 2386162,
+    "sha256": "4ea8d51966c4f55f33fa4f36e42aa37dee8b3f00308f83866fc3681c3d15af1f"
+  },
+  {
+    "file": "eigen-3.4.0.tar.gz",
+    "url": "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz",
+    "bytes": 2705005,
+    "sha256": "8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72"
+  },
+  {
+    "file": "nanobind-v2.7.0.zip",
+    "url": "https://codeload.github.com/wjakob/nanobind/zip/refs/tags/v2.7.0",
+    "bytes": 1017446,
+    "sha256": "3cadbd08fdf07101d70467adbf9e9a203287519869af6bce1f2ab65df3caafc7"
+  },
+  {
+    "file": "freetype-VER-2-12-1.zip",
+    "url": "https://codeload.github.com/freetype/freetype/zip/refs/tags/VER-2-12-1",
+    "bytes": 2935389,
+    "sha256": "4d8b843452260bc88257eb2f111f16bd25de3369afcb7f5971bdf8cb08a8ca39"
+  },
+  {
+    "file": "LibRaw-0.21.3-github.tar.gz",
+    "url": "https://codeload.github.com/LibRaw/LibRaw/tar.gz/refs/tags/0.21.3",
+    "bytes": 566017,
+    "sha256": "dc3d8b54e333d9d5441336049db255d14b27f19bd326a306cf5aea866806780a"
+  },
+  {
+    "file": "LibRaw-cmake-eb98e4325aef2ce85d2eb031c2ff18640ca616d3.tar.gz",
+    "url": "https://codeload.github.com/LibRaw/LibRaw-cmake/tar.gz/eb98e4325aef2ce85d2eb031c2ff18640ca616d3",
+    "bytes": 14063,
+    "sha256": "3cd218bf6d1254de86e27269541277fbfc5bae57a9002ce0b46fbe2a97088b43"
+  },
+  {
+    "file": "ocp-build-system-473331b00f8d64ae1a728eb657f34a4dc88e85cf.zip",
+    "url": "https://codeload.github.com/CadQuery/ocp-build-system/zip/473331b00f8d64ae1a728eb657f34a4dc88e85cf",
+    "bytes": 76796,
+    "sha256": "ba80a7b82507181f28f2045026f08a9db6fe8bd88915294d8b8a2073aa06284c"
+  },
+  {
+    "name": "casadi",
+    "version": "3.8.2",
+    "file": "casadi-3.8.2.tar.gz",
+    "url": "https://files.pythonhosted.org/packages/93/d0/f314fa0cad00aec881a645d3cef25da776112cd0d6d9377b3e054728f167/casadi-3.8.2.tar.gz",
+    "bytes": 8166798,
+    "sha256": "d49d3a0cb27fe4787cee7e1e14b22de5fb5afd70189d829f194baf8cc2a344c7"
+  },
+  {
+    "name": "cadquery",
+    "version": "2.6.1",
+    "file": "cadquery-2.6.1.tar.gz",
+    "url": "https://files.pythonhosted.org/packages/c1/03/6fb5f4f980c791c20ced03d265eeab1339cdf91986eb5a8224992855c8c7/cadquery-2.6.1.tar.gz",
+    "bytes": 264955,
+    "sha256": "285ec7d6b290d326b291daa024f79265604eff82beec024c46b6378a8396fa4b"
+  },
+  {
+    "name": "GCC",
+    "version": "11.2.0",
+    "file": "gcc-11.2.0.tar.xz",
+    "url": "https://ftp.gnu.org/gnu/gcc/gcc-11.2.0/gcc-11.2.0.tar.xz",
+    "bytes": 80888824,
+    "sha256": "d08edc536b54c372a1010ff6619dd274c0f1603aa49212ba20f7aa2cda36fa8b"
+  },
+  {
+    "name": "MinGW-w64",
+    "version": "9.0.0",
+    "file": "mingw-w64-v9.0.0.tar.bz2",
+    "url": "https://downloads.sourceforge.net/project/mingw-w64/mingw-w64/mingw-w64-release/mingw-w64-v9.0.0.tar.bz2",
+    "bytes": 9537758,
+    "sha256": "1929b94b402f5ff4d7d37a9fe88daa9cc55515a6134805c104d1794ae22a4181"
+  },
+  {
+    "name": "NLopt",
+    "version": "2.11.0",
+    "file": "nlopt-v2.11.0.zip",
+    "url": "https://codeload.github.com/stevengj/nlopt/zip/refs/tags/v2.11.0",
+    "bytes": 2202633,
+    "sha256": "dba382b19849922f30073318e04d79bb5acd453b87b9e02f4b9ffc67009e979c"
+  },
+  {
+    "name": "dockcross",
+    "version": "20230108-c9273a2",
+    "file": "dockcross-c9273a2.zip",
+    "url": "https://codeload.github.com/dockcross/dockcross/zip/c9273a2",
+    "bytes": 311033,
+    "sha256": "563992df641f4c972d4c23ff2dd6418f55bc9b1c32ed3abe45a28fabaf351be3"
+  },
+  {
+    "name": "MXE",
+    "version": "8838ac3938cd8e47424a4cb5d3676d1ae9a4d670",
+    "file": "mxe-8838ac3938cd8e47424a4cb5d3676d1ae9a4d670.zip",
+    "url": "https://codeload.github.com/mxe/mxe/zip/8838ac3938cd8e47424a4cb5d3676d1ae9a4d670",
+    "bytes": 3154847,
+    "sha256": "718f2768fd0ae17eba6794406bcef4db5dd2a9ba84d354999d422907cb9b8924"
+  }
+]
