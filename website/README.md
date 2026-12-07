@@ -1,4 +1,4 @@
-# Mesh to CAD website handoff
+# Meshmelt website handoff
 
 A portable, static copy of the reviewed download website. No build step or package install is required. Serve this directory as the web root; preview with `python -m http.server 4317 --directory website` from the repository root.
 

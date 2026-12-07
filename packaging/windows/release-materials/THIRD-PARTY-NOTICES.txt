@@ -1,4 +1,4 @@
-Mesh to CAD 0.1.1 preliminary - third-party notices
+Meshmelt 0.1.1 preliminary - third-party notices
 
 This package contains free/open-source components under their own licenses.
 The licenses/ directory and THIRD-PARTY-MANIFEST.json preserve supplied notices.

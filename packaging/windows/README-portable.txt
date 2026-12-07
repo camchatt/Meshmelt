@@ -1,4 +1,7 @@
-Mesh to CAD 0.1.10 preliminary - FREE portable Windows x64 application
+Meshmelt 0.1.11 preliminary - FREE portable Windows x64 application
+
+0.1.11 adopts the Meshmelt name throughout the app and portable distribution.
+Geometry behavior and dependencies are unchanged from 0.1.10.
 
 0.1.10 adds bounded smooth-shell and measured-joint reconstruction and fixes
 smooth threaded-intent CAD parameter correspondence with an audited import
@@ -9,11 +12,11 @@ Rhino-verified closed 563-face CAD solid; its sampled transition deviation
 is about 0.077 mm, above the separate 0.01 mm mesh-fidelity target.
 
 The executable is the tested build with internal version
-0.1.10-local-smooth-bolt. It is packaged here as 0.1.10 preliminary.
+0.1.11. It is packaged here as 0.1.11 preliminary.
 Opening a model or relaunching starts a fresh project. No GPU compute is used.
 
 1. Extract the ENTIRE ZIP with Windows "Extract All".
-2. Open MeshToCAD.exe. Keep _internal and licenses beside it.
+2. Open Meshmelt.exe. Keep _internal and licenses beside it.
 3. Your default browser opens the workbench at a private localhost address.
    No Python, Node.js, CAD program, account, or AI provider installation is needed.
 4. Try the included bolt sample (confirmed 1.5 mm pitch, 16 mm head, 34.8 mm length)
@@ -21,7 +24,7 @@ Opening a model or relaunching starts a fresh project. No GPU compute is used.
    mesh fidelity (0.01 mm), compare the original/candidate with edges, and download
    the STEP and evaluation report.
 5. Use "Quit app" in the top-right corner to stop the local server. Closing the
-   browser tab alone does not stop it; run MeshToCAD.exe again to reopen it.
+   browser tab alone does not stop it; run Meshmelt.exe again to reopen it.
 
 Windows 11 x64 is the tested platform. Use a current browser with WebGL support.
 This is an unsigned preview; Windows may show an unknown-publisher warning.
@@ -29,7 +32,7 @@ The application is provided at no charge, with no license key or subscription.
 No ads, telemetry, or remote geometry uploads are embedded in this application.
 
 Your immutable uploaded sources, candidate jobs and logs are stored in:
-  %LOCALAPPDATA%\MeshToCAD
+  %LOCALAPPDATA%\MeshToCAD (retained for compatibility with existing projects)
 They are not stored in the application directory. A second launch reopens the
 same running app with a fresh project, cancelling its previous job. Importing a
 new model also replaces the active project. Original files remain saved locally.
@@ -64,7 +67,7 @@ THIRD-PARTY SOFTWARE / SOURCE ACCESS
 Read THIRD-PARTY-NOTICES.txt, THIRD-PARTY-MANIFEST.json and licenses/.
 Required third-party libraries, notices and licenses are included in this ZIP.
 The third-party-sources folder includes
-MeshToCAD-0.1.10-preliminary-third-party-sources.zip with public native library
+Meshmelt-0.1.10-preliminary-third-party-sources.zip with public native library
 sources and build files. No separate download is required.
 OCCT is LGPL 2.1 + exception; dynamic libraries remain separate and replaceable.
 Libigl core is MPL 2.0; unused GPL/copyleft/restricted module binaries are not

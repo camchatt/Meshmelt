@@ -50,7 +50,7 @@ def audit(folder):
         if path.suffix.lower()=='.zip':continue
         reason=content_failure(relative,path.read_bytes(),approved)
         if reason:failures.append({'file':relative,'reason':reason})
-    required=('MeshToCAD.exe','README.txt','THIRD-PARTY-MANIFEST.json','THIRD-PARTY-NOTICES.txt',
+    required=('Meshmelt.exe','README.txt','THIRD-PARTY-MANIFEST.json','THIRD-PARTY-NOTICES.txt',
               'RECONSTRUCTION-DEPENDENCIES.json','licenses/MESH2CAD-MIT.txt')
     for name in required:
         if not(folder/name).is_file():failures.append({'file':name,'reason':'missing redistribution material'})
@@ -66,7 +66,7 @@ def audit(folder):
         for name in('licenses/native/GCC-11.2.0/COPYING3','licenses/native/GCC-11.2.0/COPYING.RUNTIME',
                      'licenses/native/CasADi-3.8.2/LICENSE.txt','licenses/native/MinGW-w64-9.0.0/COPYING'):
             if not(folder/name).is_file():failures.append({'reason':'new runtime license missing','file':name})
-    exe=folder/'MeshToCAD.exe';module_kinds={}
+    exe=folder/'Meshmelt.exe';module_kinds={}
     if exe.is_file():
         archive=CArchiveReader(str(exe));pure=archive.open_embedded_archive('PYZ.pyz')
         for module in RUNTIME_MODULES:

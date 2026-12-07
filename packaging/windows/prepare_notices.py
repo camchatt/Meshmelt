@@ -8,11 +8,11 @@ from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE_NAME = "MeshToCAD-0.1.0-preview-third-party-sources.zip"
+SOURCE_NAME = "Meshmelt-0.1.0-preview-third-party-sources.zip"
 BINARY_SHA256 = "b55c3374450fba415ba6478f0952f7d115ee14e222df2d1c39b3c695e1a4f9d7"
 SOURCE_SHA256 = "e0748b09c6761e912b086e8ce5668464fec7e597a2728bee474fc7469eb0dae8"
 
-NOTICES = """Mesh to CAD 0.1.0 preview - third-party notices
+NOTICES = """Meshmelt 0.1.0 preview - third-party notices
 
 This package contains free/open-source components under their own licenses.
 The licenses/ directory and THIRD-PARTY-MANIFEST.json preserve supplied notices.
@@ -39,7 +39,7 @@ licenses/javascript. PyInstaller's bootloader exception permits application
 redistribution; its supplied license texts are preserved.
 
 Corresponding third-party source archive:
-third-party-sources/MeshToCAD-0.1.0-preview-third-party-sources.zip
+third-party-sources/Meshmelt-0.1.0-preview-third-party-sources.zip
 This archive is included in the Windows package. It contains original upstream
 sources/build files, provenance URLs and SHA-256 hashes.
 You may exercise the modification/relinking and other rights granted by the
@@ -49,7 +49,7 @@ names used by the original upstream wheel build.
 """
 
 SOURCE_README = """Original unmodified upstream source archives for the native CAD/geometry
-components distributed with Mesh to CAD 0.1.0 preview. Versions and hashes are
+components distributed with Meshmelt 0.1.0 preview. Versions and hashes are
 in SOURCE-MANIFEST.json. OCCT 7.8.1 + LGPL exception; OCP Apache2; libigl MPL2
 core only; Eigen MPL2; nanobind BSD; FreeImage FIPL and bundled component terms;
 FreeType FTL. Build recipes are included in upstream source archives.
@@ -66,8 +66,8 @@ def digest(path: Path) -> str:
 def prepare(binary: Path, sources: Path, destination: Path, release: Path) -> dict:
     if digest(binary) != BINARY_SHA256 or digest(sources) != SOURCE_SHA256:
         raise ValueError("Input release archives differ from the audited baseline")
-    if not (destination / "MeshToCAD.exe").is_file():
-        raise FileNotFoundError("Build MeshToCAD.exe before preparing release notices")
+    if not (destination / "Meshmelt.exe").is_file():
+        raise FileNotFoundError("Build Meshmelt.exe before preparing release notices")
     copied = {}
     with zipfile.ZipFile(binary) as original:
         for entry in original.infolist():
@@ -123,7 +123,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("--baseline-binary", type=Path, required=True)
     parser.add_argument("--baseline-sources", type=Path, required=True)
-    parser.add_argument("--dist", type=Path, default=ROOT / "dist/MeshToCAD")
+    parser.add_argument("--dist", type=Path, default=ROOT / "dist/Meshmelt")
     parser.add_argument("--release", type=Path, default=ROOT / "artifacts/releases")
     args = parser.parse_args()
     result = prepare(args.baseline_binary, args.baseline_sources, args.dist, args.release)

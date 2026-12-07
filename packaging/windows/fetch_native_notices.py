@@ -1,7 +1,7 @@
 from pathlib import Path
 import urllib.request,json,concurrent.futures
 import os
-base=Path(os.environ.get('MESH_TO_CAD_PACKAGE_DIR','data/standalone-dist-final/MeshToCAD'))/'licenses/native-dependencies';base.mkdir(parents=True,exist_ok=True)
+base=Path(os.environ.get('MESH_TO_CAD_PACKAGE_DIR','data/standalone-dist-final/Meshmelt'))/'licenses/native-dependencies';base.mkdir(parents=True,exist_ok=True)
 urls={
 'zlib-LICENSE.txt':'https://raw.githubusercontent.com/madler/zlib/v1.3.1/LICENSE',
 'zstd-LICENSE.txt':'https://raw.githubusercontent.com/facebook/zstd/v1.5.6/LICENSE',

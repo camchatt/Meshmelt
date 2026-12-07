@@ -1,14 +1,14 @@
 """Assemble release-specific notices and complete the identified source gaps."""
 from pathlib import Path
 import json,hashlib,shutil,zipfile,tarfile,pefile
-ROOT=Path(__file__).resolve().parents[2];DIST=ROOT/'dist/MeshToCAD'
+ROOT=Path(__file__).resolve().parents[2];DIST=ROOT/'dist/Meshmelt'
 BASE=ROOT.parent/'windows';PROOF=ROOT/'validation/release-provenance';DOWNLOADS=PROOF/'downloads'
 RELEASE=ROOT/'artifacts/releases';RELEASE.mkdir(parents=True,exist_ok=True)
-SOURCE_NAME='MeshToCAD-0.1.1-preliminary-third-party-sources.zip'
+SOURCE_NAME='Meshmelt-0.1.1-preliminary-third-party-sources.zip'
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def text_hash(path):return next(hashlib.sha256(s.get_data()).hexdigest() for s in pefile.PE(str(path)).sections if s.Name.startswith(b'.text'))
 fiber=DOWNLOADS/'react-three-fiber-9.7.0-LICENSE'
-sample_license=fiber.read_text().replace('Copyright (c) 2019-2025 Poimandres','Copyright (c) 2026 MeshToCAD contributors')
+sample_license=fiber.read_text().replace('Copyright (c) 2019-2025 Poimandres','Copyright (c) 2026 Meshmelt contributors')
 (ROOT/'fixtures/mesh_recovery/LICENSE.txt').write_text(sample_license)
 shutil.copytree(BASE/'licenses',DIST/'licenses',dirs_exist_ok=True)
 for name in ('THREAD-APACHE-2.0.txt','THREAD-NOTICE.txt'):
@@ -34,7 +34,7 @@ records=json.loads((PROOF/'downloads.json').read_text());extra=[r for r in recor
 assert {r['file'] for r in extra}==set(extra_names)
 assert digest(DOWNLOADS/extra_names[0])=='dc3d8b54e333d9d5441336049db255d14b27f19bd326a306cf5aea866806780a'
 assert digest(DOWNLOADS/extra_names[1])=='3cd218bf6d1254de86e27269541277fbfc5bae57a9002ce0b46fbe2a97088b43'
-old_source=BASE/'third-party-sources/MeshToCAD-0.1.0-preview-third-party-sources.zip'
+old_source=BASE/'third-party-sources/Meshmelt-0.1.0-preview-third-party-sources.zip'
 with zipfile.ZipFile(old_source) as old,zipfile.ZipFile(RELEASE/SOURCE_NAME,'w',zipfile.ZIP_STORED) as out:
  sources=json.loads(old.read('SOURCE-MANIFEST.json'))+extra
  for entry in old.infolist():
@@ -47,11 +47,11 @@ with zipfile.ZipFile(old_source) as old,zipfile.ZipFile(RELEASE/SOURCE_NAME,'w',
  out.write(ROOT/'fixtures/mesh_recovery/LICENSE.txt','owned-sample/LICENSE.txt')
  out.write(ROOT/'fixtures/mesh_recovery/SAMPLE-PROVENANCE.json','owned-sample/SAMPLE-PROVENANCE.json')
  out.writestr('SOURCE-MANIFEST.json',json.dumps(sources,indent=2))
- out.writestr('README.txt','MeshToCAD 0.1.1 preliminary source materials. Includes original upstream archives plus release-matched OCP build recipes/OCCT patches, exact LibRaw sources and CMake build files and its binary-matched conda recipe. LibRaw is provided under LGPL-2.1-only. Native libraries remain separate/replaceable. The originally authored sample generator is MIT licensed. See each archive for its component terms. No project-private application source is included.\n')
+ out.writestr('README.txt','Meshmelt 0.1.1 preliminary source materials. Includes original upstream archives plus release-matched OCP build recipes/OCCT patches, exact LibRaw sources and CMake build files and its binary-matched conda recipe. LibRaw is provided under LGPL-2.1-only. Native libraries remain separate/replaceable. The originally authored sample generator is MIT licensed. See each archive for its component terms. No project-private application source is included.\n')
 manifest['source_archives']=sources;manifest['native_build_provenance']=provenance
 (DIST/'THIRD-PARTY-MANIFEST.json').write_text(json.dumps(manifest,indent=2))
 notices=(BASE/'THIRD-PARTY-NOTICES.txt').read_text().replace('0.1.0 preview','0.1.1 preliminary').replace('0.1.0-preview-third-party-sources','0.1.1-preliminary-third-party-sources').replace('No OCCT source was modified.','No additional OCCT changes were made by this application. The upstream wheel build recipes and OCCT patches are included in the source archive.')
-notices+='\nLibRaw 0.21.3: LGPL-2.1-only. Exact source, LibRaw-cmake build files, binary-matched conda recipe/configuration and license are supplied in the source archive; see licenses/native/LibRaw-0.21.3.\nBrowser: @react-three/fiber 9.7.0, MIT, Copyright 2019-2025 Poimandres; exact notice in licenses/javascript/@react-three_fiber/LICENSE.\nOriginal drilled-plate sample: Copyright 2026 MeshToCAD contributors, MIT. See fixtures/mesh_recovery sample provenance and included source generator. The unverified Plane Radar model is not included.\nMeasured-thread construction adapts cq_warehouse (Copyright 2021 Gumyr, Apache-2.0). Modified 2026; attribution and license in licenses/cq_warehouse.\n'
+notices+='\nLibRaw 0.21.3: LGPL-2.1-only. Exact source, LibRaw-cmake build files, binary-matched conda recipe/configuration and license are supplied in the source archive; see licenses/native/LibRaw-0.21.3.\nBrowser: @react-three/fiber 9.7.0, MIT, Copyright 2019-2025 Poimandres; exact notice in licenses/javascript/@react-three_fiber/LICENSE.\nOriginal drilled-plate sample: Copyright 2026 Meshmelt contributors, MIT. See fixtures/mesh_recovery sample provenance and included source generator. The unverified Plane Radar model is not included.\nMeasured-thread construction adapts cq_warehouse (Copyright 2021 Gumyr, Apache-2.0). Modified 2026; attribution and license in licenses/cq_warehouse.\n'
 (DIST/'THIRD-PARTY-NOTICES.txt').write_text(notices)
 shutil.copy2(ROOT/'packaging/windows/README-portable.txt',DIST/'README.txt')
 bundled=DIST/'third-party-sources';bundled.mkdir(exist_ok=True)

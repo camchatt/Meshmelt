@@ -12,7 +12,7 @@ def restore(archive,folder):
  if digest(archive)!=expected['sha256']:raise ValueError('Portable archive differs from the pinned 0.1.10 release')
  for name,sha in manifest['dependency_lock_sha256'].items():
   if digest(ROOT/name)!=sha:raise ValueError('Dependency lock changed; a new redistribution review is required: '+name)
- if not(folder/'MeshToCAD.exe').is_file():raise FileNotFoundError('Build the application before restoring notices')
+ if not(folder/'Meshmelt.exe').is_file():raise FileNotFoundError('Build the application before restoring notices')
  source_record=next(x for x in manifest['artifacts']if 'third-party-sources' in x['filename'])
  with zipfile.ZipFile(archive)as z:
   for item in z.infolist():
@@ -31,5 +31,5 @@ def restore(archive,folder):
  return {'application_release':'0.1.10-preliminary','source_archive':source.name,'source_sha256':digest(source),'fresh_executable_preserved':True}
 
 if __name__=='__main__':
- p=argparse.ArgumentParser(__doc__);p.add_argument('--archive',type=Path,required=True,help='Local immutable MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip');p.add_argument('--folder',type=Path,default=ROOT/'dist/MeshToCAD')
+ p=argparse.ArgumentParser(__doc__);p.add_argument('--archive',type=Path,required=True,help='Local immutable MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip');p.add_argument('--folder',type=Path,default=ROOT/'dist/Meshmelt')
  a=p.parse_args();print(json.dumps(restore(a.archive,a.folder),indent=2))

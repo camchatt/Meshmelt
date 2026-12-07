@@ -5,7 +5,7 @@ import sys,json,shutil,zipfile,tarfile,hashlib
 
 ROOT=Path(__file__).resolve().parents[2]
 import os
-DIST=Path(os.environ.get('MESH_TO_CAD_PACKAGE_DIR',ROOT/'data/standalone-dist-final/MeshToCAD'))
+DIST=Path(os.environ.get('MESH_TO_CAD_PACKAGE_DIR',ROOT/'data/standalone-dist-final/Meshmelt'))
 SOURCES=ROOT/'data/standalone-sources'
 RELEASE=ROOT/'artifacts/releases';RELEASE.mkdir(parents=True,exist_ok=True)
 LICENSES=DIST/'licenses';LICENSES.mkdir(exist_ok=True)
@@ -53,7 +53,7 @@ with zipfile.ZipFile(SOURCES/'FreeImage3180.zip') as source:
 source_manifest=json.loads((SOURCES/'manifest.json').read_text())
 (DIST/'THIRD-PARTY-MANIFEST.json').write_text(json.dumps({'python':manifest,'javascript':node,'source_archives':source_manifest,'libigl_scope':'Only igl.pyigl_core (MPL-2.0) is included. igl.copyleft, restricted triangle, embree and other optional module binaries are excluded.'},indent=2),encoding='utf8')
 shutil.copy2(ROOT/'recovery/vendor/analytic_mesh2cad/LICENSE',LICENSES/'MESH2CAD-MIT.txt')
-(DIST/'THIRD-PARTY-NOTICES.txt').write_text('''Mesh to CAD 0.1.0 preview - third-party notices
+(DIST/'THIRD-PARTY-NOTICES.txt').write_text('''Meshmelt 0.1.0 preview - third-party notices
 
 This package contains free/open-source components under their own licenses.
 The licenses/ directory and THIRD-PARTY-MANIFEST.json preserve supplied notices.
@@ -80,22 +80,22 @@ licenses/javascript. PyInstaller's bootloader exception permits application
 redistribution; its supplied license texts are preserved.
 
 Corresponding third-party source archive:
-MeshToCAD-0.1.0-preview-third-party-sources.zip
+Meshmelt-0.1.0-preview-third-party-sources.zip
 It is supplied alongside this binary download at https://lab.camchatt.com.
 The archive contains original upstream sources/build files, provenance URLs and
-SHA-256 hashes. It does not publish the private Mesh to CAD repository.
+SHA-256 hashes. It does not publish the private Meshmelt repository.
 You may exercise the modification/relinking and other rights granted by the
 included third-party licenses. This application imposes no additional restriction
 on those rights. Library replacement/rebuilding may require matching ABI/export
 names used by the original upstream wheel build.
 ''',encoding='utf8')
-SOURCE_NAME='MeshToCAD-0.1.0-preview-third-party-sources.zip'
+SOURCE_NAME='Meshmelt-0.1.0-preview-third-party-sources.zip'
 if not (RELEASE/SOURCE_NAME).exists():
  with zipfile.ZipFile(RELEASE/SOURCE_NAME,'w',compression=zipfile.ZIP_STORED) as output:
   for item in source_manifest:
    if 'error' in item:raise RuntimeError(item)
    source=SOURCES/item['file'];assert hashlib.sha256(source.read_bytes()).hexdigest()==item['sha256'];output.write(source,'sources/'+source.name)
   output.writestr('SOURCE-MANIFEST.json',json.dumps(source_manifest,indent=2))
-  output.writestr('README.txt','Original unmodified upstream source archives for the native CAD/geometry components distributed with Mesh to CAD 0.1.0 preview. Versions and hashes are in SOURCE-MANIFEST.json. OCCT 7.8.1 + LGPL exception; OCP Apache2; libigl MPL2 core only; Eigen MPL2; nanobind BSD; FreeImage FIPL and bundled component terms; FreeType FTL. This archive contains no private Mesh to CAD application repository. Build recipes are included in upstream source archives. Native libraries remain separate and replaceable in the binary download.\n')
+  output.writestr('README.txt','Original unmodified upstream source archives for the native CAD/geometry components distributed with Meshmelt 0.1.0 preview. Versions and hashes are in SOURCE-MANIFEST.json. OCCT 7.8.1 + LGPL exception; OCP Apache2; libigl MPL2 core only; Eigen MPL2; nanobind BSD; FreeImage FIPL and bundled component terms; FreeType FTL. This archive contains no private Meshmelt application repository. Build recipes are included in upstream source archives. Native libraries remain separate and replaceable in the binary download.\n')
 print('Source archive',RELEASE/SOURCE_NAME,(RELEASE/SOURCE_NAME).stat().st_size)
 print('Notices copied',len(manifest),'Python distributions',len(node),'JavaScript packages')

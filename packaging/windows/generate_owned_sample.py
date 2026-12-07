@@ -1,4 +1,4 @@
-"""Original MeshToCAD demonstration geometry. MIT licensed, 2026 contributors."""
+"""Original Meshmelt demonstration geometry. MIT licensed, 2026 contributors."""
 from pathlib import Path
 import json,hashlib
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox,BRepPrimAPI_MakeCylinder
@@ -14,5 +14,5 @@ shape=BRepAlgoAPI_Cut(plate,hole).Shape();BRepMesh_IncrementalMesh(shape,.001,Fa
 writer=StlAPI_Writer();writer.ASCIIMode=False
 path=folder/'drilled-plate.stl'
 if not writer.Write(shape,str(path)):raise RuntimeError('Original sample export failed')
-(folder/'SAMPLE-PROVENANCE.json').write_text(json.dumps({'sample':'drilled-plate.stl','creator':'MeshToCAD contributors','created':'2026-12-04','license':'MIT','source':'Originally authored deterministic box-minus-cylinder construction; no third-party model asset.','dimensions_mm':{'plate':[40,30,6],'through_hole_diameter':10,'hole_center_xy':[20,15]},'generator':'packaging/windows/generate_owned_sample.py (included in source archive)','sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2))
+(folder/'SAMPLE-PROVENANCE.json').write_text(json.dumps({'sample':'drilled-plate.stl','creator':'Meshmelt contributors','created':'2026-12-04','license':'MIT','source':'Originally authored deterministic box-minus-cylinder construction; no third-party model asset.','dimensions_mm':{'plate':[40,30,6],'through_hole_diameter':10,'hole_center_xy':[20,15]},'generator':'packaging/windows/generate_owned_sample.py (included in source archive)','sha256':hashlib.sha256(path.read_bytes()).hexdigest()},indent=2))
 print(path)

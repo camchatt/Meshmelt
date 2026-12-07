@@ -1,7 +1,7 @@
 /**
- * Display triangle → Mesh to CAD Face ID resolution.
+ * Display triangle → Meshmelt Face ID resolution.
  *
- * Canonical identity is always the Mesh to CAD Face ID scoped to a geometry version.
+ * Canonical identity is always the Meshmelt Face ID scoped to a geometry version.
  * Three.js object / mesh / UUID / triangle indices are rendering handles only.
  * Never guess Face ID from position, normals, material, or triangle order.
  */
@@ -21,7 +21,7 @@ export type FaceSelection = {
   triangleIndex: number;
 };
 
-/** Resolve raycast triangle index → Mesh to CAD Face ID for this display mesh. */
+/** Resolve raycast triangle index → Meshmelt Face ID for this display mesh. */
 export function resolveTriangleToFaceId(
   mesh: DisplayMesh,
   triangleIndex: number
@@ -34,7 +34,7 @@ export function resolveTriangleToFaceId(
   const faceId = mesh.triangle_face_ids[triangleIndex];
   if (!faceId) {
     throw new FaceMappingError(
-      `triangle ${triangleIndex} has no Mesh to CAD Face ID; refusing to guess`
+      `triangle ${triangleIndex} has no Meshmelt Face ID; refusing to guess`
     );
   }
   return faceId;

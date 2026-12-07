@@ -34,7 +34,7 @@ def main():
  assert hashlib.sha256(step).hexdigest()==report['step_sha256'];assert hashlib.sha256(source).hexdigest()==report['source_sha256']
  result={'desktop_status':status,'url':base,'job_id':done['id'],'acceptance':quality['acceptance'],'surface_counts':quality['step_quality']['surface_type_counts'],'forward_max_mm':quality['fidelity']['mesh_to_step_proxy']['max_mm'],'reverse_max_mm':quality['fidelity']['step_surface_to_mesh']['max_mm'],'download_step_bytes':len(step),'candidate_edge_segments':len(display['edge_positions'])//6,'source_immutable':True,'step_download_hash_matches':True,'ui_assets_served':True,'single_instance_verified':True,'launcher_environment':'PATH restricted to Windows directories; PYTHONPATH and PYTHONHOME removed before EXE launch'}
  # Malformed mesh must fail promptly, not open a hidden modal worker dialog.
- boundary='MeshToCADSmokeBoundary';payload=('--'+boundary+'\r\nContent-Disposition: form-data; name="file"; filename="broken.stl"\r\nContent-Type: application/octet-stream\r\n\r\nnot-a-mesh\r\n--'+boundary+'--\r\n').encode()
+ boundary='MeshmeltSmokeBoundary';payload=('--'+boundary+'\r\nContent-Disposition: form-data; name="file"; filename="broken.stl"\r\nContent-Type: application/octet-stream\r\n\r\nnot-a-mesh\r\n--'+boundary+'--\r\n').encode()
  invalid_request=urllib.request.Request(base+'/api/mesh/jobs',data=payload,headers={'Content-Type':'multipart/form-data; boundary='+boundary})
  invalid=json.loads(urllib.request.urlopen(invalid_request,timeout=30).read());failed=wait(invalid['id'],30);assert failed['status']=='failed',failed
  result['malformed_worker_exits_without_modal']=True

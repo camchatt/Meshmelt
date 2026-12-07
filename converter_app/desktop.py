@@ -3,7 +3,7 @@ import os,sys,json,time,socket,threading,secrets,argparse,webbrowser,ctypes
 from pathlib import Path
 from fastapi import Request
 
-VERSION='0.1.10-local-smooth-bolt'
+VERSION='0.1.11'
 WORKER_MODE=len(sys.argv)>1 and sys.argv[1]=='--geometry-worker'
 WORKER_FOLDER=Path(sys.argv[3]) if WORKER_MODE and len(sys.argv)>3 else None
 ORIGINAL_ARGS=list(sys.argv)
@@ -56,7 +56,7 @@ def reset_existing_instance(data, no_browser=False):
         if status.get('pid')!=info['pid']:return False
         html=read('/')
         match=re.search(r'window\.meshToCadSession=("[^"\r\n]+")',html)
-        if not match:raise RuntimeError('Running app cannot be reset securely. Quit it before reopening Mesh to CAD.')
+        if not match:raise RuntimeError('Running app cannot be reset securely. Quit it before reopening Meshmelt.')
         token=json.loads(match.group(1))
         same=status.get('version')==VERSION
         action='/api/desktop/new-project' if same else '/api/desktop/quit'
@@ -69,8 +69,8 @@ def reset_existing_instance(data, no_browser=False):
             try:read('/api/desktop/status')
             except OSError:return False
             time.sleep(.1)
-        raise RuntimeError('The older Mesh to CAD app is still closing. Retry after it stops.')
-    except HTTPError as exc:raise RuntimeError("The running Mesh to CAD app could not be reset. Quit it and reopen the executable.") from exc
+        raise RuntimeError('The older Meshmelt app is still closing. Retry after it stops.')
+    except HTTPError as exc:raise RuntimeError("The running Meshmelt app could not be reset. Quit it and reopen the executable.") from exc
     except (OSError,ValueError,KeyError):return False
 
 
@@ -81,7 +81,7 @@ def main():
         sys.argv=[sys.argv[0],*sys.argv[2:]]
         from recovery.browser_worker import main as worker
         return worker()
-    parser=argparse.ArgumentParser(description='Mesh to CAD free standalone mesh recovery workbench')
+    parser=argparse.ArgumentParser(description='Meshmelt free standalone mesh recovery workbench')
     parser.add_argument('--no-browser',action='store_true');parser.add_argument('--port',type=int,default=0)
     parser.add_argument('--data-dir',type=Path);args=parser.parse_args()
     data=(args.data_dir or user_data()).resolve();data.mkdir(parents=True,exist_ok=True)
@@ -101,7 +101,7 @@ def main():
             for _ in range(50):
                 if reset_existing_instance(data,args.no_browser):return 0
                 time.sleep(.1)
-            raise RuntimeError('Another Mesh to CAD instance is starting. Retry shortly.')
+            raise RuntimeError('Another Meshmelt instance is starting. Retry shortly.')
     from contextlib import asynccontextmanager
     from fastapi import FastAPI,HTTPException
     from fastapi.responses import HTMLResponse,JSONResponse
@@ -114,7 +114,7 @@ def main():
     async def lifespan(app):
         yield
         jobs.close()
-    app=FastAPI(title='Mesh to CAD',version=VERSION,lifespan=lifespan)
+    app=FastAPI(title='Meshmelt',version=VERSION,lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost'])
     app.include_router(router,prefix='/api')
     @app.middleware('http')
@@ -165,5 +165,5 @@ def run():
             with (WORKER_FOLDER/'worker.log').open('a',encoding='utf8') as log:log.write(traceback.format_exc())
             raise SystemExit(1)  # No modal/bootloader GUI for a background worker failure.
         path=user_data()/'logs/desktop-error.log';path.parent.mkdir(parents=True,exist_ok=True);path.write_text(traceback.format_exc(),encoding='utf8')
-        if os.name=='nt' and '--no-browser' not in ORIGINAL_ARGS:ctypes.windll.user32.MessageBoxW(None,f'Mesh to CAD could not start. Details: {path}\n\n{exc}','Mesh to CAD',0x10)
+        if os.name=='nt' and '--no-browser' not in ORIGINAL_ARGS:ctypes.windll.user32.MessageBoxW(None,f'Meshmelt could not start. Details: {path}\n\n{exc}','Meshmelt',0x10)
         raise SystemExit(1)

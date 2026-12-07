@@ -1,4 +1,4 @@
-# Mesh to CAD architecture
+# Meshmelt architecture
 
 This standalone converter is separate from Spatial Lab's STEP inspection app.
 The browser worker now exposes the original Spatial Lab reconstruction methods

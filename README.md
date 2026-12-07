@@ -1,4 +1,6 @@
-# Mesh to CAD — 0.1.10 preliminary
+# Meshmelt - 0.1.11 preliminary
+
+Meshmelt is the new project name. Version 0.1.11 changes branding, the Windows executable, and portable package names; reconstruction behavior and dependency versions are unchanged from 0.1.10. Existing local projects remain under `%LOCALAPPDATA%\MeshToCAD` for compatibility. Repository and website URLs retain their existing addresses.
 
 [Application source](https://github.com/camchatt/mesh-to-cad) ·
 [Website handoff](docs/LOVABLE-HANDOFF.md) ·
@@ -7,8 +9,8 @@
 
 The standalone Windows application is at this repository's root. The portable
 download website and its assets are in [website/](website/). Current public
-Windows download: **0.1.10 preliminary** from the
-[GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.10). Snapshot provenance and
+Windows download: **0.1.11 preliminary** from the
+[GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.11). Snapshot provenance and
 publication exclusions are recorded in [SOURCE-SYNC.md](docs/SOURCE-SYNC.md).
 
 Independent, local Windows mesh cleanup and mesh-to-STEP converter. This
@@ -17,7 +19,7 @@ tests, license materials and release records. Its research methods originated in
 Spatial Lab; that research application is not included here.
 
 Published releases and installation guidance: https://mesh-to-cad.camchatt.chatgpt.site/
-Release 0.1.10 is available from that download site and the public [GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.10).
+Release 0.1.11 is available from that download site and the public [GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.11).
 
 ## Original reconstruction methods
 
@@ -125,11 +127,11 @@ New-Item -ItemType Directory -Force data/release-materials | Out-Null
 Invoke-WebRequest "https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.10/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip" -OutFile "data/release-materials/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip"
 # Optional: compile native extensions (Python modules also work).
 # python packaging/windows/compile_native.py
-python -m PyInstaller --noconfirm packaging/windows/MeshToCAD.spec
+python -m PyInstaller --noconfirm packaging/windows/Meshmelt.spec
 python packaging/windows/restore_release_materials.py --archive data/release-materials/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip
-python packaging/windows/verify_release.py --folder dist/MeshToCAD --profile data/frozen-verified --expected-version 0.1.10 --startup-only
-python packaging/windows/audit_release.py dist/MeshToCAD --output data/content-audit.json
-python packaging/windows/package_release.py --folder dist/MeshToCAD --sources dist/MeshToCAD/third-party-sources/MeshToCAD-0.1.10-preliminary-third-party-sources.zip --version 0.1.10-rebuilt
+python packaging/windows/verify_release.py --folder dist/Meshmelt --profile data/frozen-verified --expected-version 0.1.10 --startup-only
+python packaging/windows/audit_release.py dist/Meshmelt --output data/content-audit.json
+python packaging/windows/package_release.py --folder dist/Meshmelt --sources dist/Meshmelt/third-party-sources/MeshToCAD-0.1.10-preliminary-third-party-sources.zip --version 0.1.10-rebuilt
 ```
 
 Obtain the exact 0.1.10 portable ZIP from the immutable release asset:

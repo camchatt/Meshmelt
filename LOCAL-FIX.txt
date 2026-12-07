@@ -1,7 +1,7 @@
-Mesh to CAD 0.1.10 local build — original smooth reconstruction methods
+Meshmelt 0.1.10 local build — original smooth reconstruction methods
 
 This is a local replacement build, not a newly published release.
-Extract/keep the entire folder together and run MeshToCAD.exe.
+Extract/keep the entire folder together and run Meshmelt.exe.
 
 Changes:
 - Smooth threaded-intent jobs retain portable rational CAD and store corrected
@@ -42,7 +42,7 @@ Changes:
 
 To override from PowerShell before launching:
 $env:MESH_TO_CAD_JOB_TIMEOUT_SECONDS = '7200'
-.\MeshToCAD.exe
+.\Meshmelt.exe
 
 The source STL remains unchanged. STL coordinates are still assumed to be
 millimetres. Confirm source units before choosing tolerances.

@@ -1,6 +1,6 @@
 # Standalone source snapshot
 
-This repository contains the Mesh to CAD application subtree, its tests,
+This repository contains the Meshmelt application subtree, its tests,
 third-party notices, published sample files, and portable website handoff.
 It does not include the parent research application's source or Git history.
 

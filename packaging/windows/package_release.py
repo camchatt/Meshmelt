@@ -9,21 +9,21 @@ def digest(path):
 
 def package(folder,sources,version,output):
     folder=Path(folder);sources=Path(sources);output=Path(output);output.mkdir(parents=True,exist_ok=True)
-    if not(folder/'MeshToCAD.exe').is_file():raise FileNotFoundError('Portable executable missing')
+    if not(folder/'Meshmelt.exe').is_file():raise FileNotFoundError('Portable executable missing')
     with zipfile.ZipFile(sources)as archive:
         if archive.testzip()is not None:raise ValueError('Corresponding-source archive CRC failed')
     bundled=folder/'third-party-sources'/sources.name;bundled.parent.mkdir(parents=True,exist_ok=True)
     if not bundled.exists():shutil.copy2(sources,bundled)
     if digest(bundled)!=digest(sources):raise ValueError('Bundled source archive differs from public companion')
     if list(bundled.parent.glob('*.zip'))!=[bundled]:raise ValueError('Remove superseded source archives from staging only')
-    binary=output/f'MeshToCAD-{version}-preliminary-portable-Windows-x64.zip'
+    binary=output/f'Meshmelt-{version}-preliminary-portable-Windows-x64.zip'
     manifest=output/f'release-manifest-{version}.json'
     if binary.exists()or manifest.exists():raise FileExistsError('Preserve immutable existing release artifacts')
     with zipfile.ZipFile(binary,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=6)as archive:
         for path in sorted(folder.rglob('*')):
-            if path.is_file():archive.write(path,'MeshToCAD/'+path.relative_to(folder).as_posix(),compress_type=zipfile.ZIP_STORED if path.suffix.lower()=='.zip'else zipfile.ZIP_DEFLATED)
+            if path.is_file():archive.write(path,'Meshmelt/'+path.relative_to(folder).as_posix(),compress_type=zipfile.ZIP_STORED if path.suffix.lower()=='.zip'else zipfile.ZIP_DEFLATED)
     records=[{'filename':p.name,'path':p.name,'bytes':p.stat().st_size,'sha256':digest(p)}for p in(binary,sources)]
-    result={'version':version+'-preliminary','platform':'Windows x64','executable_sha256':digest(folder/'MeshToCAD.exe'),'artifacts':records}
+    result={'version':version+'-preliminary','platform':'Windows x64','executable_sha256':digest(folder/'Meshmelt.exe'),'artifacts':records}
     manifest.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8');return result
 
 

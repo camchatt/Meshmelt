@@ -21,7 +21,7 @@ class WorkerProcessTests(unittest.TestCase):
                 return 0
             worker.main=worker_main
             stream=None
-            with patch.object(sys,'argv',['MeshToCAD.exe','--geometry-worker','convert',tmp]),patch.object(sys,'stdout',None),patch.object(sys,'stderr',None),patch.dict(sys.modules,{'recovery.browser_worker':worker}):
+            with patch.object(sys,'argv',['Meshmelt.exe','--geometry-worker','convert',tmp]),patch.object(sys,'stdout',None),patch.object(sys,'stderr',None),patch.dict(sys.modules,{'recovery.browser_worker':worker}):
                 try:
                     self.assertEqual(desktop.main(),0)
                     stream=sys.stdout

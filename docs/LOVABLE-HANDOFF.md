@@ -1,4 +1,4 @@
-# Lovable handoff — Mesh to CAD
+# Lovable handoff — Meshmelt
 
 
 
@@ -14,7 +14,7 @@ The standalone Windows application is at the repository root. The reviewed downl
 
 
 
-Integrate the Mesh to CAD download website into my site, preserving the existing visual direction, recorded comparison images, accessible comparison slider, and reviewed copy in `/website`. Adapt the static HTML/CSS/JS to the site’s existing framework if needed. Add prominent links to the Mesh to CAD GitHub repository in navigation, near the download action, and in the footer. Keep project source, issue reporting and upstream engine credits distinct.
+Integrate the Meshmelt download website into my site, preserving the existing visual direction, recorded comparison images, accessible comparison slider, and reviewed copy in `/website`. Adapt the static HTML/CSS/JS to the site’s existing framework if needed. Add prominent links to the Meshmelt GitHub repository in navigation, near the download action, and in the footer. Keep project source, issue reporting and upstream engine credits distinct.
 
 
 

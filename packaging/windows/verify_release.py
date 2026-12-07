@@ -5,12 +5,12 @@ import os,subprocess,time,sys,importlib.util,argparse,json,urllib.request,re,has
 
 def main():
  root=Path(__file__).resolve().parents[2];p=argparse.ArgumentParser(__doc__)
- p.add_argument('--folder',type=Path,default=root/'dist/MeshToCAD');p.add_argument('--profile',type=Path,required=True)
+ p.add_argument('--folder',type=Path,default=root/'dist/Meshmelt');p.add_argument('--profile',type=Path,required=True)
  p.add_argument('--expected-version',default='0.1.10');p.add_argument('--startup-only',action='store_true');a=p.parse_args()
  profile=a.profile.resolve();profile.mkdir(parents=True,exist_ok=True);runtime=profile/'desktop-runtime.json'
  if runtime.exists():raise FileExistsError('Use an isolated profile without an existing app runtime')
  env=os.environ.copy();env.pop('PYTHONPATH',None);env.pop('PYTHONHOME',None);env['PATH']=os.environ.get('SystemRoot','C:/Windows')+'/System32'
- exe=a.folder.resolve()/'MeshToCAD.exe';start=time.perf_counter();process=None
+ exe=a.folder.resolve()/'Meshmelt.exe';start=time.perf_counter();process=None
  with (profile/'launcher.log').open('wb')as log:
   process=subprocess.Popen([str(exe),'--no-browser','--data-dir',str(profile)],env=env,stdout=log,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt'else 0)
   try:
