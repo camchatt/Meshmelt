@@ -2,89 +2,165 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="brand/meshmelt-logo-reversed.png"><img src="brand/meshmelt-logo.png" width="480" alt="Meshmelt"></picture>
 
-Version 0.1.12 applies the approved orange mesh-to-solid logo to the workbench, favicon, Windows executable icon and portable package. The original artwork is retained in `brand/`.
+**Turn supported meshes into usable CAD, locally on Windows.** Meshmelt is a free,
+open-source app for inspecting and cleaning mesh files, then attempting to recover
+CAD surfaces for STEP export. It works best with clean, closed mechanical parts
+with recognizable planes and curves.
 
-Meshmelt is the new project name. Version 0.1.11 changes branding, the Windows executable, and portable package names; reconstruction behavior and dependency versions are unchanged from 0.1.10. Existing local projects remain under `%LOCALAPPDATA%\MeshToCAD` for compatibility. Repository and website URLs retain their existing addresses.
+This is preliminary software. Some details may stay faceted, smooth fitting may
+change dimensions, and some models will not convert. Meshmelt does not restore the
+original CAD sketches, feature tree or design history.
 
-[Application source](https://github.com/camchatt/mesh-to-cad) ·
-[Website handoff](docs/LOVABLE-HANDOFF.md) ·
-[Reviewed website copy](docs/WEBSITE-COPY.md) ·
-[Source licensing status](LICENSE.md)
+[Download for Windows](https://mesh-to-cad.camchatt.chatgpt.site/#download) ·
+[0.1.12 release and checksums](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) ·
+[Report a problem](https://github.com/camchatt/mesh-to-cad/issues) ·
+[License](LICENSE.md)
 
-The standalone Windows application is at this repository's root. The portable
-download website and its assets are in [website/](website/). Current public
-Windows download: **0.1.12 preliminary** from the
-[GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12). Snapshot provenance and
-publication exclusions are recorded in [SOURCE-SYNC.md](docs/SOURCE-SYNC.md).
+## What you can do
 
-Independent, local Windows mesh cleanup and mesh-to-STEP converter. This
-standalone repository contains reviewed application source, published samples,
-tests, license materials and release records. Its research methods originated in
-Spatial Lab; that research application is not included here.
+- **Open STL, OBJ or 3MF meshes** and inspect their dimensions, triangle count and
+  geometry health in a 3D viewer.
+- **Clean a copy of a mesh** with the available bounded repairs, then download a
+  cleaned STL. Large openings and ambiguous nonmanifold regions may remain
+  unresolved; cleanup does not guarantee CAD conversion or printability.
+- **Attempt CAD reconstruction** using general surface fitting or supported smooth
+  shell and mechanical-feature methods. Compare the source with the candidate and
+  inspect its CAD faces, measurements and warnings.
+- **Export accepted CAD as STEP**, for use in a STEP-capable CAD program. Rejected
+  or incomplete candidates keep their diagnostics but are not offered as STEP
+  downloads.
+- **Download reports and logs** to understand what happened. Original uploads are
+  preserved; model processing runs on your computer, with no account, cloud upload
+  or AI provider required.
 
-Published releases and installation guidance: https://mesh-to-cad.camchatt.chatgpt.site/
-Release 0.1.12 is available from that download site and the public [GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12).
+Meshmelt currently does **not** import STEP or Rhino 3DM, or export IGES, BREP or
+3DM. OBJ materials/textures and 3MF slicer settings are not imported. STL and OBJ
+coordinates are assumed to be millimetres; 3MF units and build transforms are
+applied. See [import and cleanup details](docs/MESH-IMPORT-REPAIR.md).
 
-## Original reconstruction methods
+## Get the Windows app
 
-Smooth analytic now defaults to **Auto**, which checks the uploaded geometry
-before choosing a supported reconstruction method. It builds fresh CAD and
-validates the serialized STEP; it does not look up a previous result by filename
-or hash. Original uploads remain immutable.
+1. Download the **Windows x64 portable ZIP** from the
+   [website](https://mesh-to-cad.camchatt.chatgpt.site/#download).
+2. Compare its SHA-256 with the release checksum, then use Windows **Extract All**
+   to extract the **entire ZIP** into a writable folder.
+3. Open **`Meshmelt.exe`**. Keep `_internal`, `licenses` and the other bundled files
+   beside it. `START-HERE.html` also contains launch instructions.
+4. The app opens its local workbench in your default browser. Use **Quit app** to
+   stop the local service when finished; closing the browser tab alone leaves it
+   running.
 
-- **Smooth shell reconstruction** reuses the original Fourier/B-spline skin
-  fitting and trimming method. It currently supports a pair of gently curved
-  radial skins about the Y axis. CaseTop's main shell becomes five smooth
-  surfaces. Exact curved boundary triangles connect these skins to tabs,
-  lettering and uncertain feature facets. Candidate boundary vertices move by
-  measured amounts; original mesh data stays intact. This is a hybrid CAD result,
-  with smooth main skins and partly faceted details.
-- **Threaded socket joint reconstruction** reuses the original measured feature
-  recipe. It currently supports the checked 26 × 26 × 14.5 mm reference family.
-  The measured parameter preset is recorded, then checked against the uploaded
-  mesh, including every source vertex. It is not advertised as inferred design
-  history or a general joint recognizer.
-- Other geometry uses the existing general surface-fitting method. A failed
-  specialized reconstruction is reported; it is not replaced by an all-faceted
-  solid and labeled successful.
+No separate Python, Node.js or CAD installation is needed to run this download.
+The preliminary executable is unsigned. Existing local projects and logs retain
+the `%LOCALAPPDATA%\MeshToCAD` folder for compatibility.
 
-The supported reconstruction methods declare a separate surface-deviation
-target (default 0.1 mm; the joint method additionally caps its target at 0.05 mm).
-Measured bidirectional deviations, source topology, solid validity, volume and
-the original method's boundary-distance checks must pass before STEP export.
-The shell method also requires exact STEP curve-on-surface validity and uses
-strict 1e-6 mm sewing. Its CaseTop candidate was independently opened/imported in
-Rhino 5.14 as one valid closed solid with zero naked edges. For this large hybrid,
-disable Rhino's optional 2,000-face surface-join limit when importing STEP.
-These sampled measurements are not certified global deviation bounds. General
-fitting and Strict mesh fidelity retain their existing 0.01 mm target.
+## Try your first conversion
 
-## Constraints
+1. Choose **Try bolt sample** to explore the interface, or **Open mesh** to select
+   an STL, OBJ or 3MF file. Review the mesh inspection and cleanup report.
+2. Choose **Smooth analytic** or **Strict mesh fidelity**. Keep **Auto** as the
+   recovery method unless you know a supported specialized method fits your part.
+3. For a supported threaded part, enter the confirmed pitch, head diameter and
+   overall length when requested. These dimensions are not inferred guarantees.
+4. Select **Convert to STEP** and allow processing to finish. Compare the original
+   and candidate, inspect the warnings and measured deviations, and check critical
+   dimensions and fit in your CAD program.
+5. Download STEP only when the candidate passes its applicable checks. Downloading
+   a cleaned STL is a separate action and does not mean CAD acceptance passed.
 
-Smooth threaded-intent jobs record raw OCCT import diagnostics separately from
-bounded parameter-curve normalization. Exact checking must pass on the normalized
-imported CAD; surfaces, 3D curves and STEP bytes stay unchanged. This does not
-change the 0.01 mm mesh-fidelity result. Reverse validation uses a disclosed
-100,000-point budget with coverage of every CAD face, while all source vertices
-and source triangle centers remain checked.
+Opening another mesh replaces the active workspace. Original uploads remain saved
+locally. Review exports before manufacturing or relying on their dimensions.
 
-STL, OBJ and 3MF geometry can be imported and cleaned locally before CAD
-conversion. Original uploads stay intact; cleanup operations, units and measured
-topology are reported. Downloading a closed cleaned mesh is separate from passing
-the stricter STEP gates. Large openings and ambiguous nonmanifold regions may
-remain unresolved. See [import and cleanup](docs/MESH-IMPORT-REPAIR.md).
+## Choose a recovery mode
 
-Best for clean, closed mechanical meshes with recognizable surfaces. Smooth
-recovery can change dimensions; strict fidelity can create many CAD faces.
-Neither mode restores original CAD history. Thread recovery is experimental,
-bounded to supported single-start bolt features and requires confirmed pitch,
-head diameter and overall length. Preserve mesh detail: 5,000 triangles is not
-an input requirement. Sampled deviations are not certified global bounds.
+| Mode | What to expect |
+|---|---|
+| **Smooth analytic** | Fits supported surfaces and features. It can produce smoother CAD but may change dimensions or retain faceted details. Auto chooses among the supported reconstruction paths after checking the uploaded geometry. |
+| **Strict mesh fidelity** | Uses the existing 0.01 mm mesh-fidelity target and keeps planar source patches where needed. Detailed meshes can produce many CAD faces. |
 
-Original files stay immutable. Rejected/incomplete candidates have reports and
-logs but no STEP export. Exact STEP parameter-correspondence warnings remain
-visible even when the separately declared smooth-feature criteria pass. See
-[architecture.md](architecture.md) and [thread recovery](recovery/THREAD-RECOVERY.md).
+Specialized smooth reconstruction uses a separately declared deviation target,
+defaulting to **0.1 mm**; the measured joint method caps its target at **0.05 mm**.
+General fitting and strict recovery retain their **0.01 mm** target. These are
+checks/targets, not guaranteed accuracy or manufacturing tolerances. Measurements
+are sampled rather than certified global error bounds. A valid closed solid is
+not proof that the model is accurate or convenient to edit.
+
+## Current limits and practical bottlenecks
+
+| Item | Current restriction |
+|---|---|
+| File upload | **50 MiB** (52,428,800 bytes) |
+| Import and cleanup | Up to **2,000,000 input triangles** |
+| CAD conversion | Up to **500,000 input triangles** |
+| Output CAD faces | No separate fixed numeric cap; memory, processing time and the receiving CAD program still impose practical limits |
+
+**Input mesh triangles and output CAD faces are different counts.** There is no
+5,000-triangle input requirement. The upper limits are processing safeguards,
+not promises that a model will convert. Above 500,000 triangles, reduce a **copy**
+externally before conversion; excessive reduction can erase useful detail.
+
+Expect limitations with noisy scans, organic shapes, missing geometry and
+unsupported threads. Specialized shell and joint reconstruction cover bounded
+shape families, rather than arbitrary feature recognition. Entirely planar parts
+currently fail the recovered-curve acceptance gate. A compact output is not
+guaranteed: one recorded curved shell has five smooth main skins but **22,119 CAD
+faces** across the whole hybrid result.
+
+If Rhino splits a large STEP result, check its optional **2,000-face STEP
+surface-joining limit**. Disable it or raise it above the output face count. That
+is a CAD-reader setting, separate from Meshmelt's input limit.
+
+## How long does it take?
+
+Processing time depends on the geometry and reconstruction method. Recorded tests
+range from a few seconds for simple mechanical parts to several minutes for more
+involved models. **Triangle count and CAD face count alone do not predict runtime.**
+
+| Historical example | Input triangles | Output CAD faces | Recorded time and scope |
+|---|---:|---:|---|
+| Through-hole block | 908 | 7 | 2.85 s, historical smooth-conversion benchmark |
+| Stepped shaft | 2,012 | 5 | 3.03 s, historical smooth-conversion benchmark |
+| Four-hole plate | 2,796 | 10 | 9.39 s, historical smooth-conversion benchmark |
+| Supported socket joint | 32,880 | 35 | 81.98 s, reconstruction and validation only |
+| Curved shell (hybrid result) | 42,418 | 22,119 | 124.28 s, reconstruction and validation only; about 141 s including final preview |
+
+These are individual historical runs, **not fresh benchmarks of 0.1.12 or runtime
+guarantees**. The larger examples exclude prior import/cleanup; the listed 81.98 s
+and 124.28 s also exclude final preview. Different methods and checks were used,
+so the rows are not an end-to-end speed ranking. See the
+[small-part benchmark methodology](benchmarks/README.md) and
+[detailed capabilities, recorded results and limits](docs/CAPABILITIES-AND-LIMITS.md).
+
+## What makes supported conversions practical?
+
+Surface fitting groups triangles into planes and curved surfaces where possible.
+Supported shell reconstruction can smooth large skins while retaining uncertain
+or faceted detail. Supported mechanical methods rebuild bounded thread and joint
+features using measured parameters. Thread-surface consolidation reduced one
+recorded bolt from 571 to 563 CAD faces, but that did not remove its remaining
+mesh-fidelity error.
+
+CPU geometry/index reuse, lighter previews and bounded validation sampling reduce
+some processing work. **GPU conversion is not implemented.** None of these
+improvements bypasses the input limits or restores original CAD history.
+[Read the technical details and accuracy caveats](docs/CAPABILITIES-AND-LIMITS.md).
+
+## About this release and source
+
+Version **0.1.12** applies the approved Meshmelt logo to the workbench, favicon,
+Windows executable and portable package. Reconstruction behavior and dependency
+versions are unchanged from 0.1.10. Original artwork is retained in `brand/`.
+The name changed from Mesh to CAD in 0.1.11; existing repository/website addresses
+and internal storage identifiers remain compatible.
+
+The original application code is MIT-licensed; third-party components keep their
+own licenses. The ZIP includes credited libraries, notices and required
+corresponding source materials. See [licensing](LICENSE.md),
+[source provenance](docs/SOURCE-SYNC.md), [website handoff](docs/LOVABLE-HANDOFF.md)
+and [reviewed website copy](docs/WEBSITE-COPY.md).
+
+The remaining sections are for people who want to run, test or rebuild the source.
+Windows ZIP users do not need these steps.
 
 ## Source setup
 
@@ -133,9 +209,9 @@ Invoke-WebRequest "https://github.com/camchatt/mesh-to-cad/releases/download/v0.
 # python packaging/windows/compile_native.py
 python -m PyInstaller --noconfirm packaging/windows/Meshmelt.spec
 python packaging/windows/restore_release_materials.py --archive data/release-materials/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip
-python packaging/windows/verify_release.py --folder dist/Meshmelt --profile data/frozen-verified --expected-version 0.1.10 --startup-only
+python packaging/windows/verify_release.py --folder dist/Meshmelt --profile data/frozen-verified --expected-version 0.1.12 --startup-only
 python packaging/windows/audit_release.py dist/Meshmelt --output data/content-audit.json
-python packaging/windows/package_release.py --folder dist/Meshmelt --sources dist/Meshmelt/third-party-sources/MeshToCAD-0.1.10-preliminary-third-party-sources.zip --version 0.1.10-rebuilt
+python packaging/windows/package_release.py --folder dist/Meshmelt --sources dist/Meshmelt/third-party-sources/MeshToCAD-0.1.10-preliminary-third-party-sources.zip --version 0.1.12-rebuilt
 ```
 
 Obtain the exact 0.1.10 portable ZIP from the immutable release asset:
@@ -151,7 +227,7 @@ The 0.1.10 companion retains the older native-library sources and adds CasADi,
 GCC/MinGW runtimes and exact build recipes. Changing dependencies requires a new
 inclusion/license/source review. Historical `prepare_notices.py` and
 `remediate_release_materials.py` are not the current fresh-checkout workflow.
-A local rebuild is labelled `0.1.10-rebuilt` above to distinguish it from the
+A local rebuild is labelled `0.1.12-rebuilt` above to distinguish it from the
 published artifact; native builds are not claimed to be bit-reproducible.
 
 See the [0.1.1 review](docs/releases/0.1.1/REVIEW.md) for identified redistribution

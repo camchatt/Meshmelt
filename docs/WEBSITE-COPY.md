@@ -76,3 +76,8 @@ To promote 0.1.10 as a public binary, package and validate its dependency/source
 ## 0.1.10 publication update
 
 The follow-up release publishes the verified 0.1.10 Windows ZIP, matching expanded dependency source companion, corrected STEP example and checksums together on GitHub. The site now reports 0.1.10 and redirects the existing download URLs to those immutable assets. Earlier review notes above describe the pre-publication state; current page copy and release metadata supersede the old 0.1.5 download references. No Lovable deployment is implied.
+
+
+## Meshmelt 0.1.12 user guidance and publication
+
+The logo-complete release includes a user-first README and a detailed capabilities/limits document. The website overview preserves the enforced 50 MiB, 2 million input-triangle cleanup and 500,000 input-triangle conversion limits; source triangles and output CAD faces are distinct. Five historical recorded examples illustrate geometry-dependent runtime with explicit timing scopes; they are not fresh 0.1.12 performance guarantees. The final download metadata uses the rebuilt ZIP containing this guidance; its executable is unchanged from the previously logo/icon-verified build. Current release copy supersedes earlier publication-state notes above.

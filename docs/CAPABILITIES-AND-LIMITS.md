@@ -1,0 +1,100 @@
+# Capabilities, evidence and limits
+
+This is the technical companion to the [user README](../README.md). It records
+current restrictions and historical observations; it is not a universal
+scan-to-CAD claim or a manufacturing certification.
+
+## Limits and source counts
+
+The [job service](../converter_app/services/mesh_jobs.py) enforces a 500,000-triangle
+CAD conversion limit. Uploads are limited to 50 MiB, and import/cleanup to two
+million triangles. These restrictions count source mesh triangles, not the faces
+in reconstructed BRep CAD. No separate fixed output-face cap is declared; memory,
+validation, preview generation and the receiving CAD application can still become
+bottlenecks. There is no 5,000-triangle input requirement.
+
+## Implemented methods
+
+- General surface fitting groups source triangles into planes and curved surfaces
+  where the geometry supports it.
+- Smooth analytic defaults to Auto, which checks the geometry before choosing a
+  supported method. Unsupported geometry uses general fitting; a failed
+  specialized result is reported rather than relabelled as successful.
+- Smooth shell reconstruction reuses Fourier/B-spline skin fitting and trimming
+  for a supported pair of gently curved radial skins about the Y axis. The
+  recorded CaseTop example has five smooth main skins but 22,119 CAD faces in the
+  whole hybrid result. Tabs, lettering and uncertain details can remain faceted.
+- Measured socket-joint reconstruction supports the checked 26 × 26 × 14.5 mm
+  reference family. It records the parameter preset and checks it against the
+  uploaded mesh, including every source vertex. It is not a general joint
+  recognizer or recovered design history.
+- Supported single-start bolt reconstruction requires confirmed pitch, head
+  diameter and overall length. Compatible final thread flank supports can be
+  consolidated, with bounded C1 profile-knot rounding. Unsupported composition
+  retains the original valid CAD with an explicit report.
+
+See [architecture](../architecture.md),
+[thread recovery](../recovery/THREAD-RECOVERY.md),
+[flank consolidation](BREP-SUPPORT-CONSOLIDATION.md) and the
+[0.1.10 release record](releases/0.1.10/README.md).
+
+## Accuracy and CAD validity are separate checks
+
+General fitting and Strict mesh fidelity target 0.01 mm. Specialized smooth
+reconstruction declares a separate surface-deviation target, defaulting to
+0.1 mm; the measured joint method caps its target at 0.05 mm. Bidirectional sampled
+deviation, source topology, solid validity, volume and applicable boundary checks
+must pass before STEP export. These tests are not certified global error bounds.
+
+The shell method also requires exact STEP curve-on-surface validity and uses
+1e-6 mm sewing. Its recorded candidate was independently imported in Rhino 5.14 as
+one valid closed solid with zero naked edges. Rhino's optional 2,000-face STEP
+surface-joining limit must be disabled or raised for a large hybrid result.
+
+Smooth threaded-intent jobs keep raw OCCT import diagnostics separate from
+bounded parameter-curve normalization. Exact checking must pass on the normalized
+imported CAD; surfaces, 3D curves and STEP bytes stay unchanged. This does not
+change the separate literal mesh-fidelity result. Reverse validation uses a
+100,000-point budget with coverage of every CAD face; all source vertices and
+source triangle centres remain checked.
+
+One documented bolt decreased from 571 to 563 CAD faces and was verified as a
+closed solid in Rhino. Its maximum sampled transition deviation remains about
+0.07705 mm, **failing the separate 0.01 mm literal mesh-fidelity target** even when
+its smooth design-intent criteria pass. Fewer faces and a valid solid do not by
+themselves prove accuracy or ease of editing. See the
+[recorded bolt result](releases/0.1.10/README.md).
+
+## Historical processing observations
+
+| Example | Triangles | CAD faces | Seconds | Recorded scope |
+|---|---:|---:|---:|---|
+| Through-hole block | 908 | 7 | 2.85 | Historical 0.1.2 smooth conversion |
+| Stepped shaft | 2,012 | 5 | 3.03 | Historical 0.1.2 smooth conversion |
+| Four-hole plate | 2,796 | 10 | 9.39 | Historical 0.1.2 smooth conversion |
+| Supported socket joint | 32,880 | 35 | 81.98 | Reconstruction and validation; no final preview or prior import/cleanup |
+| Curved shell | 42,418 | 22,119 | 124.28 | Reconstruction and validation; about 141 s with final preview, excluding prior import/cleanup |
+
+The [small-part benchmark](../benchmarks/README.md) used one run per policy,
+20,000 distance samples and a 120-second process limit. The larger values are
+historical development observations from different reconstruction paths and
+checks, not fresh 0.1.12 benchmarks. They do not establish a seconds-per-face
+formula, a speed ranking or guaranteed total processing times. The joint was
+accepted under its then-current checks; the finalized shell run passed its exact
+STEP check. These acceptance records are not manufacturing certification.
+
+CPU geometry/index reuse, lighter previews and bounded validation sampling make
+some complex results more practical. They do not remove the input limits.
+[Acceleration results](ACCELERATION-RESULTS.md) distinguish measured CPU reuse from
+conditional research. GPU conversion has not been implemented.
+
+## Known practical gaps
+
+Clean, closed mechanical meshes with recognizable surfaces are the best starting
+point. Noisy scans, organic shapes, missing geometry and unsupported features can
+fail. Above 500,000 triangles, reduce a copy externally before conversion; heavy
+decimation can erase useful surface information. Entirely planar parts currently
+fail the recovered-curve acceptance gate. A cleaned STL can be downloaded without
+passing the stricter CAD gates. Original sketches and feature history are not
+recovered. Inspect topology, measurements, deviations and critical fit before
+using exported CAD.

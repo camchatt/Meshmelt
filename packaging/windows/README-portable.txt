@@ -1,82 +1,148 @@
-Meshmelt 0.1.12 preliminary - FREE portable Windows x64 application
+Meshmelt - 0.1.12 preliminary
 
-0.1.12 adds the approved Meshmelt logo to the app, browser favicon, Windows icon
-and portable release. The original logo sheet and customer assets are in brand/.
+Turn supported meshes into usable CAD, locally on Windows. Meshmelt is a free,
+open-source app for inspecting and cleaning mesh files, then attempting to recover
+CAD surfaces for STEP export. It works best with clean, closed mechanical parts
+with recognizable planes and curves.
 
-0.1.11 adopts the Meshmelt name throughout the app and portable distribution.
-Geometry behavior and dependencies are unchanged from 0.1.10.
+This is preliminary software. Some details may stay faceted, smooth fitting may
+change dimensions, and some models will not convert. Meshmelt does not restore the
+original CAD sketches, feature tree or design history.
 
-0.1.10 adds bounded smooth-shell and measured-joint reconstruction and fixes
-smooth threaded-intent CAD parameter correspondence with an audited import
-normalization. Raw OCCT import diagnostics remain distinct from normalized
-exact validity. Reverse fidelity uses a disclosed per-face sample budget;
-failed mesh-fidelity targets remain failed. The tested bolt result is one
-Rhino-verified closed 563-face CAD solid; its sampled transition deviation
-is about 0.077 mm, above the separate 0.01 mm mesh-fidelity target.
+Download for Windows (https://mesh-to-cad.camchatt.chatgpt.site/#download) ·
+0.1.12 release and checksums (https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) ·
+Report a problem (https://github.com/camchatt/mesh-to-cad/issues) ·
+License (https://github.com/camchatt/mesh-to-cad/blob/main/LICENSE.md)
 
-The executable is the tested build with internal version
-0.1.12. It is packaged here as 0.1.12 preliminary.
-Opening a model or relaunching starts a fresh project. No GPU compute is used.
+What you can do
 
-1. Extract the ENTIRE ZIP with Windows "Extract All".
-2. Open Meshmelt.exe. Keep _internal and licenses beside it.
-3. Your default browser opens the workbench at a private localhost address.
-   No Python, Node.js, CAD program, account, or AI provider installation is needed.
-4. Try the included bolt sample (confirmed 1.5 mm pitch, 16 mm head, 34.8 mm length)
-   or open an STL, OBJ or 3MF. Choose Smooth analytic or Strict
-   mesh fidelity (0.01 mm), compare the original/candidate with edges, and download
-   the STEP and evaluation report.
-5. Use "Quit app" in the top-right corner to stop the local server. Closing the
-   browser tab alone does not stop it; run Meshmelt.exe again to reopen it.
+- Open STL, OBJ or 3MF meshes and inspect their dimensions, triangle count and
+  geometry health in a 3D viewer.
+- Clean a copy of a mesh with the available bounded repairs, then download a
+  cleaned STL. Large openings and ambiguous nonmanifold regions may remain
+  unresolved; cleanup does not guarantee CAD conversion or printability.
+- Attempt CAD reconstruction using general surface fitting or supported smooth
+  shell and mechanical-feature methods. Compare the source with the candidate and
+  inspect its CAD faces, measurements and warnings.
+- Export accepted CAD as STEP, for use in a STEP-capable CAD program. Rejected
+  or incomplete candidates keep their diagnostics but are not offered as STEP
+  downloads.
+- Download reports and logs to understand what happened. Original uploads are
+  preserved; model processing runs on your computer, with no account, cloud upload
+  or AI provider required.
 
-Windows 11 x64 is the tested platform. Use a current browser with WebGL support.
-This is an unsigned preview; Windows may show an unknown-publisher warning.
-The application is provided at no charge, with no license key or subscription.
-No ads, telemetry, or remote geometry uploads are embedded in this application.
+Meshmelt currently does not import STEP or Rhino 3DM, or export IGES, BREP or
+3DM. OBJ materials/textures and 3MF slicer settings are not imported. STL and OBJ
+coordinates are assumed to be millimetres; 3MF units and build transforms are
+applied. See import and cleanup details (https://github.com/camchatt/mesh-to-cad/blob/main/docs/MESH-IMPORT-REPAIR.md).
 
-Your immutable uploaded sources, candidate jobs and logs are stored in:
-  %LOCALAPPDATA%\MeshToCAD (retained for compatibility with existing projects)
-They are not stored in the application directory. A second launch reopens the
-same running app with a fresh project, cancelling its previous job. Importing a
-new model also replaces the active project. Original files remain saved locally.
-Only one geometry worker runs at a time. Interrupted jobs are
-not treated as accepted conversions. The CLI accepts --no-browser, --port PORT,
-and --data-dir PATH for local administration/testing.
+Get the Windows app
 
-RECOVERY LIMITS
-This is experimental mesh-to-CAD reconstruction, not original feature-history
-recovery. Inspect the downloaded measurements. Smooth analytic results may stand
-slightly off the source's flat chords; Strict mode explicitly retains planar
-source patches when needed. A STEP file existing does not mean every acceptance
-gate passed. Common mesh defects are repaired on a copy with an explicit repair report.
-Unresolved defects block CAD conversion; a validated cleaned STL is offered
-when available. Cleanup does not certify self-intersection freedom or printability.
-STL and OBJ units are assumed to be millimetres; 3MF units and build transforms
-are applied. OBJ materials/textures and 3MF slicer settings are not imported. Display curves are sampled from true
-BRep edges; display tessellation is not the exact CAD representation.
+1. Download the Windows x64 portable ZIP from the
+   website (https://mesh-to-cad.camchatt.chatgpt.site/#download).
+2. Compare its SHA-256 with the release checksum, then use Windows Extract All
+   to extract the entire ZIP into a writable folder.
+3. Open Meshmelt.exe. Keep _internal, licenses and the other bundled files
+   beside it. START-HERE.html also contains launch instructions.
+4. The app opens its local workbench in your default browser. Use Quit app to
+   stop the local service when finished; closing the browser tab alone leaves it
+   running.
 
-PRELIMINARY RELEASE LIMITS
-This is experimental recovery software, not a general-purpose reverse-engineering
-guarantee. Keep the original STL unchanged and inspect the report and resulting
-solid in your CAD system. Dense input is allowed; 5,000 faces is not an input cap.
-Smooth recovery may differ from STL facets, particularly after heavy decimation.
-Known-dimension bolt recovery is a bounded single-start feature workflow requiring
-explicit pitch, head diameter and overall length. Other profiles may be unsupported.
-Reports distinguish confirmed dimensions, inferred features, sampled deviation and
-numeric export warnings. A passing smooth-intent result does not establish a
-manufacturing tolerance. Rejected outputs are not offered as STEP downloads.
+No separate Python, Node.js or CAD installation is needed to run this download.
+The preliminary executable is unsigned. Existing local projects and logs retain
+the %LOCALAPPDATA%\MeshToCAD folder for compatibility.
 
-THIRD-PARTY SOFTWARE / SOURCE ACCESS
-Read THIRD-PARTY-NOTICES.txt, THIRD-PARTY-MANIFEST.json and licenses/.
-Required third-party libraries, notices and licenses are included in this ZIP.
-The third-party-sources folder includes
-Meshmelt-0.1.10-preliminary-third-party-sources.zip with public native library
-sources and build files. No separate download is required.
-OCCT is LGPL 2.1 + exception; dynamic libraries remain separate and replaceable.
-Libigl core is MPL 2.0; unused GPL/copyleft/restricted module binaries are not
-included. No additional restriction is imposed on rights granted by those
-third-party licenses. The library/application comes without warranty.
+Try your first conversion
 
-Application source and website handoff: https://github.com/camchatt/mesh-to-cad
-CasADi/GCC/MinGW sources and build recipes are included in the expanded source
-companion. Read the updated notices; previous source coverage is retained once.
+1. Choose Try bolt sample to explore the interface, or Open mesh to select
+   an STL, OBJ or 3MF file. Review the mesh inspection and cleanup report.
+2. Choose Smooth analytic or Strict mesh fidelity. Keep Auto as the
+   recovery method unless you know a supported specialized method fits your part.
+3. For a supported threaded part, enter the confirmed pitch, head diameter and
+   overall length when requested. These dimensions are not inferred guarantees.
+4. Select Convert to STEP and allow processing to finish. Compare the original
+   and candidate, inspect the warnings and measured deviations, and check critical
+   dimensions and fit in your CAD program.
+5. Download STEP only when the candidate passes its applicable checks. Downloading
+   a cleaned STL is a separate action and does not mean CAD acceptance passed.
+
+Opening another mesh replaces the active workspace. Original uploads remain saved
+locally. Review exports before manufacturing or relying on their dimensions.
+
+Choose a recovery mode
+
+| Mode | What to expect |
+|---|---|
+| Smooth analytic | Fits supported surfaces and features. It can produce smoother CAD but may change dimensions or retain faceted details. Auto chooses among the supported reconstruction paths after checking the uploaded geometry. |
+| Strict mesh fidelity | Uses the existing 0.01 mm mesh-fidelity target and keeps planar source patches where needed. Detailed meshes can produce many CAD faces. |
+
+Specialized smooth reconstruction uses a separately declared deviation target,
+defaulting to 0.1 mm; the measured joint method caps its target at 0.05 mm.
+General fitting and strict recovery retain their 0.01 mm target. These are
+checks/targets, not guaranteed accuracy or manufacturing tolerances. Measurements
+are sampled rather than certified global error bounds. A valid closed solid is
+not proof that the model is accurate or convenient to edit.
+
+Current limits and practical bottlenecks
+
+| Item | Current restriction |
+|---|---|
+| File upload | 50 MiB (52,428,800 bytes) |
+| Import and cleanup | Up to 2,000,000 input triangles |
+| CAD conversion | Up to 500,000 input triangles |
+| Output CAD faces | No separate fixed numeric cap; memory, processing time and the receiving CAD program still impose practical limits |
+
+Input mesh triangles and output CAD faces are different counts. There is no
+5,000-triangle input requirement. The upper limits are processing safeguards,
+not promises that a model will convert. Above 500,000 triangles, reduce a copy
+externally before conversion; excessive reduction can erase useful detail.
+
+Expect limitations with noisy scans, organic shapes, missing geometry and
+unsupported threads. Specialized shell and joint reconstruction cover bounded
+shape families, rather than arbitrary feature recognition. Entirely planar parts
+currently fail the recovered-curve acceptance gate. A compact output is not
+guaranteed: one recorded curved shell has five smooth main skins but 22,119 CAD
+faces across the whole hybrid result.
+
+If Rhino splits a large STEP result, check its optional 2,000-face STEP
+surface-joining limit. Disable it or raise it above the output face count. That
+is a CAD-reader setting, separate from Meshmelt's input limit.
+
+How long does it take?
+
+Processing time depends on the geometry and reconstruction method. Recorded tests
+range from a few seconds for simple mechanical parts to several minutes for more
+involved models. Triangle count and CAD face count alone do not predict runtime.
+
+| Historical example | Input triangles | Output CAD faces | Recorded time and scope |
+|---|---:|---:|---|
+| Through-hole block | 908 | 7 | 2.85 s, historical smooth-conversion benchmark |
+| Stepped shaft | 2,012 | 5 | 3.03 s, historical smooth-conversion benchmark |
+| Four-hole plate | 2,796 | 10 | 9.39 s, historical smooth-conversion benchmark |
+| Supported socket joint | 32,880 | 35 | 81.98 s, reconstruction and validation only |
+| Curved shell (hybrid result) | 42,418 | 22,119 | 124.28 s, reconstruction and validation only; about 141 s including final preview |
+
+These are individual historical runs, not fresh benchmarks of 0.1.12 or runtime
+guarantees. The larger examples exclude prior import/cleanup; the listed 81.98 s
+and 124.28 s also exclude final preview. Different methods and checks were used,
+so the rows are not an end-to-end speed ranking. See the
+small-part benchmark methodology (https://github.com/camchatt/mesh-to-cad/blob/main/benchmarks/README.md) and
+detailed capabilities, recorded results and limits (https://github.com/camchatt/mesh-to-cad/blob/main/docs/CAPABILITIES-AND-LIMITS.md).
+
+What makes supported conversions practical?
+
+Surface fitting groups triangles into planes and curved surfaces where possible.
+Supported shell reconstruction can smooth large skins while retaining uncertain
+or faceted detail. Supported mechanical methods rebuild bounded thread and joint
+features using measured parameters. Thread-surface consolidation reduced one
+recorded bolt from 571 to 563 CAD faces, but that did not remove its remaining
+mesh-fidelity error.
+
+CPU geometry/index reuse, lighter previews and bounded validation sampling reduce
+some processing work. GPU conversion is not implemented. None of these
+improvements bypasses the input limits or restores original CAD history.
+Read the technical details and accuracy caveats (https://github.com/camchatt/mesh-to-cad/blob/main/docs/CAPABILITIES-AND-LIMITS.md).
+
+Licensing and more information
+
+Original application code is MIT-licensed. Bundled components retain their own licenses; see APPLICATION-SOURCE-LICENSE.md, THIRD-PARTY-NOTICES.txt and licenses/. Source and further documentation: https://github.com/camchatt/mesh-to-cad

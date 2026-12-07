@@ -19,3 +19,27 @@ function comparisonPointer(event){const rect=comparisonDrawing.getBoundingClient
 comparisonDrawing?.addEventListener('pointerdown',event=>{if(event.button!==0)return;comparisonDragging=true;comparisonDrawing.setPointerCapture(event.pointerId);comparisonPointer(event);});
 comparisonDrawing?.addEventListener('pointermove',event=>{if(comparisonDragging)comparisonPointer(event);});
 for(const type of ['pointerup','pointercancel'])comparisonDrawing?.addEventListener(type,()=>{comparisonDragging=false;});
+
+// Discrete recorded examples; the HTML table is the sole data source and works without JS.
+function initRecordedExamples(root=document){
+ const range=root.getElementById('example-range');
+ const rows=Array.from(root.querySelectorAll('#recorded-example-table tbody tr'));
+ if(!range||!rows.length)return;
+ const buttons=Array.from(root.querySelectorAll('[data-example]'));
+ function selectExample(raw){
+  const value=Number(raw);
+  const index=Math.max(0,Math.min(rows.length-1,Number.isFinite(value)?Math.round(value):0));
+  const row=rows[index],cells=row.querySelectorAll('th,td');
+  range.value=String(index);
+  range.setAttribute('aria-valuetext',`${cells[0].textContent}: ${cells[1].textContent} input triangles, ${cells[2].textContent} CAD faces, ${cells[3].textContent} recorded`);
+  for(const [id,cell] of [['example-name',0],['example-triangles',1],['example-faces',2],['example-time',3],['example-scope',4]])root.getElementById(id).textContent=cells[cell].textContent;
+  root.getElementById('example-method').textContent=row.dataset.method;
+  buttons.forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.example)===index)));
+ }
+ range.max=String(rows.length-1);
+ range.addEventListener('input',()=>selectExample(range.value));
+ buttons.forEach(button=>button.addEventListener('click',()=>selectExample(button.dataset.example)));
+ selectExample(range.value);
+ root.getElementById('example-controls').hidden=false;
+}
+initRecordedExamples();
