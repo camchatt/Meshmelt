@@ -1,4 +1,7 @@
-Meshmelt 0.1.11 preliminary - FREE portable Windows x64 application
+Meshmelt 0.1.12 preliminary - FREE portable Windows x64 application
+
+0.1.12 adds the approved Meshmelt logo to the app, browser favicon, Windows icon
+and portable release. The original logo sheet and customer assets are in brand/.
 
 0.1.11 adopts the Meshmelt name throughout the app and portable distribution.
 Geometry behavior and dependencies are unchanged from 0.1.10.
@@ -12,7 +15,7 @@ Rhino-verified closed 563-face CAD solid; its sampled transition deviation
 is about 0.077 mm, above the separate 0.01 mm mesh-fidelity target.
 
 The executable is the tested build with internal version
-0.1.11. It is packaged here as 0.1.11 preliminary.
+0.1.12. It is packaged here as 0.1.12 preliminary.
 Opening a model or relaunching starts a fresh project. No GPU compute is used.
 
 1. Extract the ENTIRE ZIP with Windows "Extract All".

@@ -1,4 +1,8 @@
-# Meshmelt - 0.1.11 preliminary
+# Meshmelt - 0.1.12 preliminary
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="brand/meshmelt-logo-reversed.png"><img src="brand/meshmelt-logo.png" width="480" alt="Meshmelt"></picture>
+
+Version 0.1.12 applies the approved orange mesh-to-solid logo to the workbench, favicon, Windows executable icon and portable package. The original artwork is retained in `brand/`.
 
 Meshmelt is the new project name. Version 0.1.11 changes branding, the Windows executable, and portable package names; reconstruction behavior and dependency versions are unchanged from 0.1.10. Existing local projects remain under `%LOCALAPPDATA%\MeshToCAD` for compatibility. Repository and website URLs retain their existing addresses.
 
@@ -9,8 +13,8 @@ Meshmelt is the new project name. Version 0.1.11 changes branding, the Windows e
 
 The standalone Windows application is at this repository's root. The portable
 download website and its assets are in [website/](website/). Current public
-Windows download: **0.1.11 preliminary** from the
-[GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.11). Snapshot provenance and
+Windows download: **0.1.12 preliminary** from the
+[GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12). Snapshot provenance and
 publication exclusions are recorded in [SOURCE-SYNC.md](docs/SOURCE-SYNC.md).
 
 Independent, local Windows mesh cleanup and mesh-to-STEP converter. This
@@ -19,7 +23,7 @@ tests, license materials and release records. Its research methods originated in
 Spatial Lab; that research application is not included here.
 
 Published releases and installation guidance: https://mesh-to-cad.camchatt.chatgpt.site/
-Release 0.1.11 is available from that download site and the public [GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.11).
+Release 0.1.12 is available from that download site and the public [GitHub release](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12).
 
 ## Original reconstruction methods
 

@@ -21,3 +21,6 @@
 
 /* Readable copy and wrapping for the added project links. */
 .masthead nav,.footer nav{flex-wrap:wrap}.masthead nav{font-size:14px;gap:20px}.format-note,.preliminary-note,.setup-note,.local-note,.comparison-note,.evidence-limit,.compact-notes p:not(.record){font-size:16px!important;line-height:1.65}.small,#release-detail,.support-link{font-size:14px}.document p,.document li{font-size:16px;line-height:1.75}.document nav{font-size:14px}.document h2{margin-top:2rem}.footer nav{row-gap:12px}
+
+/* Meshmelt approved artwork */
+:root{--accent:#b93808}.meshmelt-brand{display:inline-flex;align-items:center}.meshmelt-wordmark{display:block;width:180px;height:auto;mix-blend-mode:multiply}.hero-copy .meshmelt-logo-heading{margin:0 0 28px;line-height:1}.meshmelt-logo-heading .meshmelt-wordmark{width:min(100%,500px);height:auto}.footer .meshmelt-wordmark{width:160px}.primary-link:hover{background:#922c05}.masthead nav a:last-child{color:var(--accent)}@media(max-width:680px){.masthead .meshmelt-wordmark,.nav .meshmelt-wordmark{width:145px}.meshmelt-logo-heading .meshmelt-wordmark{width:min(100%,420px)}.hero-copy .meshmelt-logo-heading{margin-bottom:22px}}

@@ -31,5 +31,5 @@ for source in owned:
     compiled.add(module)
 a.pure=[entry for entry in a.pure if entry[0] not in compiled]
 pyz=PYZ(a.pure)
-exe=EXE(pyz,a.scripts,[],exclude_binaries=True,name='Meshmelt',debug=False,bootloader_ignore_signals=False,strip=False,upx=False,console=False,icon='NONE',disable_windowed_traceback=True,version=str(root/'packaging/windows/version.txt'))
+exe=EXE(pyz,a.scripts,[],exclude_binaries=True,name='Meshmelt',debug=False,bootloader_ignore_signals=False,strip=False,upx=False,console=False,icon=str(root/'packaging/windows/assets/meshmelt.ico'),disable_windowed_traceback=True,version=str(root/'packaging/windows/version.txt'))
 coll=COLLECT(exe,a.binaries,a.datas,strip=False,upx=False,name='Meshmelt')
