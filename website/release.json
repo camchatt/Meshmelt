@@ -1,12 +1,12 @@
 {
-  "version": "0.1.12",
+  "version": "0.1.13-rc.16",
   "files": {
     "windows": {
+      "bytes": 432387694,
+      "sha256": "49c48a0c0a34bec174f30e13e7ca34b3ae412ee09393b5b69b10ab20e5d586ef",
       "available": true,
-      "name": "Meshmelt-0.1.12-preliminary-portable-Windows-x64.zip",
-      "bytes": 511718351,
-      "sha256": "1380ee2d2ecf38aa9c204fa9071ae0b97a2e2b9fdb112c51e0a193cddcb65495",
-      "url": "https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.12/Meshmelt-0.1.12-preliminary-portable-Windows-x64.zip"
+      "url": "/downloads/Meshmelt-0.1.13-rc.16-preliminary-portable-Windows-x64.zip",
+      "name": "Meshmelt-0.1.13-rc.16-preliminary-portable-Windows-x64.zip"
     },
     "sources": {
       "available": true,
@@ -17,18 +17,41 @@
     },
     "result": {
       "available": true,
-      "name": "Bolt_Test-converted.step",
+      "name": "Bolt_Test-0.1.13-rc.16.step",
       "bytes": 9648038,
-      "sha256": "2eb04c3d1ca8631446ef59c5b75b5a59ec8a5b89cdc3f0a4798f6056d57540a0",
-      "url": "https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.10/Bolt_Test-converted.step"
+      "sha256": "f86b511569f9a8494b8525aefbc4254ef2e22e5a9e9572756bec189b0c7c13a8",
+      "url": "/downloads/Bolt_Test-0.1.13-rc.16.step"
     },
     "sample": {
       "available": true,
       "name": "Bolt_Test.stl",
       "bytes": 1303184,
       "sha256": "d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670",
-      "url": "https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.10/Bolt_Test.stl"
+      "url": "/downloads/Bolt_Test.stl"
     }
   },
-  "coffeeUrl": null
+  "coffeeUrl": null,
+  "recordedRun": {
+    "build": "0.1.13-rc.16",
+    "sample": "Bolt_Test.stl",
+    "inputTriangles": 26062,
+    "cadFaces": 563,
+    "displayTime": "About 2 min 4 sec",
+    "elapsedSeconds": 124.0,
+    "stageLogPrecisionSeconds": 1,
+    "inspectStartedLocal": "2026-12-08T18:40:36",
+    "previewCompleteLocal": "2026-12-08T18:42:40",
+    "timezone": "America/New_York",
+    "scope": "First Inspect mesh through Prepare preview complete",
+    "jobStartThroughCompletionSeconds": 126.26139163970947,
+    "acceptanceMode": "smooth_user_intent",
+    "confirmedDimensions": {
+      "thread_pitch_mm": 1.5,
+      "head_diameter_mm": 16.0,
+      "overall_length_mm": 34.8
+    },
+    "machineContext": "One local Windows x64 run; not a general speed claim",
+    "geometryUnchangedByOmittingLearning": true
+  },
+  "status": "verified_local_handoff_pending_lovable_hosting"
 }

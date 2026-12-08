@@ -1,5 +1,21 @@
-async function release(){try{const response=await fetch('/api/release');if(!response.ok)throw Error();const data=await response.json();const item=data.files.windows;for(const link of document.querySelectorAll('.download-link')){if(item.available){link.href=item.url;link.classList.remove('disabled');link.removeAttribute('aria-disabled');link.textContent='Download free for Windows';}}document.querySelector('#release-detail').textContent=item.available?`Version ${data.version} preliminary | Windows x64 | ${(item.bytes/1048576).toFixed(1)} MiB ZIP`:'The Windows preview is being prepared. Please check back shortly.';if(item.available && item.sha256){document.querySelector('.checksum').hidden=false;document.querySelector('#release-sha').textContent=item.sha256;}if(data.coffeeUrl&&document.querySelector('#coffee-link')){const coffee=document.querySelector('#coffee-link');coffee.href=data.coffeeUrl;coffee.hidden=false;document.querySelector('#coffee-pending').hidden=true;}const sources=data.files.sources;const detail=document.querySelector('#sources-detail');if(detail&&sources?.available){detail.textContent=`Already included in the Windows ZIP. Optional separate source archive: ${(sources.bytes/1048576).toFixed(1)} MiB.`;}}catch{document.querySelector('#release-detail').textContent='Release details could not be loaded. Please refresh shortly.';}}
-document.querySelectorAll('.download-link').forEach(link=>link.addEventListener('click',event=>{if(link.getAttribute('aria-disabled')==='true')event.preventDefault();}));document.querySelector('#copy-sha')?.addEventListener('click',async event=>{const button=event.currentTarget;try{await navigator.clipboard.writeText(document.querySelector('#release-sha').textContent);button.textContent='Copied';}catch{button.textContent='Select the checksum to copy';}});void release();
+async function release(){
+ try {
+  const response=await fetch(new URL('./release.json',document.baseURI));if(!response.ok)throw Error('Release metadata unavailable');
+  const data=await response.json(),item=data.files?.windows;
+  if(item?.available&&new URL(item.url,document.baseURI).origin===location.origin){const file=await fetch(item.url,{method:'HEAD',cache:'no-store'});const bytes=Number(file.headers.get('content-length'));if(!file.ok||(bytes&&bytes!==item.bytes))item.available=false;}
+  for(const link of document.querySelectorAll('.download-link')){
+   if(item?.available&&item.url){link.href=item.url;link.classList.remove('disabled');link.removeAttribute('aria-disabled');link.textContent='Download free for Windows';}else{link.href='#download';link.classList.add('disabled');link.setAttribute('aria-disabled','true');link.textContent='Download being prepared';}
+  }
+  const detail=document.querySelector('#release-detail');if(detail)detail.textContent=item?.available?`Preview ${data.version} | Windows x64 | ${(item.bytes/1048576).toFixed(1)} MiB ZIP`:'The latest preview download is being prepared.';
+  const checksum=document.querySelector('.checksum'),sha=document.querySelector('#release-sha');if(checksum&&sha&&item?.available&&item.sha256){checksum.hidden=false;sha.textContent=item.sha256;}
+  document.querySelectorAll('[data-release-version]').forEach(el=>el.textContent=data.version);
+  for(const link of document.querySelectorAll('[data-release-file]')){const file=data.files?.[link.dataset.releaseFile];if(file?.available&&file.url){link.href=file.url;link.removeAttribute('aria-disabled');}else{link.removeAttribute('href');link.setAttribute('aria-disabled','true');}}
+  const run=data.recordedRun;if(run){for(const id of ['latest-total-time','recorded-time-cell']){const el=document.getElementById(id);if(el)el.textContent=run.displayTime;}const build=document.getElementById('recorded-build-cell');if(build)build.textContent=run.build;}
+  const sources=data.files?.sources,sourceDetail=document.querySelector('#sources-detail');if(sourceDetail&&sources?.available)sourceDetail.textContent=`Already included in the Windows ZIP. Optional separate dependency source: ${(sources.bytes/1048576).toFixed(1)} MiB.`;
+ }catch{const detail=document.querySelector('#release-detail');if(detail)detail.textContent='Download details could not be loaded. Please refresh.';}
+}
+document.querySelectorAll('.download-link').forEach(link=>link.addEventListener('click',event=>{if(link.getAttribute('aria-disabled')==='true')event.preventDefault();}));
+document.querySelector('#copy-sha')?.addEventListener('click',async event=>{const button=event.currentTarget;try{await navigator.clipboard.writeText(document.querySelector('#release-sha').textContent);button.textContent='Copied';}catch{button.textContent='Select the checksum to copy';}});void release();
 
 // A comparison of recorded geometry; this never uploads or converts a file.
 const comparisonRange=document.getElementById('comparison-range');
@@ -19,27 +35,3 @@ function comparisonPointer(event){const rect=comparisonDrawing.getBoundingClient
 comparisonDrawing?.addEventListener('pointerdown',event=>{if(event.button!==0)return;comparisonDragging=true;comparisonDrawing.setPointerCapture(event.pointerId);comparisonPointer(event);});
 comparisonDrawing?.addEventListener('pointermove',event=>{if(comparisonDragging)comparisonPointer(event);});
 for(const type of ['pointerup','pointercancel'])comparisonDrawing?.addEventListener(type,()=>{comparisonDragging=false;});
-
-// Discrete recorded examples; the HTML table is the sole data source and works without JS.
-function initRecordedExamples(root=document){
- const range=root.getElementById('example-range');
- const rows=Array.from(root.querySelectorAll('#recorded-example-table tbody tr'));
- if(!range||!rows.length)return;
- const buttons=Array.from(root.querySelectorAll('[data-example]'));
- function selectExample(raw){
-  const value=Number(raw);
-  const index=Math.max(0,Math.min(rows.length-1,Number.isFinite(value)?Math.round(value):0));
-  const row=rows[index],cells=row.querySelectorAll('th,td');
-  range.value=String(index);
-  range.setAttribute('aria-valuetext',`${cells[0].textContent}: ${cells[1].textContent} input triangles, ${cells[2].textContent} CAD faces, ${cells[3].textContent} recorded`);
-  for(const [id,cell] of [['example-name',0],['example-triangles',1],['example-faces',2],['example-time',3],['example-scope',4]])root.getElementById(id).textContent=cells[cell].textContent;
-  root.getElementById('example-method').textContent=row.dataset.method;
-  buttons.forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.example)===index)));
- }
- range.max=String(rows.length-1);
- range.addEventListener('input',()=>selectExample(range.value));
- buttons.forEach(button=>button.addEventListener('click',()=>selectExample(button.dataset.example)));
- selectExample(range.value);
- root.getElementById('example-controls').hidden=false;
-}
-initRecordedExamples();

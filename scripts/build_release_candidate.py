@@ -27,11 +27,14 @@ def main():
     parser=argparse.ArgumentParser(__doc__)
     parser.add_argument('--version',default='0.1.13-rc.1')
     parser.add_argument('--output',type=Path)
+    parser.add_argument('--python',type=Path,help='Meshmelt-owned build interpreter')
+    parser.add_argument('--materials-from',type=Path,help='Existing reviewed redistribution materials')
     args=parser.parse_args();output=(args.output or ROOT.parent/'releases'/args.version).resolve()
     if output.exists():raise FileExistsError('Use a fresh candidate directory; existing candidates are immutable')
     output.mkdir(parents=True);snapshot=output/'source'
     def ignore(directory,names):
         excluded={name for name in names if name in {'.git','.venv','node_modules','__pycache__','data','build','artifacts','.pytest_cache'} or name.startswith('.env') or name.endswith(('.pyc','.pyo','.log','.tsbuildinfo'))}
+        if Path(directory).name=='website':excluded.add('downloads')
         if Path(directory).resolve()==ROOT:excluded.add('dist')
         return excluded
     shutil.copytree(ROOT,snapshot,ignore=ignore)
@@ -43,14 +46,14 @@ def main():
               'created_at':datetime.datetime.now(datetime.timezone.utc).isoformat()}
     (output/'candidate-manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     environment=os.environ.copy();environment.pop('PYTHONPATH',None);environment.pop('PYTHONHOME',None)
-    python=ROOT/'.venv/Scripts/python.exe'
+    python=(args.python or ROOT/'.venv/Scripts/python.exe').resolve()
     if not python.is_file():raise FileNotFoundError('Meshmelt-owned build environment missing')
     command=[str(python),'-m','PyInstaller','--noconfirm','--distpath',str(output/'portable'),
              '--workpath',str(output/'build'),str(snapshot/'packaging/windows/Meshmelt.spec')]
     with (output/'build.log').open('wb') as log:
         subprocess.run(command,cwd=snapshot,env=environment,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=1200,
                        creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
-    portable=output/'portable/Meshmelt';prior=ROOT/'dist/Meshmelt'
+    portable=output/'portable/Meshmelt';prior=(args.materials_from or ROOT/'dist/Meshmelt').resolve()
     for name in ('licenses','third-party-sources','brand'):
         if (prior/name).is_dir():shutil.copytree(prior/name,portable/name,dirs_exist_ok=True)
     for name in ('APPLICATION-SOURCE-LICENSE.md','THIRD-PARTY-MANIFEST.json','THIRD-PARTY-NOTICES.txt','RECONSTRUCTION-DEPENDENCIES.json'):

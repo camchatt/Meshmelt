@@ -1,13 +1,11 @@
-# Meshmelt website handoff
+# Meshmelt website — Lovable handoff
 
-A portable, static copy of the reviewed download website. No build step or package install is required. Serve this directory as the web root; preview with `python -m http.server 4317 --directory website` from the repository root.
+Static source, images, fonts and local release.json. Lovable will convert and host this after review. Preserve the current layout and recorded comparison images; no redesign is required.
 
-Pages: `index.html`, `release-notes.html`, `privacy.html`. `app.js` loads local `release.json`; it does not call a cross-origin API. Downloads and the published sample link directly to immutable GitHub release assets. The site performs no model conversion and has no CAD upload endpoint.
+Run a local static server at this folder to preview it. app.js reads ./release.json, not /api/release. All Windows/sample/result/dependency-source links come from that metadata. Conversion takes place in the Windows app, not in the website.
 
-`release.json` describes the **0.1.12 Windows release**. Its download URLs, sizes and SHA-256 values match the final published 0.1.12 release manifest verified on 2026-12-07. The release ZIP, companion source materials and checksums are published together on GitHub. Do not advertise a later version until its artifacts are published. Update the version, URL, size and SHA-256 together.
+The download assets are supplied separately in the reviewed handoff downloads folder. Lovable must host those exact bytes (or use equivalent public asset storage with a redirect) and preserve their filenames/checksums. Do not put a large ZIP in the JavaScript bundle or commit it to Git. Verify the actual download after deployment before declaring the new site live. Do not invent a GitHub release URL.
 
-For Lovable, use the accompanying `docs/LOVABLE-HANDOFF.md`. Preserve the recorded model images and their accuracy caveat. The canonical URL still points to the existing public site; replace it only once the target domain is known. All assets use root-relative paths, so host at a domain root or adapt paths for a subdirectory.
+Timing is total elapsed from the first Inspect mesh stage through Prepare preview completion. Older kernel-only timing tables were removed. See architect.md and docs/LOVABLE-HANDOFF.md in the repository for standing requirements.
 
-This handoff excludes Sites identity, deployment credentials, upload tokens, platform-specific Worker code, private models and app binaries. The existing live website has not been modified. Original page source was reviewed from Sites commit f25caee325b9d1ce80db856d11512897a82ab978.
-
-Font licences are included beside the font files. This directory does not change application or dependency licence terms.
+No account, CAD-upload endpoint, analytics, database, secret, Sites Worker or platform binding is needed. Existing application and third-party licences are unchanged.

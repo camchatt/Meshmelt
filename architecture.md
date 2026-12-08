@@ -222,3 +222,8 @@ Preview meshing uses the same 0.025 mm requested linear deflection with a separa
 0.3 radian angular setting. Fidelity validation retains 0.001 mm / 0.06 radian
 settings. Exact edge overlays and parent CAD face IDs remain authoritative for
 selection; preview density does not alter exported geometry or acceptance.
+
+
+## Website handoff policy
+
+Website updates follow `architect.md`: Lovable converts and hosts after review; keep download metadata current, copy plain and practical, and timings measured from Inspect mesh through Prepare preview completion. Private training assets are excluded.

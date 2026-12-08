@@ -22,3 +22,6 @@ benchmarks/reference_cad/
 tests/fixtures/
 releases/
 .env.*
+
+# Hosted download assets are supplied separately, never source files.
+website/downloads/

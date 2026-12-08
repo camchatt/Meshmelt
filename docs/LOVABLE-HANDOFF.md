@@ -1,45 +1,37 @@
-# Lovable handoff — Meshmelt
+# Meshmelt — Lovable website handoff
 
+Use the reviewed static website in `/website`. Convert it to the existing Lovable site's framework and host it there. Keep the visual direction, brand, fonts and keyboard-accessible mesh/solid comparison. This is a content/release update, not a redesign.
 
+## Standing defaults
 
-Use this public repository: https://github.com/camchatt/mesh-to-cad
+Read `architect.md`. Keep Cam's plain, direct voice. Focus on helping people modify meshes. Keep the short preview note; leave detailed fit figures in the measurement details and release notes. Do not promise every surface will be smooth or every CAD edit will work.
 
+## Download comes first
 
+`website/release.json` is the sole source of truth for the current Windows filename, version, byte count, SHA-256 and URL. `app.js` reads that static JSON; there is no `/api/release` dependency or Sites Worker to transplant.
 
-The standalone Windows application is at the repository root. The reviewed download website is in `/website`. The complete copy audit is `/docs/WEBSITE-COPY.md`. Keep the website and native application as separate runtimes: a web page cannot run the native geometry kernel or Windows executable in the browser.
+The reviewed download files are supplied separately in `website/downloads/` with this handoff. Upload the exact ZIP, sample and STEP-result bytes to public asset storage. Keep the metadata's `/downloads/<filename>` paths working directly or redirect them to the same immutable objects. Do not put a ZIP in the JavaScript bundle, commit it to Git, or invent a GitHub release URL. The dependency-source archive is already included in the Windows ZIP; its optional separate link points to the existing verified public asset.
 
+Before enabling the live download, stream the complete hosted file and compare its byte count and SHA-256 to release.json. Verify filename/content-disposition too. Until those assets are actually hosted, keep the download unavailable. Local handoff verification is not proof of a public deployment.
 
+## Facts and timing
 
-## Brief to send to Lovable
+Input: STL, OBJ and 3MF. CAD output: accepted STEP. Mesh output: cleaned STL plus original file. No STEP/3DM input or IGES/BREP/3DM export. Windows x64, local conversion, no account or AI provider. Original files stay local. Inputs must be closed and non-self-intersecting; detected nonadjacent crossings are reported, not automatically repaired. Retained patches/facets and individual failed edits remain possible.
 
+Conversion time is total wall time from first **Inspect mesh** through completion of **Prepare preview**, including import/cleanup, reconstruction, validation, topology and preview. The recordedRun object in release.json contains the measured build/sample and full elapsed seconds. Do not use engine-only quality.total_seconds, unit-test runtime, old historical tables or a universal speed claim. Preserve the bolt's confirmed-dimensions mode and its separate sampled fit note.
 
+## Source and credits
 
-Integrate the Meshmelt download website into my site, preserving the existing visual direction, recorded comparison images, accessible comparison slider, and reviewed copy in `/website`. Adapt the static HTML/CSS/JS to the site’s existing framework if needed. Add prominent links to the Meshmelt GitHub repository in navigation, near the download action, and in the footer. Keep project source, issue reporting and upstream engine credits distinct.
+Meshmelt source: https://github.com/camchatt/mesh-to-cad/tree/codex/mesh-preview-rc14 . Upstream engine credit: **mesh2cad by gregfranco**, https://github.com/gregfranco/mesh2cad . Keep those links distinct. Do not call source availability a new app-wide open-source licence grant.
 
+Private training code, datasets, checkpoints, copied research fixtures and credentials are excluded. The optional current learning advice does not construct or accept geometry and is not needed by this public-safe download. Do not add model-training claims.
 
+## Hosting checks
 
-Clearly explain: import STL, OBJ and 3MF; reconstruct supported CAD surfaces; export accepted CAD as STEP; download cleaned meshes as STL. Do not advertise IGES, BREP or Rhino 3DM app export. Explain that the Windows app runs locally, preserves original uploads, needs no account or AI provider, and is free to use.
+- Set absolute canonical and social-image URLs to the actual Lovable production domain. The portable source has no guessed new domain and must not retain the old Sites canonical.
+- Check all three pages, mobile layout, comparison dragging and keyboard controls, checksum copying, download names, file sizes and checksums.
+- Preserve local fonts/licences, privacy page, source/issues links and the optional real support link https://buymeacoffee.com/camchatt .
+- Do not add accounts, CAD uploads, cloud conversion, paid AI, advertising, analytics, a database or secrets.
+- Privacy must distinguish local model processing from ordinary hosting request logs. Recheck it if Lovable adds any scripts.
 
-
-
-Retain the actual current download from `website/release.json`: version 0.1.10 at https://mesh-to-cad.camchatt.chatgpt.site/downloads/windows. The GitHub application source and downloadable Windows release are 0.1.10. Keep the file size, SHA-256 and download version together. Use direct absolute download links; the portable page uses a local metadata file so it does not depend on cross-origin API access or a Sites Worker.
-
-
-
-Preserve the preliminary-software limits and sample caveats. The newer tested bolt workflow takes 2:23 on one machine and produces a Rhino-verified closed 563-face CAD solid, but its approximately 0.077 mm maximum sampled transition deviation still exceeds the separate 0.01 mm mesh-fidelity target. Do not turn that into a manufacturing or universal speed claim. Keep the recorded screenshots and pair them with the corrected 0.1.10 STEP example download.
-
-
-
-Preserve privacy and release-note pages and the optional support link to https://buymeacoffee.com/camchatt. No advertising or analytics is required. Do not add model uploads, accounts, paid AI services or a pretend browser converter. Match the existing site’s routing and update the canonical URL once its real destination is known. Verify navigation, downloads, mobile layout, keyboard comparison control and checksum copying after integration.
-
-
-
-## Included and excluded
-
-
-
-Included: static pages, CSS, JS, local font files/licences, recorded example images, pinned public release metadata and source/issue links. Excluded: native binaries, private CAD models, Sites identity, deployment credentials, R2 bucket bindings and upload endpoints. The portable page links directly to GitHub release assets. The existing hosted Site download URLs remain aliases for the same files.
-
-
-
-The ChatGPT-hosted download site publishes release 0.1.10. This handoff does not deploy or modify a Lovable project.
+This handoff does not deploy a Lovable project or change the existing live website. The latest reviewed assets and measurements are recorded in release.json and the accompanying handoff verification.
