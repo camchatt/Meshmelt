@@ -98,3 +98,8 @@ fail the recovered-curve acceptance gate. A cleaned STL can be downloaded withou
 passing the stricter CAD gates. Original sketches and feature history are not
 recovered. Inspect topology, measurements, deviations and critical fit before
 using exported CAD.
+
+
+## 0.1.13 preview source update
+
+Adds source-crossing reports, portable trim reconstruction, and parallel geometry checks. Some surfaces retain facets and individual edits can fail. Non-self-intersecting input is required; detected nonadjacent crossings block conversion. Optional learning adapters and private reference geometry are excluded from this source checkout. No new binary release is published by this commit.

@@ -531,7 +531,25 @@ class Segmenter:
                         if j <= i or find(i) == find(j):
                             continue
                         rj = regions[j]
-                        if rj.kind != r.kind or rj.sign * r.sign < 0:
+                        if rj.kind != r.kind:
+                            continue
+                        if r.kind == "plane":
+                            # SVD plane normals have arbitrary signs. Compare outward
+                            # normals, and fit the complete proposed group instead of
+                            # extrapolating a skinny triangle's ill-conditioned plane.
+                            # Keep both the existing angular and distance budgets.
+                            if (r.sign * rj.sign * float(r.prim.n @ rj.prim.n)
+                                    < math.cos(self.a_flat)):
+                                continue
+                            roots = {find(i), find(j)}
+                            pats = set().union(*(region.patches for k, region in enumerate(regions)
+                                                 if find(k) in roots))
+                            points = self._region_points(pats)
+                            plane = fit_plane(points)
+                            if np.abs(plane.dist(points)).max() < self.tol:
+                                parent[find(j)] = find(i)
+                            continue
+                        if rj.sign * r.sign < 0:
                             continue
                         if np.abs(r.prim.dist(self._region_points(rj.patches))).max() < self.tol and \
                                 np.abs(rj.prim.dist(self._region_points(r.patches))).max() < self.tol:

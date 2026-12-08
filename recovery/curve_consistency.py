@@ -24,7 +24,7 @@ def read_normalized_step(path,bound_mm=1e-6):
     surfaces=[BRep_Tool.Surface_s(face) for face in faces]
     def curves():
         return [next((item.Curve3D() for item in edge.TShape().Curves() if item.IsCurve3D()),None) for edge in edges]
-    originals=curves();check=BRepCheck_Analyzer(shape,True,False,True);raw_valid=bool(check.IsValid())
+    originals=curves();check=BRepCheck_Analyzer(shape,True,True,True);raw_valid=bool(check.IsValid())
     raw_audit=curve_consistency(shape,bound_mm=bound_mm);targets=[]
     if not raw_valid:
         for fi,face in enumerate(faces):
@@ -51,7 +51,7 @@ def read_normalized_step(path,bound_mm=1e-6):
         builder.UpdateEdge(target,required);annotations.append(target)
     same_surfaces=all(old==BRep_Tool.Surface_s(face) for old,face in zip(surfaces,faces))
     same_curves=all(old==new for old,new in zip(originals,curves()))
-    exact=bool(BRepCheck_Analyzer(shape,True,False,True).IsValid())
+    exact=bool(BRepCheck_Analyzer(shape,True,True,True).IsValid())
     immutable=hashlib.sha256(Path(path).read_bytes()).hexdigest()==before
     if not exact or not same_surfaces or not same_curves or not immutable:
         raise RuntimeError('STEP pcurve normalization failed exact validity or immutable-geometry checks')

@@ -8,6 +8,7 @@ from recovery.thread_intent import SmoothIntent
 from recovery.reconstruction import Strategy,StrategyOptions,validate_strategy
 from converter_app.config import REPO_ROOT
 from converter_app.services.mesh_jobs import MeshJobs,MeshBusyError,MAX_CAD_TRIANGLES
+from recovery.faceted import MAX_FACETED_TRIANGLES
 
 router=APIRouter(prefix='/mesh',tags=['mesh recovery']);jobs=MeshJobs()
 BOLT_INTENT={'thread_pitch_mm':1.5,'head_diameter_mm':16.0,'overall_length_mm':34.8}
@@ -15,7 +16,7 @@ BOLT_SHA256='d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670'
 
 class ConversionRequest(BaseModel):
     model_config=ConfigDict(extra='forbid')
-    policy:Literal['analytic','mesh']='analytic'
+    policy:Literal['analytic','mesh','faceted']='analytic'
     tolerance_mm:float=Field(default=.01,gt=0,le=1,allow_inf_nan=False)
     intent:SmoothIntent|None=None
     strategy:Strategy='auto'
@@ -25,11 +26,11 @@ class ConversionRequest(BaseModel):
     def compatible_intent(self):
         validate_strategy(self.strategy,self.strategy_options,self.policy,self.intent)
         if self.intent is not None and self.policy!='analytic':
-            raise ValueError('Known dimensions require Smooth analytic, not Strict mesh fidelity')
+            raise ValueError('Known dimensions require Smooth analytic')
         return self
 
 @router.get('/status')
-def status():return {'available':jobs.available(),'busy':bool(jobs.active),'max_upload_mb':50,'supported_formats':['stl','obj','3mf'],'max_import_triangles':2000000,'cad_triangle_limit':MAX_CAD_TRIANGLES,'sample_available':(REPO_ROOT/'fixtures/mesh_recovery/Bolt_Test.stl').is_file()}
+def status():return {'available':jobs.available(),'busy':bool(jobs.active),'max_upload_mb':50,'supported_formats':['stl','obj','3mf'],'max_import_triangles':2000000,'cad_triangle_limit':MAX_CAD_TRIANGLES,'faceted_triangle_limit':MAX_FACETED_TRIANGLES,'sample_available':(REPO_ROOT/'fixtures/mesh_recovery/Bolt_Test.stl').is_file()}
 
 @router.get('/project')
 def current_project():return jobs.project()
@@ -88,20 +89,21 @@ def analysis(job_id:str):
     return FileResponse(path,media_type='application/json')
 
 @router.get('/jobs/{job_id}/download/{artifact}')
-def download(job_id:str,artifact:Literal['step','report','construction','source','original','cleaned','repair','import','log']):
+def download(job_id:str,artifact:Literal['step','report','construction','source','original','cleaned','repair','import','log','smooth_report','source_check']):
     if artifact=='step':
         job=invoke(lambda:jobs.get(job_id))
         if not step_export_allowed(job):
             raise HTTPException(409,'STEP export requires a completed candidate that passed all required acceptance checks. Reports and logs remain available.')
     job=invoke(lambda:jobs.get(job_id))
     if artifact=='cleaned' and not job.get('cleaned_mesh_ready'):raise HTTPException(409,'No validated cleaned mesh is available; the original is preserved')
-    folder=invoke(lambda:jobs.folder(job_id));names={'step':'candidate.step','report':'candidate.evaluation.json','construction':'candidate.construction.json','source':'source.stl','original':job.get('original_filename','source.stl'),'cleaned':'repaired.stl','repair':'repair-report.json','import':'import-report.json','log':'worker.log'}
+    folder=invoke(lambda:jobs.folder(job_id));names={'step':'candidate.step','report':'candidate.evaluation.json','construction':'candidate.construction.json','source':'source.stl','original':job.get('original_filename','source.stl'),'cleaned':'repaired.stl','repair':'repair-report.json','import':'import-report.json','log':'worker.log','smooth_report':'smooth-candidate.evaluation.json','source_check':'source-intersections.json'}
     path=folder/names[artifact]
     if not path.is_file():raise HTTPException(404,'Artifact is not ready')
     return FileResponse(path,filename=names[artifact],media_type='application/octet-stream')
 
 
 def step_export_allowed(job):
+    if job.get('source_intersections',{}).get('passed') is False:return False
     quality=job.get('quality') or {};checks=quality.get('acceptance') or {}
     if job.get('status')!='complete' or checks.get('accepted') is not True:
         return False
@@ -117,7 +119,17 @@ def step_export_allowed(job):
         if not isinstance(declared,list) or not declared:return False
         required+=declared
     elif criteria=='source_fidelity':
-        required=common+['sampled_fidelity_within_target']
+        required=common+['sampled_fidelity_within_target','exact_curve_on_surface_valid']
+    elif criteria=='planar_source_fidelity':
+        if quality.get('representation',{}).get('classification')!='planar_mesh_reconstruction':return False
+        declared=quality.get('required_acceptance_checks')
+        if not isinstance(declared,list) or not declared:return False
+        required=[key for key in common if key!='has_recovered_curved_faces']+['sampled_fidelity_within_target','exact_curve_on_surface_valid','planar_reconstruction_supported']+declared
+    elif criteria=='faceted_source_fidelity':
+        if quality.get('representation',{}).get('classification')!='faithful_faceted_solid':return False
+        declared=quality.get('required_acceptance_checks')
+        if not isinstance(declared,list) or not declared:return False
+        required=[key for key in common if key!='has_recovered_curved_faces']+['sampled_fidelity_within_target','exact_curve_on_surface_valid']+declared
     elif criteria=='smooth_reconstruction':
         reconstruction=quality.get('reconstruction') or {}
         if reconstruction.get('strategy') not in ('radial_shell','mechanical_joint') or reconstruction.get('status')!='ready':return False

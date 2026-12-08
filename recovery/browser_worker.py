@@ -60,12 +60,19 @@ def _project_previews(folder,import_report,repair_report):
     return effective
 
 
+def source_preflight(folder,info):
+    from .mesh_intersections import check_source_file
+    report=check_source_file(folder/'source.stl',folder/'source-intersections.json',lambda stage,message:progress(folder,stage,message))
+    info['surface_crossings']={key:report[key] for key in ('status','passed','message','source_sha256')}
+    write(folder/'source-info.json',info);return info
+
+
 def prepare_project(folder):
     from .mesh_import import FORMATS,prepare_import
     from .mesh_repair import repair_mesh_file
     originals=[path for path in folder.glob('original.*') if path.suffix.lower() in FORMATS]
     if not originals:
-        return source_preview(folder)  # Backward-compatible source-only jobs.
+        return source_preflight(folder,source_preview(folder))  # Source-only jobs.
     if len(originals)!=1:raise ValueError('A project must contain exactly one immutable original upload')
     progress(folder,'inspect','Reading the upload, its units and all mesh instances')
     imported=prepare_import(originals[0],folder/'imported.stl',folder/'import-report.json')
@@ -74,7 +81,7 @@ def prepare_project(folder):
     effective=folder/('repaired.stl' if repaired['status']=='ready' else 'imported.stl')
     (folder/'source.stl').write_bytes(effective.read_bytes())
     if digest(originals[0])!=imported['original_sha256']:raise RuntimeError('Original upload changed during preparation')
-    return _project_previews(folder,imported,repaired)
+    return source_preflight(folder,_project_previews(folder,imported,repaired))
 
 
 def candidate_preview(folder,shape=None):
@@ -130,7 +137,7 @@ def main():
     for stream in (sys.stdout,sys.stderr):
         if stream is not None and hasattr(stream,'reconfigure'):stream.reconfigure(line_buffering=True,write_through=True)
     parser=argparse.ArgumentParser(__doc__);parser.add_argument('action',choices=['prepare','convert','preview']);parser.add_argument('folder',type=Path)
-    parser.add_argument('--policy',choices=['analytic','mesh'],default='analytic');parser.add_argument('--tolerance',type=float,default=.01)
+    parser.add_argument('--policy',choices=['analytic','mesh','faceted'],default='analytic');parser.add_argument('--tolerance',type=float,default=.01)
     parser.add_argument('--intent-json',help='JSON containing user-confirmed smooth-feature dimensions')
     parser.add_argument('--strategy',choices=['auto','generic','radial_shell','mechanical_joint'],default='auto')
     parser.add_argument('--strategy-options-json',default='{}')
@@ -147,6 +154,9 @@ def main():
         options={'intent':intent} if intent is not None else {}
         originals=[p for p in folder.glob('original.*') if p.suffix.lower() in ('.stl','.obj','.3mf')]
         original_before=digest(originals[0]) if len(originals)==1 else None
+        from .mesh_intersections import check_source_file
+        source_check=check_source_file(folder/'source.stl',folder/'source-intersections.json',lambda stage,message:progress(folder,stage,message))
+        if not source_check['passed']:raise ValueError(source_check['message'])
         runtime={}
         quality=convert_mesh(folder/'source.stl',folder/'candidate.step',args.tolerance,args.policy,progress=lambda stage,message:progress(folder,stage,message),runtime=runtime,
             strategy=args.strategy,strategy_options=json.loads(args.strategy_options_json),**options)
@@ -159,6 +169,9 @@ def main():
                                        'imported_sha256':import_report['normalized_sha256'],'effective_source_sha256':digest(folder/'source.stl'),
                                        'deviation_reference':'cleaned mesh' if repair_report['status']=='ready' and repair_report['changed'] else 'normalized original mesh',
                                        'repair_status':repair_report['status'],'repair_operations':repair_report['operations']}
+        quality['source_intersection_preflight']=source_check
+        quality['acceptance']['source_intersection_preflight_passed']=True
+        if quality.get('required_acceptance_checks') is not None:quality['required_acceptance_checks'].append('source_intersection_preflight_passed')
         write(folder/'candidate.evaluation.json',quality)
         if not (folder/'candidate.step').is_file():
             if quality.get('acceptance',{}).get('accepted') is True:raise RuntimeError('Accepted conversion did not produce a STEP artifact')

@@ -513,3 +513,296 @@ def refit(prim, P):
     if prim.kind == "torus":
         return _refine_rev("torus", P, prim.o, prim.a, [prim.zc, prim.R, prim.r])
     return prim
+
+
+def _couple_torus_cylinder_boundaries(original, regions, indices, construction, tolerance, areas):
+    """Use exact circle intersections only for source-supported coaxial pairs."""
+    import copy
+    if not any(region.kind == 'torus' for region in regions):
+        return regions,construction,[],[]
+    output = copy.deepcopy(regions)
+    vertices = construction.copy()
+    proposals, circles = [], []
+    for ti,region in enumerate(regions):
+        if region.kind != 'torus':
+            continue
+        torus = output[ti].prim
+        neighbors = [i for i,r in enumerate(output) if r.kind=='cylinder'
+                     and len(np.intersect1d(indices[ti],indices[i]))>=3]
+        if not neighbors:
+            continue
+        anchor = max(neighbors,key=lambda i:(areas[i],-i))
+        axis = output[anchor].prim.a.copy(); origin = output[anchor].prim.o.copy()
+        extent = float(np.linalg.norm(np.ptp(original[indices[ti]],axis=0)))
+        row = {'torus_region':ti,'cylinder_regions':neighbors,'accepted':False}
+        proposals.append(row)
+        offset = torus.center-origin
+        axis_error = np.linalg.norm(np.cross(torus.a,axis))
+        center_error = np.linalg.norm(offset-(offset@axis)*axis)
+        row.update(axis_misalignment_sine=float(axis_error),axis_line_offset_mm=float(center_error),
+                   source_fit_budget_mm=float(tolerance))
+        if axis_error>min(math.sin(math.radians(.5)),tolerance/max(extent,1e-30)) or center_error>tolerance:
+            row['declined_reason']='Torus and cylinder are not coaxial within the unchanged fit budget'
+            continue
+        candidate = Torus(origin,axis,float(offset@axis),torus.R,torus.r)
+        replacements = {ti:candidate}; trial = vertices.copy(); derived=[]; records=[]; reason=None
+        for ci in neighbors:
+            cylinder = output[ci].prim
+            off = cylinder.o-origin
+            span = float(np.linalg.norm(np.ptp(original[indices[ci]],axis=0)))
+            if (np.linalg.norm(np.cross(cylinder.a,axis))>min(math.sin(math.radians(.5)),tolerance/max(span,1e-30))
+                    or np.linalg.norm(off-(off@axis)*axis)>tolerance):
+                reason='An adjacent cylinder is genuinely off-axis';break
+            replacements[ci] = Cylinder(origin,axis,cylinder.R)
+            dz2 = candidate.r**2-(cylinder.R-candidate.R)**2
+            # Tangent/coincident profiles need different topology; do not force them.
+            if dz2<=tolerance**2:
+                reason='Tangent or nonintersecting torus/cylinder profile';break
+            shared = np.intersect1d(indices[ti],indices[ci])
+            signs = np.sign((vertices[shared]-candidate.center)@axis)
+            for sign in (-1.,1.):
+                selected = shared[signs==sign]
+                if not len(selected):continue
+                center = candidate.center+sign*math.sqrt(dz2)*axis
+                radial = vertices[selected]-center; radial-=np.outer(radial@axis,axis)
+                lengths = np.linalg.norm(radial,axis=1)
+                if np.any(lengths<=tolerance):reason='Degenerate boundary circle';break
+                projected = center+cylinder.R*radial/lengths[:,None]
+                if float(np.linalg.norm(projected-original[selected],axis=1).max())>tolerance:
+                    reason='Derived circle exceeds the source vertex budget';break
+                trial[selected] = projected
+                derived.append({'regions':[ti,ci],'center':center.tolist(),'axis':axis.tolist(),
+                    'radius_mm':float(cylinder.R),'source_boundary_max_residual_mm':float(np.linalg.norm(projected-original[selected],axis=1).max()),
+                    'method':'Exact coaxial torus/cylinder support intersection'})
+            if reason:break
+        if not reason:
+            for ri,primitive in replacements.items():
+                points = original[indices[ri]]; previous = output[ri].prim
+                residual = float(np.abs(primitive.dist(points)).max())
+                shift = float(np.abs(primitive.dist(points)-previous.dist(points)).max())
+                records.append({'region':ri,'original_parameters':previous.params(),'refit_parameters':primitive.params(),
+                    'original_max_vertex_residual_mm':float(np.abs(previous.dist(points)).max()),
+                    'refit_max_vertex_residual_mm':residual,'max_signed_support_distance_change_mm':shift})
+                if residual>tolerance or shift>tolerance:reason='Coupled support exceeds the unchanged source fit budget';break
+        if not reason:
+            changed = np.flatnonzero(np.linalg.norm(trial-vertices,axis=1)>0)
+            for ri,r in enumerate(output):
+                touching = np.intersect1d(changed,indices[ri])
+                if not len(touching) or ri in replacements:continue
+                if r.kind!='plane' or float(np.abs(r.prim.dist(trial[touching])).max())>1e-9:
+                    reason='Boundary also belongs to an unsupported or inconsistent third support';break
+        row['supports'] = records
+        if reason:
+            row['declined_reason']=reason;continue
+        if not derived:
+            row['declined_reason']='No separated circular boundary was established';continue
+        for ri,primitive in replacements.items():output[ri].prim=primitive
+        vertices=trial;circles.extend(derived);row['accepted']=True
+        row['max_construction_vertex_displacement_mm']=float(np.linalg.norm(vertices-original,axis=1).max())
+    return output,vertices,proposals,circles
+
+
+def _couple_sphere_boundaries(original, regions, indices, construction, tolerance):
+    """Exact plane/sphere and centered-cylinder/sphere boundary circles only."""
+    import copy
+    if not any(r.kind=='sphere' for r in regions):
+        return regions,construction,[],[]
+    output=copy.deepcopy(regions);vertices=construction.copy();proposals=[];circles=[]
+    for si,region in enumerate(regions):
+        if region.kind!='sphere':continue
+        sphere=output[si].prim
+        neighbors=[i for i in range(len(regions)) if i!=si and len(np.intersect1d(indices[si],indices[i]))>=3]
+        if not neighbors:continue
+        row={'sphere_region':si,'neighbor_regions':neighbors,'accepted':False};proposals.append(row)
+        if any(output[i].kind not in ('plane','cylinder') for i in neighbors):
+            row['declined_reason']='Unsupported sphere boundary support';continue
+        matrices=[];offsets=[];reason=None
+        for i in neighbors:
+            primitive=output[i].prim
+            if primitive.kind!='cylinder':continue
+            projector=np.eye(3)-np.outer(primitive.a,primitive.a)
+            offset=projector@(primitive.o-sphere.c)
+            if np.linalg.norm(offset)>tolerance:
+                reason='Cylinder axis is genuinely off the sphere center';break
+            matrices.append(projector);offsets.append(offset)
+        center=sphere.c.copy()
+        if matrices and not reason:
+            matrix=np.vstack(matrices);rhs=np.concatenate(offsets)
+            delta=np.linalg.lstsq(matrix,rhs,rcond=None)[0]
+            if np.linalg.norm(delta)>tolerance or np.max(abs(matrix@delta-rhs))>1e-9:
+                reason='Cylinder axes do not establish a consistent bounded sphere center'
+            else:center+=delta
+        candidate=Sphere(center,sphere.r);points=original[indices[si]]
+        residual=float(np.abs(candidate.dist(points)).max())
+        shift=float(np.abs(candidate.dist(points)-sphere.dist(points)).max())
+        row.update(original_parameters=sphere.params(),refit_parameters=candidate.params(),
+            original_max_vertex_residual_mm=float(np.abs(sphere.dist(points)).max()),
+            refit_max_vertex_residual_mm=residual,max_signed_support_distance_change_mm=shift,
+            center_displacement_mm=float(np.linalg.norm(center-sphere.c)),source_fit_budget_mm=float(tolerance))
+        if residual>tolerance or shift>tolerance:reason='Sphere refit exceeds the unchanged source budget'
+        trial=vertices.copy();derived=[]
+        for i in neighbors:
+            if reason:break
+            primitive=output[i].prim;shared=np.intersect1d(indices[si],indices[i]);options=[]
+            if primitive.kind=='plane':
+                axis=primitive.n;height=float((primitive.o-center)@axis)
+                radius2=sphere.r**2-height**2
+                if radius2<=tolerance**2:
+                    reason='Tangent or nonintersecting sphere/plane boundary';break
+                options=[(shared,center+height*axis,axis,math.sqrt(radius2))]
+            else:
+                axis=primitive.a;dz2=sphere.r**2-primitive.R**2
+                if dz2<=tolerance**2:
+                    reason='Tangent or nonintersecting sphere/cylinder boundary';break
+                signs=np.sign((vertices[shared]-center)@axis)
+                options=[(shared[signs==sign],center+sign*math.sqrt(dz2)*axis,axis,primitive.R) for sign in (-1.,1.)]
+            for selected,circle_center,axis,radius in options:
+                if not len(selected):continue
+                radial=vertices[selected]-circle_center;radial-=np.outer(radial@axis,axis)
+                lengths=np.linalg.norm(radial,axis=1)
+                if np.any(lengths<=tolerance):reason='Degenerate sphere boundary circle';break
+                projected=circle_center+radius*radial/lengths[:,None]
+                movement=float(np.linalg.norm(projected-original[selected],axis=1).max())
+                if movement>tolerance:reason='Sphere intersection circle exceeds source vertex budget';break
+                trial[selected]=projected
+                derived.append({'regions':[si,i],'center':circle_center.tolist(),'axis':axis.tolist(),
+                    'radius_mm':float(radius),'source_boundary_max_residual_mm':movement,
+                    'method':'Exact sphere/'+primitive.kind+' support intersection'})
+        if not reason:
+            changed=np.flatnonzero(np.linalg.norm(trial-vertices,axis=1)>0)
+            for i,r in enumerate(output):
+                touching=np.intersect1d(changed,indices[i])
+                if not len(touching) or i==si:continue
+                if i in neighbors:
+                    if float(np.abs(r.prim.dist(trial[touching])).max())>1e-9:
+                        reason='Sphere boundary circles do not satisfy every incident support';break
+                elif r.kind!='plane' or float(np.abs(r.prim.dist(trial[touching])).max())>1e-9:
+                    reason='Sphere boundary touches an unsupported third support';break
+        if reason or not derived:
+            row['declined_reason']=reason or 'No circular sphere boundary established';continue
+        output[si].prim=candidate;vertices=trial;circles.extend(derived);row['accepted']=True
+        row['max_construction_vertex_displacement_mm']=float(np.linalg.norm(vertices-original,axis=1).max())
+    return output,vertices,proposals,circles
+
+
+def _couple_revolution_supports(mesh, regions, tolerance):
+    """Constrain numerically compatible supports on private construction copies.
+
+    Compatibility is bounded by the original fit budget over each region's
+    extent, not by a broad angular snap. Every proposed support is rechecked
+    against all original region vertices. Source mesh and input regions stay
+    unchanged; unsupported or inconsistent proposals are declined.
+    """
+    import copy
+    original = np.asarray(mesh.vertices, float)
+    faces = np.asarray(mesh.faces)
+    proposed = copy.deepcopy(regions)
+    report = {'fit_budget_mm': float(tolerance), 'groups': [], 'constraints': [],
+              'applied': False, 'max_construction_vertex_displacement_mm': 0.}
+    revolving = [i for i,r in enumerate(regions) if r.kind in ('cylinder','cone')]
+    wholly_planar = bool(regions) and all(r.kind == 'plane' for r in regions)
+    report['wholly_planar_corner_construction'] = wholly_planar
+    spherical_boundaries = any(r.kind=='sphere' for r in regions) and any(r.kind in ('plane','cylinder') for r in regions)
+    if not revolving and not wholly_planar and not spherical_boundaries:
+        return proposed, original.copy(), report
+    ids = [np.unique(faces[r.tris]) for r in regions]
+    points = [original[index] for index in ids]
+    extent = [float(np.linalg.norm(np.ptp(q, axis=0))) for q in points]
+    area = [float(np.asarray(mesh.area_faces)[r.tris].sum()) for r in regions]
+    # Never exceed the segmenter's existing default flat-angle budget.
+    angular_limit = math.sin(math.radians(.5))
+    report['angular_budget_degrees'] = .5
+    remaining = set(revolving)
+    groups = []
+    while remaining:
+        seed = max(remaining, key=lambda i:(area[i],-i))
+        axis = regions[seed].prim.a.copy()
+        members = [i for i in sorted(remaining)
+                   if np.linalg.norm(np.cross(regions[i].prim.a,axis)) <= min(angular_limit,tolerance/max(extent[i],1e-30))]
+        groups.append((axis,members,seed))
+        remaining.difference_update(members)
+        report['groups'].append({'anchor_region':seed,'regions':members,'axis':axis.tolist()})
+    assignments = {i:axis for axis,members,_ in groups for i in members}
+    for i,region in enumerate(regions):
+        if region.kind not in ('plane','cylinder','cone'):
+            continue
+        old = region.prim; q = points[i]; new = None; constraint = None
+        before = float(np.max(np.abs(old.dist(q))))
+        if before > tolerance:
+            continue
+        if i in assignments:
+            axis = assignments[i] * (1. if assignments[i] @ old.a >= 0 else -1.)
+            relative = q-old.o; z = relative@axis
+            rho = np.linalg.norm(relative-np.outer(z,axis),axis=1)
+            if region.kind == 'cylinder':
+                new = Cylinder(old.o.copy(),axis,float(rho.mean()))
+            else:
+                slope,intercept = np.linalg.lstsq(np.c_[z,np.ones(len(z))],rho,rcond=None)[0]
+                if slope > 1e-9:
+                    new = Cone(old.o.copy(),axis,-intercept/slope,math.atan(slope))
+            constraint = 'shared revolution direction'
+        elif region.kind == 'plane':
+            for axis,_,_ in groups:
+                dot = float(old.n@axis)
+                if np.linalg.norm(np.cross(old.n,axis)) <= min(angular_limit,tolerance/max(extent[i],1e-30)):
+                    new = Plane(old.o.copy(),axis*(1. if dot>=0 else -1.))
+                    constraint = 'plane normal parallel to revolution direction'
+                    break
+                if abs(dot) <= min(angular_limit,tolerance/max(extent[i],1e-30)):
+                    new = Plane(old.o.copy(),unit(old.n-dot*axis))
+                    constraint = 'plane normal perpendicular to revolution direction'
+                    break
+        if new is None:
+            continue
+        after = float(np.max(np.abs(new.dist(q))))
+        shift = float(np.max(np.abs(new.dist(q)-old.dist(q))))
+        accepted = bool(np.isfinite(after) and after <= tolerance and shift <= tolerance)
+        report['constraints'].append({'region':i,'constraint':constraint,
+            'original_parameters':old.params(),'refit_parameters':new.params(),
+            'original_max_vertex_residual_mm':before,'refit_max_vertex_residual_mm':after,
+            'max_signed_support_distance_change_mm':shift,'accepted':accepted})
+        if accepted:
+            proposed[i].prim = new
+    if not wholly_planar and not spherical_boundaries and not any(row['accepted'] for row in report['constraints']):
+        return proposed, original.copy(), report
+    # Shared planar corners/rings use the same support intersections. This
+    # removes min/max extrema of rounded STL coordinates from axial boundaries.
+    incident = [[] for _ in range(len(original))]
+    for region,index in zip(proposed,ids):
+        if region.kind == 'plane':
+            for vertex in index:
+                incident[vertex].append(region.prim)
+    construction = original.copy()
+    maximum_constraint_residual = 0.
+    for vertex,planes in enumerate(incident):
+        if not planes:
+            continue
+        matrix = np.array([plane.n for plane in planes])
+        rhs = np.array([plane.n@(plane.o-original[vertex]) for plane in planes])
+        delta = np.linalg.lstsq(matrix,rhs,rcond=None)[0]
+        constraint_residual = float(np.max(abs(matrix@delta-rhs)))
+        maximum_constraint_residual = max(maximum_constraint_residual,constraint_residual)
+        if np.linalg.norm(delta)>tolerance or constraint_residual>1e-9:
+            report['declined_reason']='Shared planar vertex constraints exceed the unchanged construction budget'
+            report['max_proposed_vertex_displacement_mm']=float(np.linalg.norm(delta))
+            report['max_constraint_residual_mm']=maximum_constraint_residual
+            return copy.deepcopy(regions),original.copy(),report
+        construction[vertex] += delta
+    proposed,construction,torus_proposals,derived_circles = _couple_torus_cylinder_boundaries(
+        original,proposed,ids,construction,tolerance,area)
+    proposed,construction,sphere_proposals,sphere_circles = _couple_sphere_boundaries(
+        original,proposed,ids,construction,tolerance)
+    report['torus_cylinder_constraints'] = torus_proposals
+    report['sphere_boundary_constraints'] = sphere_proposals
+    report['support_intersection_circles'] = derived_circles+sphere_circles
+    report['applied'] = True
+    report['max_constraint_residual_mm'] = maximum_constraint_residual
+    report['axial_boundary_method'] = 'Shared support-plane projections on private construction vertices; original mesh unchanged'
+    report['max_construction_vertex_displacement_mm'] = float(np.linalg.norm(construction-original,axis=1).max())
+    return proposed,construction,report
+
+
+def couple_revolution_supports(mesh, regions, tolerance):
+    """Source-bounded shared supports, with optional orthogonal rounded stock."""
+    from .shared_stock import couple_stock_supports
+    return couple_stock_supports(mesh, regions, tolerance, _couple_revolution_supports)

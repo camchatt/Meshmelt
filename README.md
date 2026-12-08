@@ -1,9 +1,11 @@
 # Meshmelt - 0.1.12 preliminary
 
+> Development source for the 0.1.13 preview. Published downloads remain at 0.1.12; this commit does not publish a binary release. See [preview source notes](docs/release-readiness/STATUS.md).
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="brand/meshmelt-logo-reversed.png"><img src="brand/meshmelt-logo.png" width="480" alt="Meshmelt"></picture>
 
 **Turn supported meshes into usable CAD, locally on Windows.** Meshmelt is a free,
-open-source app for inspecting and cleaning mesh files, then attempting to recover
+source-available app for inspecting and cleaning mesh files, then attempting to recover
 CAD surfaces for STEP export. It works best with clean, closed mechanical parts
 with recognizable planes and curves.
 

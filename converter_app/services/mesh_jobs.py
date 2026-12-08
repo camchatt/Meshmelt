@@ -66,7 +66,7 @@ class MeshJobs:
         if progress.is_file():
             try:job['progress']=json.loads(progress.read_text(encoding='utf8'))
             except (ValueError,OSError):pass
-        for key,file in [('source_info','source-info.json'),('quality','candidate.evaluation.json'),('import_report','import-report.json'),('repair','repair-report.json')]:
+        for key,file in [('source_info','source-info.json'),('quality','candidate.evaluation.json'),('import_report','import-report.json'),('repair','repair-report.json'),('source_intersections','source-intersections.json')]:
             if (folder/file).is_file():
                 try:job[key]=json.loads((folder/file).read_text(encoding='utf8'))
                 except (ValueError,OSError):pass
@@ -105,12 +105,17 @@ class MeshJobs:
                 if self.current_project!=job_id:raise MeshBusyError('This project was replaced; open the current model')
                 if self.active:raise MeshBusyError('A local job is already running. Please wait for it to finish.')
                 if source['status'] not in ('ready','complete','rejected','failed'):raise ValueError('Wait for mesh inspection first')
+                if source.get('source_intersections',{}).get('passed') is False:raise ValueError(source['source_intersections']['message'])
                 if source.get('repair',{}).get('status','ready')!='ready':raise ValueError('Mesh repair is incomplete. Resolve the defects listed in the repair report first.')
                 if source.get('source_info',{}).get('health',{}).get('triangles',0)>MAX_CAD_TRIANGLES:raise ValueError('Mesh imported successfully, but CAD recovery currently supports at most 500,000 triangles. Download the cleaned mesh or reduce a copy before converting.')
+                if policy=='faceted':
+                    from recovery.faceted import MAX_FACETED_TRIANGLES
+                    if source.get('source_info',{}).get('health',{}).get('triangles',0)>MAX_FACETED_TRIANGLES:
+                        raise ValueError(f'Faceted STEP currently supports at most {MAX_FACETED_TRIANGLES:,} triangles. Reduce a copy before converting.')
                 # Every conversion is a new candidate job. Never overwrite a source or candidate.
                 new_id=uuid.uuid4().hex;folder=self.root/new_id;folder.mkdir()
                 old=self.folder(job_id)
-                for file in ('source.stl','imported.stl','repaired.stl','source.display.json','working.display.json','source-info.json','import-report.json','repair-report.json',source.get('original_filename','original.stl')):
+                for file in ('source.stl','imported.stl','repaired.stl','source.display.json','working.display.json','source-info.json','import-report.json','repair-report.json','source-intersections.json',source.get('original_filename','original.stl')):
                     if (old/file).is_file():(folder/file).write_bytes((old/file).read_bytes())
                 job={**{k:source[k] for k in ('name','created_at')},'id':new_id,'parent_job_id':job_id,'status':'running','policy':policy,'tolerance_mm':tolerance,'intent':intent,'started_at':time.time(),'error':None}
                 job.update(strategy=strategy,strategy_options=options.model_dump())
@@ -131,7 +136,13 @@ class MeshJobs:
                 command=[str(self.python),'--geometry-worker',action,str(folder)]
             else:
                 environment['PYTHONPATH']=str(REPO_ROOT)
-                command=[str(self.python),'-u','-m','recovery.browser_worker',action,str(folder)]
+                bootstrap=environment.get('MESH_TO_CAD_CONVERTER_BOOTSTRAP')
+                if bootstrap:
+                    bootstrap_path=Path(bootstrap).resolve()
+                    if not bootstrap_path.is_file():raise RuntimeError('Configured local converter bootstrap is missing')
+                    command=[str(self.python),'-u',str(bootstrap_path),'--module','recovery.browser_worker',action,str(folder)]
+                else:
+                    command=[str(self.python),'-u','-m','recovery.browser_worker',action,str(folder)]
             if action=='convert':command+=['--policy',job['policy'],'--tolerance',str(job['tolerance_mm'])]
             if action=='convert':command+=['--strategy',job.get('strategy','auto'),'--strategy-options-json',json.dumps(job.get('strategy_options',{}),allow_nan=False,separators=(',',':'))]
             if action=='convert' and job.get('intent') is not None:

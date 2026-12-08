@@ -23,7 +23,7 @@ class ConversionRouteTests(unittest.TestCase):
         return status,json.loads(content)
 
     def test_normal_defaults_and_parameters_reach_job_service(self):
-        for body,policy,tolerance in [({},'analytic',.01),({'policy':'mesh','tolerance_mm':.02},'mesh',.02)]:
+        for body,policy,tolerance in [({},'analytic',.01),({'policy':'mesh','tolerance_mm':.02},'mesh',.02),({'policy':'faceted'},'faceted',.01)]:
             service=MagicMock();service.convert.return_value={'id':'candidate','policy':policy}
             with patch.object(mesh_routes,'jobs',service):status,response=self.post(body)
             self.assertEqual(status,202,response)
@@ -57,7 +57,7 @@ class ConversionRouteTests(unittest.TestCase):
             service.convert.assert_not_called()
 
     def test_invalid_policy_and_tolerance_are_rejected(self):
-        for body in ({'policy':'faceted'},{'tolerance_mm':0},{'tolerance_mm':-1}):
+        for body in ({'policy':'unknown'},{'tolerance_mm':0},{'tolerance_mm':-1}):
             service=MagicMock()
             with patch.object(mesh_routes,'jobs',service):status,response=self.post(body)
             self.assertEqual(status,422,response)
