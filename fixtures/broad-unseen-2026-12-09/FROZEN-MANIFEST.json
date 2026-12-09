@@ -1,0 +1,142 @@
+{
+  "frozen_at_utc": "2026-12-09T20:52:20.094496+00:00",
+  "protocol": "Frozen before broad fitter integration/tuning. Every listed input and every failure retained. No CAD truth used during conversion. Rigid transformation and remeshing invariance cases are explicit.",
+  "per_case_supervisor_timeout_seconds": 90,
+  "fit_target_mm": 0.1,
+  "samples_per_direction": 2000,
+  "cases": [
+    {
+      "id": "cone",
+      "path": "cone/source.stl",
+      "sha256": "958507b1bd8dd91d4fd6a30833da07c8cbaa774ff012f54ac04be2b777454c36",
+      "bytes": 30284,
+      "triangles": 604,
+      "description": "authored heldout truncated cone; no saved reference CAD",
+      "license": "CC0-1.0; generated demonstration geometry dedicated to public domain",
+      "creator": "Meshmelt contributors",
+      "expected_role": "heldout challenge; outcome unknown",
+      "training_use": false
+    },
+    {
+      "id": "cone-rotated",
+      "path": "cone-rotated/source.stl",
+      "sha256": "0b384659f2adaf317cdff082c62d70c3cd5b9714bf5f3f3303fc6b0ffd65c4b6",
+      "bytes": 30284,
+      "triangles": 604,
+      "description": "rigid transform of frozen cone; rotation invariance",
+      "license": "CC0-1.0; generated demonstration geometry dedicated to public domain",
+      "creator": "Meshmelt contributors",
+      "expected_role": "heldout challenge; outcome unknown",
+      "training_use": false
+    },
+    {
+      "id": "sphere-icosphere",
+      "path": "sphere-icosphere/source.stl",
+      "sha256": "2e3a4f7bf2e4bf1125747e1b0bacc3b800503217c9a772adc997bfe15ac3680a",
+      "bytes": 16084,
+      "triangles": 320,
+      "description": "independent geodesic sphere triangulation via trimesh",
+      "license": "CC0-1.0; generated demonstration geometry dedicated to public domain",
+      "creator": "Meshmelt contributors",
+      "expected_role": "heldout challenge; outcome unknown",
+      "training_use": false
+    },
+    {
+      "id": "sphere-remeshed",
+      "path": "sphere-remeshed/source.stl",
+      "sha256": "6d9e9b3aefa97606cf09fa81c0bce141dc043b210baf1b38d14aa23512d3b28b",
+      "bytes": 64084,
+      "triangles": 1280,
+      "description": "face subdivision preserves original piecewise-planar source; remeshing invariance",
+      "license": "CC0-1.0; generated demonstration geometry dedicated to public domain",
+      "creator": "Meshmelt contributors",
+      "expected_role": "heldout challenge; outcome unknown",
+      "training_use": false
+    },
+    {
+      "id": "tapered-housing-rotated",
+      "path": "tapered-housing-rotated/source.stl",
+      "sha256": "191a3c0696feb08f34d8eb6efb06d8622090383604dab8dd8624dac9fa5363e0",
+      "bytes": 41284,
+      "triangles": 824,
+      "description": "authored mixed stock, conical housing and through bore, rigidly rotated",
+      "license": "CC0-1.0; generated demonstration geometry dedicated to public domain",
+      "creator": "Meshmelt contributors",
+      "expected_role": "heldout challenge; outcome unknown",
+      "training_use": false
+    },
+    {
+      "id": "bent-hollow-pipe",
+      "path": "bent-hollow-pipe/source.stl",
+      "sha256": "e8942740e8e08a10fe4cf81e724c44aeaa458ce16e48a4b4176abc9b77fdfced",
+      "bytes": 616484,
+      "triangles": 12328,
+      "description": "authored 240-degree hollow torus segment, rigidly rotated",
+      "license": "CC0-1.0; generated demonstration geometry dedicated to public domain",
+      "creator": "Meshmelt contributors",
+      "expected_role": "heldout challenge; outcome unknown",
+      "training_use": false
+    },
+    {
+      "id": "freeform-saddle",
+      "path": "freeform-saddle/source.stl",
+      "sha256": "a34ebecabd48d70384f5a026bac33a0b314926750df1d6145d855f2acb36e1f1",
+      "bytes": 41484,
+      "triangles": 828,
+      "description": "seeded Delaunay unstructured saddle slab",
+      "license": "CC0-1.0; generated demonstration geometry dedicated to public domain",
+      "creator": "Meshmelt contributors",
+      "expected_role": "heldout challenge; outcome unknown",
+      "training_use": false
+    },
+    {
+      "id": "freeform-saddle-rotated",
+      "path": "freeform-saddle-rotated/source.stl",
+      "sha256": "67ce76852296a459f08141a28464fb19c1af1b022367a9356b3447e042f54731",
+      "bytes": 41484,
+      "triangles": 828,
+      "description": "rigid transform of same unstructured slab; rotation invariance",
+      "license": "CC0-1.0; generated demonstration geometry dedicated to public domain",
+      "creator": "Meshmelt contributors",
+      "expected_role": "heldout challenge; outcome unknown",
+      "training_use": false
+    },
+    {
+      "id": "warped-ellipsoid",
+      "path": "warped-ellipsoid/source.stl",
+      "sha256": "284a7b0aa18ecb037142cd4e601f602ada275731602ae5b55a6842487b62b3f9",
+      "bytes": 16084,
+      "triangles": 320,
+      "description": "non-analytic warped ellipsoid challenge",
+      "license": "CC0-1.0; generated demonstration geometry dedicated to public domain",
+      "creator": "Meshmelt contributors",
+      "expected_role": "heldout challenge; outcome unknown",
+      "training_use": false
+    },
+    {
+      "id": "open-negative",
+      "path": "open-negative/source.stl",
+      "sha256": "f99c940bad1b9f9da8b65301ea24f0c3b0aecc41c1013568aa4cae2c1245a629",
+      "bytes": 41434,
+      "triangles": 827,
+      "description": "one triangle removed from saddle; must not export closed CAD",
+      "license": "CC0-1.0; generated demonstration geometry dedicated to public domain",
+      "creator": "Meshmelt contributors",
+      "expected_role": "negative control",
+      "training_use": false
+    },
+    {
+      "id": "nist-external",
+      "path": "nist/NIST Test Artifact online.STL",
+      "sha256": "f46099714f8dd06096ecb5110124445cb2aea771254a7d1a56202f22db9aa6f7",
+      "bytes": 369684,
+      "triangles": 7392,
+      "description": "Official NIST Additive Manufacturing Test Artifact, external challenge; no STEP reference obtained",
+      "license": "US government public domain,17USC105; attribution NIST",
+      "provenance": "nist/PROVENANCE.json",
+      "training_use": false
+    }
+  ],
+  "original_frozen_manifest_sha256": "d06684b21b108524823350a90d5b0889e9d0d9f2f1b34be46cd2818d59695249",
+  "protocol_note": "Manifest planned 2,000 area samples/direction. Existing public worker actually uses its unchanged 20,000 default for both RC19 baseline and RC20 qualification. Actual counts are recorded in evaluation JSON; no sampling relaxation occurred."
+}

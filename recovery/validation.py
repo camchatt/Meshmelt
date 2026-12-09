@@ -109,13 +109,16 @@ def reverse_parameters(uv,faces,labels,vertex_faces,random_uv,random_faces,budge
             'policy':'all proxy vertices and triangle centroids plus seeded area samples','available_points':full,'selected_points':full}
     if isinstance(budget,bool) or not isinstance(budget,int) or budget<=len(random_uv):
         raise ValueError('Reverse budget must exceed the seeded area sample count')
+    requested_budget=budget
+    minimum_coverage=2*max(len(np.unique(vertex_faces)),len(np.unique(labels)))
+    budget=max(budget,len(random_uv)+minimum_coverage)
     available=budget-len(random_uv);vertex_budget=min(len(uv),available//2)
     triangle_budget=min(len(faces),available-vertex_budget)
     vertex_budget=min(len(uv),available-triangle_budget)
     vi=_stratified_indexes(vertex_faces,vertex_budget);ti=_stratified_indexes(labels,triangle_budget)
     points=np.vstack([uv[vi],uv[faces[ti]].mean(1),random_uv]);face_ids=np.r_[vertex_faces[vi],labels[ti],random_faces]
     return points,face_ids,{'policy':'fixed budget: per-face stratified proxy vertices/centroids plus seeded area samples',
-        'available_points':full,'selected_points':len(points),'requested_budget':budget,
+        'available_points':full,'selected_points':len(points),'requested_budget':requested_budget,'face_coverage_expanded_budget':budget,
         'selected_proxy_vertices':len(vi),'selected_proxy_centroids':len(ti),'seeded_area_samples':len(random_uv),
         'faces_covered_by_vertices':len(np.unique(vertex_faces[vi])),'faces_covered_by_centroids':len(np.unique(labels[ti])),
         'limitation':'Deterministic sampled evidence; unselected proxy points are not tested. This is not a global deviation bound.'}

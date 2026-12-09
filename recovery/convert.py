@@ -82,7 +82,7 @@ def retain_mesh_tolerance(seg,regions,tolerance):
     return out,demotions
 
 
-def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,overwrite=False,progress=None,intent=None,runtime=None,strategy='auto',strategy_options=None,_context=None):
+def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,overwrite=False,progress=None,intent=None,runtime=None,strategy='auto',strategy_options=None,_context=None,_general_smooth=False):
     from mesh2cad.segment import Segmenter,load_mesh,flag_unresolved
     from mesh2cad.brep import Builder
     from .validation import validate,digest
@@ -105,19 +105,37 @@ def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=200
     if selected!='generic':
         return reconstruct(mesh_path,step_path,selected,options,evidence,emit,runtime,samples)
     emit('segment_init',f'Indexing {len(mesh.faces)} triangles and building planar patches')
-    seg=Segmenter(mesh,verbose=True);seg.progress=emit
+    segment_options={'canonical_planar_corners':True} if _general_smooth else {}
+    seg=Segmenter(mesh,verbose=True,**segment_options);seg.progress=emit
     regions=seg.run();flag_unresolved(seg,regions)
+    freeform_before=dict(Counter(r.kind for r in regions));fit_warning=None
+    if _general_smooth:
+        emit('freeform','Fitting general disk-like unresolved patches with LSCM and bicubic B-splines')
+        from mesh2cad.freeform import make_freeform
+        regions=make_freeform(seg,regions,verbose=True)
+        for region in regions:
+            if region.tris is None:region.tris=np.concatenate([seg.ptris[p] for p in region.patches])
+        flag_unresolved(seg,regions)
     if _context is not None:
         _context.update(generic=True,source_sha256=before,tolerance=float(tolerance),mesh=mesh.copy(),regions=copy.deepcopy(regions))
     original_counts=dict(Counter(r.kind for r in regions));demotions=[]
     if policy=='mesh':regions,demotions=retain_mesh_tolerance(seg,regions,tolerance)
-    elif policy=='analytic':check_analytic_source_fit(mesh,regions,tolerance)
+    elif policy=='analytic':
+        if _general_smooth:
+            try:check_analytic_source_fit(mesh,regions,tolerance)
+            except UnsupportedAnalyticFit as exc:
+                if any(not r['finite'] for r in exc.report['regions']):raise
+                fit_warning=exc.report
+                emit('fit_warning','Analytic chord deviation exceeds target; retaining smooth support for independent final CAD checks')
+        else:check_analytic_source_fit(mesh,regions,tolerance)
     flag_unresolved(seg,regions)
     emit('build','Constructing shared edges and sewing a BRep candidate')
     builder=Builder(mesh,regions,seg.tol,verbose=True);builder.progress=emit
     shape=builder.build_and_write(step_path)
     deliberate_ids=set(t for d in demotions for t in d['source_triangle_ids'])
     builder_ids=set(int(t) for fallback in builder.report['fallback_regions'] for t in regions[fallback['region']].tris)
+    unresolved_ids={int(t) for r in regions if r.unresolved for t in r.tris}
+    retained_facet_ids=builder_ids|unresolved_ids|deliberate_ids
     preserved_ids=deliberate_ids|builder_ids
     preserved_area=float(mesh.area_faces[list(preserved_ids)].sum()) if preserved_ids else 0.
     raw={'input':str(mesh_path),'output':str(step_path),'triangles':len(mesh.faces),'regions':len(regions),
@@ -125,8 +143,12 @@ def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=200
          'tolerance':seg.tol,'requested_mesh_tolerance_mm':tolerance,'policy':policy,
          'unresolved_faces':sum(r.unresolved for r in regions),
          'unresolved_area_pct':100*float(sum(mesh.area_faces[r.tris].sum() for r in regions if r.unresolved))/mesh.area,
+         'retained_facet_source_union_area_pct':100*float(mesh.area_faces[list(retained_facet_ids)].sum())/mesh.area if retained_facet_ids else 0.,
          'tolerance_demotions':demotions,'builder_fallback_source_area_pct':100*float(mesh.area_faces[list(builder_ids)].sum())/mesh.area if builder_ids else 0.,
          'preserved_source_patch_union_triangles':len(preserved_ids),'preserved_source_patch_union_area_pct':100*preserved_area/mesh.area,'tolerance_demoted_area_pct':100*sum(d['source_area_mm2'] for d in demotions)/mesh.area,
+         'general_freeform_enabled':_general_smooth,'before_freeform_surface_regions':freeform_before,'analytic_source_fit_diagnostic':fit_warning,
+         'analytic_source_area_pct':100*sum(float(mesh.area_faces[list(set(map(int,r.tris))-builder_ids)].sum()) for r in regions if r.kind in ('cylinder','cone','sphere','torus'))/mesh.area,
+         'bspline_source_area_pct':100*sum(float(mesh.area_faces[list(set(map(int,r.tris))-builder_ids)].sum()) for r in regions if r.kind=='bspline')/mesh.area,
          'construction_seconds':time.perf_counter()-start,**builder.report}
     raw_path=step_path.with_suffix('.construction.json')
     raw_path.write_text(json.dumps(raw,indent=2,default=lambda v:v.tolist() if hasattr(v,'tolist') else str(v)))
@@ -137,7 +159,8 @@ def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=200
     gc.collect()
     emit('validate','Reimporting STEP and measuring bidirectional surface fidelity')
     roundtrip=[];validation_timings={}
-    quality=validate(mesh_path,step_path,tolerance,samples,upstream=raw,shape_observer=roundtrip.append,timings=validation_timings)
+    validation_options={'reverse_budget':max(samples+1000,10000)} if _general_smooth else {}
+    quality=validate(mesh_path,step_path,tolerance,samples,upstream=raw,shape_observer=roundtrip.append,timings=validation_timings,**validation_options)
     quality['validation_timings_seconds']=validation_timings
     # Reuse the independent serialized STEP validation for the legacy construction
     # fields. Do not reopen the file or repeat validity/free-boundary checks.
@@ -162,7 +185,7 @@ def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=200
                                      'classification':'mixed_analytic_and_explicit_planar_mesh_patches' if demotions or raw['faces_fallback'] else 'analytic_with_unresolved_planar_regions',
                                      'not_an_all_analytic_reconstruction':bool(demotions or raw['faces_fallback'] or raw['unresolved_faces'])})
     quality['acceptance']['source_immutable']=digest(mesh_path)==before
-    wholly_planar=(set(original_counts)=={'plane'} and not demotions and raw['faces_fallback']==0
+    wholly_planar=(set(original_counts)=={'plane'} and not (_general_smooth and raw['unresolved_faces']) and not demotions and raw['faces_fallback']==0
                    and set(quality['step_quality']['surface_type_counts'])=={'plane'})
     if wholly_planar:
         quality['criteria_policy']='planar_source_fidelity'
@@ -219,7 +242,7 @@ def convert_mesh(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,o
             output.parent.mkdir(parents=True,exist_ok=True)
             output.with_suffix('.evaluation.json').write_text(json.dumps(quality,indent=2))
         if (allow_fallback and policy=='analytic' and intent is None and strategy in ('auto','generic')
-            and not quality['acceptance']['accepted'] and quality.get('strategy') not in ('smooth_dome','smooth_primitives') and not classify(quality)['allowed']):
+            and not quality['acceptance']['accepted'] and quality.get('strategy') not in ('smooth_dome','smooth_primitives','general_smooth') and not classify(quality)['allowed']):
             fallback={'attempted':True,'used':False,'reason':'smooth_candidate_rejected',
                       'smooth_acceptance':quality['acceptance'].copy()}
             # Keep the rejected smooth artifact and diagnostics before any fallback.

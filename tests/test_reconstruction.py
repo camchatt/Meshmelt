@@ -91,7 +91,7 @@ class ReconstructionTests(unittest.TestCase):
 
     def test_unrelated_geometry_does_not_use_reference_joint_or_shell(self):
         for mesh in (trimesh.creation.box(),trimesh.creation.box(extents=(26,26,14.5))):
-            self.assertEqual(select_strategy(mesh,'auto')[0],'generic')
+            self.assertEqual(select_strategy(mesh,'auto')[0],'general_smooth')
             with self.assertRaises(ValueError):select_strategy(mesh,'mechanical_joint')
             with self.assertRaises(ValueError):select_strategy(mesh,'radial_shell')
 

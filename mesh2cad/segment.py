@@ -39,7 +39,8 @@ class Region:
 
 class Segmenter:
     def __init__(self, mesh: trimesh.Trimesh, tol=None, a_flat=0.5, a_smooth=50.0, a_norm=1.5,
-                 verbose=False):
+                 verbose=False,canonical_planar_corners=False):
+        self.canonical_planar_corners=canonical_planar_corners
         self.m = mesh
         # plain arrays: trimesh re-hashes its cached properties on every access
         self.V = np.array(mesh.vertices)
@@ -96,6 +97,24 @@ class Segmenter:
         tc = m.triangles_center
         self.pcent = np.array([(tc[t] * area[t, None]).sum(0) / max(area[t].sum(), 1e-30) for t in self.ptris])
         self.pverts = [np.unique(F[t]) for t in self.ptris]
+        if self.canonical_planar_corners:
+            # Subdivision adds no geometry inside a planar patch. Fit curved
+            # hypotheses to its convex corners, not tessellation-density weights.
+            from scipy.spatial import ConvexHull,QhullError
+            for p,ids in enumerate(self.pverts):
+                if len(ids)<=3:continue
+                points=V[ids];center=points.mean(0);_,singular,axes=np.linalg.svd(points-center,full_matrices=False)
+                if singular[-1]>max(self.tol,1e-9)*len(points)**.5:continue
+                try:
+                    xy=(points-center)@axes[:2].T;corners=list(ConvexHull(xy).vertices);changed=True
+                    while changed and len(corners)>3:
+                        changed=False
+                        for j in range(len(corners)):
+                            a,b,c=xy[corners[j-1]],xy[corners[j]],xy[corners[(j+1)%len(corners)]];edge=c-a;distance=abs(edge[0]*(b-a)[1]-edge[1]*(b-a)[0])/max(np.linalg.norm(edge),1e-15)
+                            if distance<=2*self.tol:corners.pop(j);changed=True;break
+                    self.pverts[p]=ids[corners]
+                except QhullError:pass
+
         self.np = ncomp
         # needle triangles: corners nearly in a line, so their facet normal says little
         tri = V[F]

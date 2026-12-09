@@ -1259,6 +1259,21 @@ class Builder:
         return per > 0 and 2 * self._region_area(reg) / per < 2 * self.ctol
 
     def _make_face_inner(self, ri, reg):
+        # Closed periodic supports have no trim wire between regions. Build
+        # their natural domain when the source region is itself a closed shell.
+        # This is a topology case, not recognition by filename or dimensions.
+        if reg.kind in ('sphere','torus') and not self.loops.get(ri):
+            triangles=self.F[reg.tris]
+            es=np.sort(np.concatenate([triangles[:,[0,1]],triangles[:,[1,2]],triangles[:,[2,0]]]),axis=1)
+            _,uses=np.unique(es,axis=0,return_counts=True)
+            if len(uses) and np.all(uses==2):
+                surface,_=self._surface(reg)
+                natural=BRepBuilderAPI_MakeFace(surface,self.ctol)
+                if natural.IsDone():
+                    face=natural.Face();problem=self._face_problem(face,reg,self._true_area(reg))
+                    if problem is None and BRepCheck_Analyzer(face).IsValid():
+                        self.report['natural_closed_support_faces']=self.report.get('natural_closed_support_faces',0)+1
+                        return self._orient(face,reg),'ok'
         if self._is_sliver(ri, reg):
             return None, "sliver"
         surf, fr = self._surface(reg)
@@ -1697,6 +1712,16 @@ class Builder:
             g = GProp_GProps(); BRepGProp.SurfaceProperties_s(sh, g)
             if abs(g.Mass()) > 1e-6 * diag * diag:          # drop zero-area scraps sewing leaves behind
                 shells.append(sh)
+        # Sewing may return a single naturally closed face directly, without
+        # an explicit shell container. Wrap only zero-free-boundary faces;
+        # ordinary open faces cannot be promoted to a solid this way.
+        if not shells and self.report.get('natural_closed_support_faces'):
+            from OCP.TopoDS import TopoDS_Shell
+            faces=TopExp_Explorer(shape,TopAbs_FACE)
+            while faces.More():
+                face=TopoDS.Face_s(faces.Current());faces.Next()
+                if self._free_edges(face)==0:
+                    shell=TopoDS_Shell();self.B.MakeShell(shell);self.B.Add(shell,face);shell.Closed(True);shells.append(shell)
         self.report["shells"] = len(shells)
         if not shells:
             self.report["solid"] = False
