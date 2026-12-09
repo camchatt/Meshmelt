@@ -293,3 +293,7 @@ def finite_periodic_trims(shape):
                     'tolerance_annotations_increased': False,
                     'geometry_operation': 'finite UV curves, analytic domain subdivision and exact bounded toroidal supports', 'closed_domain_split_points': 1, 'closed_analytic_faces_divided': len(split_targets),
                     'method': 'exact finite UV lines and standard periodic domain splitting'}
+
+
+
+

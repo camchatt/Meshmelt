@@ -1,9 +1,11 @@
-# Meshmelt preview development source
+# Meshmelt 0.1.13-rc.18 preview
 
-This source update adds mixed analytic/source-patch recovery, portable STEP trim fixes, source-crossing reports, and faster parallel validation. It is intended for practical mesh-to-CAD editing; some retained facets and individual edit failures remain. Existing numerical targets and geometry gates are unchanged.
+Adds smooth irregular-dome recovery and real CAD height regeneration. Supported closed annular-grid domes reconstruct as a continuous B-spline cap, smooth skirt and planar bottom. Select Smooth analytic -> Smooth dome reconstruction; leave height blank for recovery or set an absolute height. The footprint and skirt remain fixed. Cap rise must remain within 0.5-2 times the source.
 
-Inputs must be non-self-intersecting. The source preflight reports detected nonadjacent triangle crossings; it is not a certified global intersection proof. Original uploads remain local and unchanged.
+This is a bounded shape family, not arbitrary freeform or scan recovery. The included coarse irregular-dome example uses an explicit 0.4 mm sampled deviation target; baseline measured deviation is about 0.31 mm. A tighter 0.1 mm target rejects that example. Height-edited designs are measured against a source-derived adjusted mesh, with original-source baseline fitting separately required. No faceted fallback is silently substituted for a rejected smooth dome.
 
-This public source checkout intentionally excludes optional Spatial Lab-derived learning adapters, checkpoints, copied reference-CAD builders, private benchmark geometry, runtime datasets, and release outputs. Optional learning advice is unavailable without that separate stack; deterministic conversion remains functional. This source variant is therefore not a byte-for-byte reproduction of the private evaluation bundle.
+The same example produces three CAD faces at recovered, 24 mm and 30 mm heights. Check critical dimensions and the edits you need in your CAD program. Original sketches and feature history are not recovered. Other shapes may retain facets or fail.
 
-Existing already-public reconstruction adapters and third-party notices retain their provenance and terms. See LICENSE.md; no new app-wide open-source license is granted. The website, main branch, existing tags, and published binary releases are unchanged by this source-only update.
+The Windows app runs locally; the website supplies information and downloads. No cloud account or AI provider is required. Private training workflows, datasets and advisory learned checkpoints are excluded. Existing third-party licences, notices and dependency source materials remain included.
+
+Qualification results are supplied beside the release artifacts.

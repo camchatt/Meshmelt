@@ -1,4 +1,4 @@
-# Meshmelt - 0.1.12 preliminary
+# Meshmelt - 0.1.13-rc.18 preview
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="brand/meshmelt-logo-reversed.png"><img src="brand/meshmelt-logo.png" width="480" alt="Meshmelt"></picture>
 
@@ -12,7 +12,7 @@ change dimensions, and some models will not convert. Meshmelt does not restore t
 original CAD sketches, feature tree or design history.
 
 [Download for Windows](https://mesh-to-cad.camchatt.chatgpt.site/#download) ·
-[0.1.12 release and checksums](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) ·
+[Previous 0.1.12 release and checksums](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) ·
 [Report a problem](https://github.com/camchatt/mesh-to-cad/issues) ·
 [License](https://github.com/camchatt/mesh-to-cad/blob/main/LICENSE.md)
 
@@ -101,8 +101,7 @@ externally before conversion; excessive reduction can erase useful detail.
 
 Expect limitations with noisy scans, organic shapes, missing geometry and
 unsupported threads. Specialized shell and joint reconstruction cover bounded
-shape families, rather than arbitrary feature recognition. Entirely planar parts
-currently fail the recovered-curve acceptance gate. A compact output is not
+shape families, rather than arbitrary feature recognition. Planar parts use their separate planar-source-fidelity acceptance policy. A compact output is not
 guaranteed: one recorded curved shell has five smooth main skins but **22,119 CAD
 faces** across the whole hybrid result.
 
@@ -124,7 +123,7 @@ involved models. **Triangle count and CAD face count alone do not predict runtim
 | Supported socket joint | 32,880 | 35 | 81.98 s, reconstruction and validation only |
 | Curved shell (hybrid result) | 42,418 | 22,119 | 124.28 s, reconstruction and validation only; about 141 s including final preview |
 
-These are individual historical runs, **not fresh benchmarks of 0.1.12 or runtime
+These are individual historical runs, **not fresh benchmarks of RC18 or runtime
 guarantees**. The larger examples exclude prior import/cleanup; the listed 81.98 s
 and 124.28 s also exclude final preview. Different methods and checks were used,
 so the rows are not an end-to-end speed ranking. See the
@@ -148,3 +147,8 @@ improvements bypasses the input limits or restores original CAD history.
 ## Licensing and more information
 
 Original application code is MIT-licensed. Bundled components retain their own licenses; see APPLICATION-SOURCE-LICENSE.md, THIRD-PARTY-NOTICES.txt and licenses/. Source and further documentation: https://github.com/camchatt/mesh-to-cad
+
+
+## Smooth dome update (0.1.13-rc.18)
+
+Supported annular-grid domes can now reconstruct as a continuous B-spline cap, smooth skirt and planar base, with height regenerated inside Meshmelt. Select Smooth dome reconstruction and set Dome height or leave it blank for source recovery. Footprint and skirt stay fixed; allowed cap rise is 0.5-2 times the source. The provided coarse example uses an explicit 0.4 mm sampled fit target and measures about 0.31 mm baseline deviation. Other freeform meshes and arbitrary sampling are not supported by this bounded method. See docs/releases/0.1.13-rc.18.md in the source distribution.

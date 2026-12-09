@@ -103,3 +103,8 @@ using exported CAD.
 ## 0.1.13 preview source update
 
 Adds source-crossing reports, portable trim reconstruction, and parallel geometry checks. Some surfaces retain facets and individual edits can fail. Non-self-intersecting input is required; detected nonadjacent crossings block conversion. Optional learning adapters and private reference geometry are excluded from this source checkout. No new binary release is published by this commit.
+
+
+## Smooth dome update (0.1.13-rc.18)
+
+Supported annular-grid domes can now reconstruct as a continuous B-spline cap, smooth skirt and planar base, with height regenerated inside Meshmelt. Select Smooth dome reconstruction and set Dome height or leave it blank for source recovery. Footprint and skirt stay fixed; allowed cap rise is 0.5-2 times the source. The provided coarse example uses an explicit 0.4 mm sampled fit target and measures about 0.31 mm baseline deviation. Other freeform meshes and arbitrary sampling are not supported by this bounded method. See docs/releases/0.1.13-rc.18.md in the source distribution.

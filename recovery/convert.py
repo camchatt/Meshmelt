@@ -218,7 +218,7 @@ def convert_mesh(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,o
             output.parent.mkdir(parents=True,exist_ok=True)
             output.with_suffix('.evaluation.json').write_text(json.dumps(quality,indent=2))
         if (allow_fallback and policy=='analytic' and intent is None and strategy in ('auto','generic')
-            and not quality['acceptance']['accepted']):
+            and not quality['acceptance']['accepted'] and quality.get('strategy')!='smooth_dome'):
             fallback={'attempted':True,'used':False,'reason':'smooth_candidate_rejected',
                       'smooth_acceptance':quality['acceptance'].copy()}
             # Keep the rejected smooth artifact and diagnostics before any fallback.

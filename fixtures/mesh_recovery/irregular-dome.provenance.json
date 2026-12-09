@@ -1,0 +1,6 @@
+{
+  "creator": "Meshmelt contributors",
+  "license": "MIT",
+  "source": "Synthetic asymmetric dome created for the requested five-mesh demonstration on 2026-12-09; exact original source preserved. Generator: scripts/five_cad_examples.py dome(). Reconstruction must not read the generator.",
+  "original": "releases/five-cad-examples-2026-12-09/05-irregular-dome/source.stl"
+}

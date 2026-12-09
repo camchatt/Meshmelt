@@ -6,7 +6,7 @@ from PyInstaller.archive.readers import CArchiveReader
 
 MODEL_SUFFIXES={'.stl','.obj','.3mf','.step','.stp','.3dm','.brep'}
 SECRET=re.compile(rb'(?<![A-Za-z0-9_])(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9_-]{40,})(?![A-Za-z0-9_])|-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----')
-RUNTIME_MODULES=('mesh2cad.brep','mesh2cad.fit','mesh2cad.segment','mesh2cad.intersections','mesh2cad.shared_stock','recovery.faceted','converter_app.desktop','converter_app.mesh_routes','recovery.browser_worker','recovery.convert',
+RUNTIME_MODULES=('mesh2cad.brep','mesh2cad.fit','mesh2cad.segment','mesh2cad.intersections','mesh2cad.shared_stock','recovery.smooth_dome','recovery.faceted','converter_app.desktop','converter_app.mesh_routes','recovery.browser_worker','recovery.convert',
                  'recovery.bolt_recovery','recovery.curve_consistency','recovery.reconstruction','recovery.radial_shell','recovery.radial_stitch','recovery.conforming','recovery.conforming_surfaces','recovery.portable_trims','recovery.mesh_intersections')
 
 
@@ -41,7 +41,7 @@ def audit(folder):
     folder=Path(folder);failures=[];total=0;files=[]
     app=Path(__file__).resolve().parents[2]
     approved={('_internal/fixtures/mesh_recovery/'+name):digest(app/'fixtures/mesh_recovery'/name)
-              for name in('Bolt_Test.stl','drilled-plate.stl')}
+              for name in('Bolt_Test.stl','drilled-plate.stl','irregular-dome.stl')}
     for path in sorted(folder.rglob('*')):
         if not path.is_file():continue
         relative=path.relative_to(folder).as_posix();files.append(relative);total+=path.stat().st_size

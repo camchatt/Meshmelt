@@ -132,10 +132,13 @@ def step_export_allowed(job):
         required=[key for key in common if key!='has_recovered_curved_faces']+['sampled_fidelity_within_target','exact_curve_on_surface_valid']+declared
     elif criteria=='smooth_reconstruction':
         reconstruction=quality.get('reconstruction') or {}
-        if reconstruction.get('strategy') not in ('radial_shell','mechanical_joint') or reconstruction.get('status')!='ready':return False
+        if reconstruction.get('strategy') not in ('radial_shell','mechanical_joint','smooth_dome') or reconstruction.get('status')!='ready':return False
         declared=quality.get('required_acceptance_checks')
         if not isinstance(declared,list) or not declared:return False
-        required=common+['sampled_fidelity_within_target','volume_change_within_reference_limit',
-                         'reference_boundary_distance_within_target']+declared
+        if reconstruction.get('strategy')=='smooth_dome':
+            required=common+['sampled_fidelity_within_target','exact_curve_on_surface_valid','compact_smooth_dome','required_height_satisfied']+declared
+        else:
+            required=common+['sampled_fidelity_within_target','volume_change_within_reference_limit',
+                             'reference_boundary_distance_within_target']+declared
     else:return False
     return all(isinstance(key,str) and checks.get(key) is True for key in required)

@@ -139,7 +139,7 @@ def main():
     parser=argparse.ArgumentParser(__doc__);parser.add_argument('action',choices=['prepare','convert','preview']);parser.add_argument('folder',type=Path)
     parser.add_argument('--policy',choices=['analytic','mesh','faceted'],default='analytic');parser.add_argument('--tolerance',type=float,default=.01)
     parser.add_argument('--intent-json',help='JSON containing user-confirmed smooth-feature dimensions')
-    parser.add_argument('--strategy',choices=['auto','generic','radial_shell','mechanical_joint'],default='auto')
+    parser.add_argument('--strategy',choices=['auto','generic','radial_shell','mechanical_joint','smooth_dome'],default='auto')
     parser.add_argument('--strategy-options-json',default='{}')
     args=parser.parse_args();folder=args.folder
     from .thread_intent import validate_intent

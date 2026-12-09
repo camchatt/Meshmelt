@@ -1,6 +1,5 @@
-# Meshmelt - 0.1.12 preliminary
+# Meshmelt - 0.1.13-rc.18 preview
 
-> Development source for the 0.1.13 preview. Published downloads remain at 0.1.12; this commit does not publish a binary release. See [preview source notes](docs/release-readiness/STATUS.md).
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="brand/meshmelt-logo-reversed.png"><img src="brand/meshmelt-logo.png" width="480" alt="Meshmelt"></picture>
 
@@ -14,7 +13,7 @@ change dimensions, and some models will not convert. Meshmelt does not restore t
 original CAD sketches, feature tree or design history.
 
 [Download for Windows](https://mesh-to-cad.camchatt.chatgpt.site/#download) ·
-[0.1.12 release and checksums](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) ·
+[Previous 0.1.12 release and checksums](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) ·
 [Report a problem](https://github.com/camchatt/mesh-to-cad/issues) ·
 [License](LICENSE.md)
 
@@ -73,6 +72,10 @@ the `%LOCALAPPDATA%\MeshToCAD` folder for compatibility.
 Opening another mesh replaces the active workspace. Original uploads remain saved
 locally. Review exports before manufacturing or relying on their dimensions.
 
+## Smooth dome height adjustments
+
+Select **Smooth analytic -> Smooth dome reconstruction** for supported closed annular-grid domes. The new height control regenerates the smooth cap while preserving its footprint and skirt. For the included coarse irregular dome, select the explicit **0.4 mm** target; sampled baseline deviation is about **0.31 mm**. This is a bounded reconstruction family, not arbitrary freeform recovery. See [RC18 release notes](docs/releases/0.1.13-rc.18.md).
+
 ## Choose a recovery mode
 
 | Mode | What to expect |
@@ -103,8 +106,7 @@ externally before conversion; excessive reduction can erase useful detail.
 
 Expect limitations with noisy scans, organic shapes, missing geometry and
 unsupported threads. Specialized shell and joint reconstruction cover bounded
-shape families, rather than arbitrary feature recognition. Entirely planar parts
-currently fail the recovered-curve acceptance gate. A compact output is not
+shape families, rather than arbitrary feature recognition. Planar parts use their separate planar-source-fidelity acceptance policy. A compact output is not
 guaranteed: one recorded curved shell has five smooth main skins but **22,119 CAD
 faces** across the whole hybrid result.
 
@@ -126,7 +128,7 @@ involved models. **Triangle count and CAD face count alone do not predict runtim
 | Supported socket joint | 32,880 | 35 | 81.98 s, reconstruction and validation only |
 | Curved shell (hybrid result) | 42,418 | 22,119 | 124.28 s, reconstruction and validation only; about 141 s including final preview |
 
-These are individual historical runs, **not fresh benchmarks of 0.1.12 or runtime
+These are individual historical runs, **not fresh benchmarks of RC18 or runtime
 guarantees**. The larger examples exclude prior import/cleanup; the listed 81.98 s
 and 124.28 s also exclude final preview. Different methods and checks were used,
 so the rows are not an end-to-end speed ranking. See the
@@ -149,9 +151,7 @@ improvements bypasses the input limits or restores original CAD history.
 
 ## About this release and source
 
-Version **0.1.12** applies the approved Meshmelt logo to the workbench, favicon,
-Windows executable and portable package. Reconstruction behavior and dependency
-versions are unchanged from 0.1.10. Original artwork is retained in `brand/`.
+Version **0.1.13-rc.18** adds bounded smooth dome recovery and real height regeneration to the current preview engine. Dependency versions are unchanged. Approved artwork is retained in `brand/`. Earlier releases introduced the Meshmelt branding.
 The name changed from Mesh to CAD in 0.1.11; existing repository/website addresses
 and internal storage identifiers remain compatible.
 

@@ -1,8 +1,8 @@
 import type { DisplayMesh, GeometryAnalysis } from "./api";
 export type ReconstructionIntent = { thread_pitch_mm: number; head_diameter_mm: number; overall_length_mm: number };
 export type RecoveryPolicy = "analytic" | "mesh" | "faceted";
-export type RecoveryStrategy = "auto" | "generic" | "radial_shell" | "mechanical_joint";
-export type StrategyOptions = { max_deviation_mm?: number; fit_selection_mm?: number; sewing_tolerance_mm?: number };
+export type RecoveryStrategy = "auto" | "generic" | "radial_shell" | "mechanical_joint" | "smooth_dome";
+export type StrategyOptions = { dome_height_mm?: number; max_deviation_mm?: number; fit_selection_mm?: number; sewing_tolerance_mm?: number };
 export type Quality = {
   criteria_policy?: string;
   warnings?: string[];
