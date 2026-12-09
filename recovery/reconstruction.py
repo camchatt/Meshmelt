@@ -10,11 +10,13 @@ import numpy as np
 import trimesh
 from pydantic import BaseModel,ConfigDict,Field
 
-Strategy=Literal['auto','generic','radial_shell','mechanical_joint','smooth_dome']
+Strategy=Literal['auto','generic','radial_shell','mechanical_joint','smooth_dome','smooth_primitives']
 
 
 class StrategyOptions(BaseModel):
     model_config=ConfigDict(extra='forbid',frozen=True,allow_inf_nan=False)
+    bore_diameter_mm:float|None=Field(default=None,gt=0,le=1000,strict=True)
+    torus_major_radius_mm:float|None=Field(default=None,gt=0,le=1000,strict=True)
     dome_height_mm:float|None=Field(default=None,gt=0,le=1000,strict=True)
     max_deviation_mm:float=Field(default=.1,gt=0,le=1,strict=True)
     fit_selection_mm:float=Field(default=.03,gt=0,le=.03,strict=True)
@@ -22,9 +24,10 @@ class StrategyOptions(BaseModel):
 
 
 def validate_strategy(strategy='auto',options=None,policy='analytic',intent=None):
-    if strategy not in ('auto','generic','radial_shell','mechanical_joint','smooth_dome'):
+    if strategy not in ('auto','generic','radial_shell','mechanical_joint','smooth_dome','smooth_primitives'):
         raise ValueError('Unknown reconstruction strategy')
     parsed=StrategyOptions() if options is None else StrategyOptions.model_validate(options)
+    if (parsed.bore_diameter_mm is not None or parsed.torus_major_radius_mm is not None) and strategy!='smooth_primitives':raise ValueError('Bore and torus radius require Smooth primitives')
     if parsed.dome_height_mm is not None and strategy!='smooth_dome':
         raise ValueError('Dome height requires the explicit Smooth dome strategy')
     if intent is not None:
@@ -66,17 +69,23 @@ def select_strategy(mesh,requested):
     selected=requested
     from .smooth_dome import screen
     dome=screen(mesh);evidence['smooth_dome']=dome
+    from .smooth_primitives import screen as primitive_screen
+    primitives=primitive_screen(mesh);evidence['smooth_primitives']=primitives
     if requested=='auto':
-        selected='smooth_dome' if dome['supported'] else 'mechanical_joint' if evidence['mechanical_joint_reference_bounds_match'] else ('radial_shell' if evidence['radial_Y_axis_skin_candidate'] else 'generic')
+        selected='smooth_primitives' if primitives['supported'] else 'smooth_dome' if dome['supported'] else 'mechanical_joint' if evidence['mechanical_joint_reference_bounds_match'] else ('radial_shell' if evidence['radial_Y_axis_skin_candidate'] else 'generic')
     if selected=='mechanical_joint' and not evidence['mechanical_joint_reference_bounds_match']:
         raise ValueError('Mesh does not match the supported measured mechanical-joint family (26 × 26 × 14.5 mm)')
     if selected=='radial_shell' and not evidence['radial_Y_axis_skin_candidate']:
         raise ValueError('Mesh does not contain the supported pair of large, gently curved Y-axis radial skins')
     if selected=='smooth_dome' and not dome['supported']:raise ValueError(dome['reason'])
+    if selected=='smooth_primitives' and not primitives['supported']:raise ValueError('Mesh is not a supported axis-aligned shaft, torus, boss or drilled plate')
     return selected,evidence
 
 
 def reconstruct(mesh_path,step_path,strategy,options,evidence,progress=None,runtime=None,samples=20000):
+    if strategy=='smooth_primitives':
+        from .smooth_primitives import reconstruct as build_primitives
+        return build_primitives(mesh_path,step_path,options,progress,runtime,samples)
     if strategy=='smooth_dome':
         from .smooth_dome import reconstruct as build_dome
         return build_dome(mesh_path,step_path,options,progress,runtime,samples)

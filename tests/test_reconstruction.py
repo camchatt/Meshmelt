@@ -98,7 +98,7 @@ class ReconstructionTests(unittest.TestCase):
     def test_reconstruction_export_requires_every_declared_check(self):
         names=['valid_complete_solid','manifold_step_topology','manifold_source_topology',
             'source_topology_preserved','source_immutable','has_recovered_curved_faces',
-            'sampled_fidelity_within_target','volume_change_within_reference_limit','reference_boundary_distance_within_target']
+            'sampled_fidelity_within_target','volume_change_within_reference_limit','reference_boundary_distance_within_target','exact_curve_on_surface_valid']
         checks={key:True for key in names};checks['accepted']=True
         quality={'criteria_policy':'smooth_reconstruction','reconstruction':{'strategy':'radial_shell','status':'ready'},
             'acceptance':checks,'required_acceptance_checks':names}

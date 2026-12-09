@@ -88,6 +88,7 @@ class StepExportTests(unittest.TestCase):
         job={'status':'complete','quality':{'acceptance':checks}}
         if intent_mode:
             job['intent']=copy.deepcopy(INTENT)
+            checks['exact_curve_on_surface_valid']=True
             checks.update(user_dimensions_satisfied=True,thread_feature_evidence_supported=True,native_curve_on_surface_within_bound=True)
             job['quality'].update(criteria_policy='smooth_user_intent',required_acceptance_checks=COMMON+['user_dimensions_satisfied','thread_feature_evidence_supported','native_curve_on_surface_within_bound'])
         return job
@@ -99,6 +100,8 @@ class StepExportTests(unittest.TestCase):
         # Raw STEP parameter correspondence remains a diagnostic. The declared
         # native geometric consistency bound is mandatory and independently checked.
         intent_job['quality']['acceptance']['exact_curve_on_surface_valid']=False
+        self.assertFalse(mesh_routes.step_export_allowed(intent_job))
+        intent_job['quality']['acceptance']['exact_curve_on_surface_valid']=True
         self.assertTrue(mesh_routes.step_export_allowed(intent_job))
         intent_job['quality']['acceptance']['user_dimensions_satisfied']=False
         self.assertFalse(mesh_routes.step_export_allowed(intent_job))

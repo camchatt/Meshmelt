@@ -189,6 +189,7 @@ def convert_mesh(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,o
     Learned mesh evidence remains advisory. It never grants acceptance or
     supplies geometry. Strict mesh policy retains its existing behavior.
     """
+    from .cad_export import classify
     from .faceted import recover_faceted
     overall_start=time.perf_counter();job_context={}
     if runtime is not None:runtime.pop('validated_shape',None)
@@ -218,7 +219,7 @@ def convert_mesh(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,o
             output.parent.mkdir(parents=True,exist_ok=True)
             output.with_suffix('.evaluation.json').write_text(json.dumps(quality,indent=2))
         if (allow_fallback and policy=='analytic' and intent is None and strategy in ('auto','generic')
-            and not quality['acceptance']['accepted'] and quality.get('strategy')!='smooth_dome'):
+            and not quality['acceptance']['accepted'] and quality.get('strategy') not in ('smooth_dome','smooth_primitives') and not classify(quality)['allowed']):
             fallback={'attempted':True,'used':False,'reason':'smooth_candidate_rejected',
                       'smooth_acceptance':quality['acceptance'].copy()}
             # Keep the rejected smooth artifact and diagnostics before any fallback.
@@ -283,6 +284,8 @@ def convert_mesh(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,o
         quality['mesh_learning']=mesh_advice(trimesh.load(str(source),force='mesh',process=True))
     except Exception as exc:
         quality['mesh_learning']={'status':'unavailable','reason':str(exc),'authority':'advisory only'}
+    from .cad_export import classify
+    quality['download']=classify(quality)
     quality['source_sha256']=digest(source)
     quality['total_seconds']=time.perf_counter()-overall_start
     output.with_suffix('.evaluation.json').write_text(json.dumps(quality,indent=2,default=str))

@@ -71,6 +71,9 @@ class MeshJobs:
                 try:job[key]=json.loads((folder/file).read_text(encoding='utf8'))
                 except (ValueError,OSError):pass
         job['source_preview_ready']=(folder/'source.display.json').is_file();job['candidate_preview_ready']=(folder/'candidate.display.json').is_file()
+        from recovery.cad_export import classify
+        job['step_download_ready']=bool(job.get('status') in ('complete','rejected') and (folder/'candidate.step').is_file() and classify(job.get('quality'))['allowed'] and job.get('source_intersections',{}).get('passed') is not False)
+        if job.get('quality'):job['quality']['download']=classify(job['quality'])
         job['step_ready']=(folder/'candidate.step').is_file();job['report_ready']=(folder/'candidate.evaluation.json').is_file()
         job['step_size_bytes']=(folder/'candidate.step').stat().st_size if job['step_ready'] else None
         job['working_preview_ready']=(folder/'working.display.json').is_file()
@@ -160,7 +163,7 @@ class MeshJobs:
                 tail=(folder/'worker.log').read_text(encoding='utf8',errors='replace')[-3000:]
                 raise RuntimeError('Mesh processing failed. '+tail)
             job['status']='ready' if action=='prepare' else ('complete' if completed.returncode==0 else 'rejected')
-            if completed.returncode==2:job['error']='A candidate was built, but it does not meet every quality gate. Review the measurements before using it.'
+            if completed.returncode==2:job['error']='The candidate did not meet every quality gate. Valid CAD with fit-only deviations can be downloaded with a warning; other failures block export.'
         except Exception as exc:
             job['status']='failed';job['error']=str(exc)
             with (folder/'worker.log').open('ab',buffering=0) as log:event(log,'ERROR',str(exc))

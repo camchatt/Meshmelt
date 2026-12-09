@@ -93,7 +93,7 @@ def download(job_id:str,artifact:Literal['step','report','construction','source'
     if artifact=='step':
         job=invoke(lambda:jobs.get(job_id))
         if not step_export_allowed(job):
-            raise HTTPException(409,'STEP export requires a completed candidate that passed all required acceptance checks. Reports and logs remain available.')
+            raise HTTPException(409,'STEP export requires valid exact CAD and source/topology checks. Fit deviations alone can be downloaded with a warning.')
     job=invoke(lambda:jobs.get(job_id))
     if artifact=='cleaned' and not job.get('cleaned_mesh_ready'):raise HTTPException(409,'No validated cleaned mesh is available; the original is preserved')
     folder=invoke(lambda:jobs.folder(job_id));names={'step':'candidate.step','report':'candidate.evaluation.json','construction':'candidate.construction.json','source':'source.stl','original':job.get('original_filename','source.stl'),'cleaned':'repaired.stl','repair':'repair-report.json','import':'import-report.json','log':'worker.log','smooth_report':'smooth-candidate.evaluation.json','source_check':'source-intersections.json'}
@@ -103,42 +103,19 @@ def download(job_id:str,artifact:Literal['step','report','construction','source'
 
 
 def step_export_allowed(job):
-    if job.get('source_intersections',{}).get('passed') is False:return False
-    quality=job.get('quality') or {};checks=quality.get('acceptance') or {}
-    if job.get('status')!='complete' or checks.get('accepted') is not True:
-        return False
-    common=['valid_complete_solid','manifold_step_topology','manifold_source_topology',
-            'source_topology_preserved','source_immutable','has_recovered_curved_faces']
-    criteria=quality.get('criteria_policy','source_fidelity')
+    from recovery.cad_export import classify
+    if job.get('status') not in ('complete','rejected') or job.get('source_intersections',{}).get('passed') is False:return False
+    q=job.get('quality') or {}
+    if q.get('acceptance',{}).get('accepted') is True and job.get('status')!='complete':return False
+    criteria=q.get('criteria_policy','source_fidelity')
+    if criteria not in ('source_fidelity','planar_source_fidelity','faceted_source_fidelity','smooth_reconstruction','smooth_primitives','smooth_user_intent'):return False
     if criteria=='smooth_user_intent':
         try:SmoothIntent.model_validate(job.get('intent'))
         except ValueError:return False
-        required=common+['user_dimensions_satisfied','thread_feature_evidence_supported',
-                         'native_curve_on_surface_within_bound']
-        declared=quality.get('required_acceptance_checks')
-        if not isinstance(declared,list) or not declared:return False
-        required+=declared
-    elif criteria=='source_fidelity':
-        required=common+['sampled_fidelity_within_target','exact_curve_on_surface_valid']
-    elif criteria=='planar_source_fidelity':
-        if quality.get('representation',{}).get('classification')!='planar_mesh_reconstruction':return False
-        declared=quality.get('required_acceptance_checks')
-        if not isinstance(declared,list) or not declared:return False
-        required=[key for key in common if key!='has_recovered_curved_faces']+['sampled_fidelity_within_target','exact_curve_on_surface_valid','planar_reconstruction_supported']+declared
-    elif criteria=='faceted_source_fidelity':
-        if quality.get('representation',{}).get('classification')!='faithful_faceted_solid':return False
-        declared=quality.get('required_acceptance_checks')
-        if not isinstance(declared,list) or not declared:return False
-        required=[key for key in common if key!='has_recovered_curved_faces']+['sampled_fidelity_within_target','exact_curve_on_surface_valid']+declared
-    elif criteria=='smooth_reconstruction':
-        reconstruction=quality.get('reconstruction') or {}
-        if reconstruction.get('strategy') not in ('radial_shell','mechanical_joint','smooth_dome') or reconstruction.get('status')!='ready':return False
-        declared=quality.get('required_acceptance_checks')
-        if not isinstance(declared,list) or not declared:return False
-        if reconstruction.get('strategy')=='smooth_dome':
-            required=common+['sampled_fidelity_within_target','exact_curve_on_surface_valid','compact_smooth_dome','required_height_satisfied']+declared
-        else:
-            required=common+['sampled_fidelity_within_target','volume_change_within_reference_limit',
-                             'reference_boundary_distance_within_target']+declared
-    else:return False
-    return all(isinstance(key,str) and checks.get(key) is True for key in required)
+    if criteria in ('smooth_reconstruction','smooth_primitives'):
+        if q.get('reconstruction',{}).get('strategy') not in ('smooth_dome','smooth_primitives','radial_shell','mechanical_joint'):return False
+        if not q.get('required_acceptance_checks'):return False
+    if criteria in ('planar_source_fidelity','faceted_source_fidelity') and not q.get('required_acceptance_checks'):return False
+    if criteria=='planar_source_fidelity' and q.get('representation',{}).get('classification')!='planar_mesh_reconstruction':return False
+    if criteria=='faceted_source_fidelity' and q.get('representation',{}).get('classification')!='faithful_faceted_solid':return False
+    return classify(q)['allowed']

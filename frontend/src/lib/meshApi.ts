@@ -1,9 +1,10 @@
 import type { DisplayMesh, GeometryAnalysis } from "./api";
 export type ReconstructionIntent = { thread_pitch_mm: number; head_diameter_mm: number; overall_length_mm: number };
 export type RecoveryPolicy = "analytic" | "mesh" | "faceted";
-export type RecoveryStrategy = "auto" | "generic" | "radial_shell" | "mechanical_joint" | "smooth_dome";
-export type StrategyOptions = { dome_height_mm?: number; max_deviation_mm?: number; fit_selection_mm?: number; sewing_tolerance_mm?: number };
+export type RecoveryStrategy = "auto" | "generic" | "radial_shell" | "mechanical_joint" | "smooth_dome" | "smooth_primitives";
+export type StrategyOptions = { bore_diameter_mm?: number; torus_major_radius_mm?: number; dome_height_mm?: number; max_deviation_mm?: number; fit_selection_mm?: number; sewing_tolerance_mm?: number };
 export type Quality = {
+  download?: { allowed: boolean; above_tolerance: boolean; reason?: string };
   criteria_policy?: string;
   warnings?: string[];
   automatic_fallback?: { reason?: string; attempted?: boolean };
@@ -25,6 +26,7 @@ export type MeshJob = {
   working_preview_ready?: boolean; cleaned_mesh_ready?: boolean;
   repair?: { status: string; changed: boolean; message?: string; before?: {triangles: number}; after?: {triangles: number} };
   source_intersections?: { passed: boolean; status: string; message: string; hits: {triangles: number[]}[] };
+  step_download_ready?: boolean;
   quality?: Quality;
 };
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
