@@ -81,7 +81,7 @@ def main():
         sys.argv=[sys.argv[0],*sys.argv[2:]]
         from recovery.browser_worker import main as worker
         return worker()
-    parser=argparse.ArgumentParser(description='Meshmelt free standalone mesh recovery workbench')
+    parser=argparse.ArgumentParser(description='Meshmelt local mesh-to-CAD workbench')
     parser.add_argument('--no-browser',action='store_true');parser.add_argument('--port',type=int,default=0)
     parser.add_argument('--data-dir',type=Path);args=parser.parse_args()
     data=(args.data_dir or user_data()).resolve();data.mkdir(parents=True,exist_ok=True)

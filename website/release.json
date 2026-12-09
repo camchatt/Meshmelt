@@ -1,12 +1,12 @@
 {
-  "version": "0.1.13-rc.16",
+  "version": "0.1.13-rc.17",
   "files": {
     "windows": {
-      "bytes": 432387694,
-      "sha256": "49c48a0c0a34bec174f30e13e7ca34b3ae412ee09393b5b69b10ab20e5d586ef",
       "available": true,
-      "url": "/downloads/Meshmelt-0.1.13-rc.16-preliminary-portable-Windows-x64.zip",
-      "name": "Meshmelt-0.1.13-rc.16-preliminary-portable-Windows-x64.zip"
+      "name": "Meshmelt-0.1.13-rc.17-preliminary-portable-Windows-x64.zip",
+      "bytes": 432698287,
+      "sha256": "bdd542509fdcc3dcd62d87efc7a09f8a8c99c271c92fa3606c23f83d65a52c5f",
+      "url": "/downloads/Meshmelt-0.1.13-rc.17-preliminary-portable-Windows-x64.zip"
     },
     "sources": {
       "available": true,

@@ -282,6 +282,6 @@ input[type="file"] {
 .recovery-method > small { display: block; margin-top: 7px; color: #8fa3bd; }
 
 /* Approved Meshmelt artwork; shared with the website and portable launcher. */
-.meshmelt-logo { display:block; width:184px; height:40px; object-fit:contain; background:#242424; border-radius:4px; padding:4px 8px; flex-shrink:0; }
+.meshmelt-logo { display:block; width:184px; height:40px; object-fit:contain; background:transparent; border-radius:0; padding:0; flex-shrink:0; }
 .desktop-stopped .stopped-logo { width:260px; height:64px; margin-bottom:24px; }
 @media(max-width:480px) { .recovery-header .meshmelt-logo {width:146px;height:36px;} .recovery-header>div {gap:8px;} .local-badge {font-size:11px;} }
