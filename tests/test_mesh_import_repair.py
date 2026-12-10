@@ -51,6 +51,30 @@ class MeshImportTests(unittest.TestCase):
             self.assertEqual(working.read_bytes(),data)
             self.assertTrue(report['original_immutable'])
 
+    def test_explicit_units_normalize_stl_and_obj_to_the_same_physical_size(self):
+        for extension in ('stl', 'obj'):
+            for unit, size in (('inch', 1.), ('centimeter', 2.54), ('meter', 0.0254)):
+                with self.subTest(extension=extension, unit=unit), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    original = root / ('original.' + extension)
+                    normalized = root / 'imported.stl'
+                    mesh = trimesh.creation.box(extents=[size, size, size])
+                    mesh.export(original)
+                    original_bytes = original.read_bytes()
+                    report = prepare_import(original, normalized, root / 'report.json', source_unit=unit)
+                    result = trimesh.load(normalized, force='mesh', process=False)
+                    np.testing.assert_allclose(result.extents, [25.4] * 3, atol=1e-5, rtol=0)
+                    self.assertEqual(original.read_bytes(), original_bytes)
+                    self.assertEqual(report['interpreted_source_unit'], unit)
+                    self.assertEqual(report['unit_authority'], 'user selection')
+                    self.assertEqual(report['working_units'], 'mm')
+
+    def test_unit_override_is_rejected_for_3mf_and_invalid_stl_units(self):
+        with self.assertRaisesRegex(ValueError, '3MF imports use'):
+            import_mesh(package_model(model_xml()), 'part.3mf', source_unit='millimeter')
+        with self.assertRaisesRegex(ValueError, 'supported source unit'):
+            import_mesh(trimesh.creation.box().export(file_type='stl'), 'part.stl', source_unit='yard')
+
     def test_unsafe_3mf_packages_and_graphs_rejected(self):
         cases=[package_model(model_xml(),{'../escape.model':b'bad'}),
                package_model('<!DOCTYPE model [<!ENTITY x SYSTEM "file:///secret">]>'+model_xml()),

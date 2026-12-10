@@ -3,12 +3,11 @@ from pathlib import Path, PurePosixPath
 import hashlib, io, json, zipfile
 import numpy as np
 import trimesh
+from .source_units import UNIT_SCALE, validate_source_unit
 
 FORMATS = {'.stl', '.obj', '.3mf'}
 MAX_BYTES = 50 * 1024 * 1024
 MAX_TRIANGLES = 2000000
-UNIT_SCALE = {'micron': .001, 'millimeter': 1., 'centimeter': 10.,
-              'inch': 25.4, 'foot': 304.8, 'meter': 1000.}
 
 
 def digest(path):
@@ -156,12 +155,13 @@ def _load_3mf(data):
 
 
 
-def import_mesh(data, filename):
+def import_mesh(data, filename, *, source_unit=None):
     """Return a geometry-only mesh and its import ledger, without file I/O."""
     extension = Path(filename).suffix.lower()
     if extension not in FORMATS: raise ValueError('Choose an STL, OBJ or 3MF file')
+    validate_source_unit(extension, source_unit)
     if not data or len(data)>MAX_BYTES: raise ValueError('Mesh upload must be nonempty and at most 50 MB')
-    unit = None
+    unit = source_unit
     try:
         if extension=='.3mf':
             unit, instances = _load_3mf(data)
@@ -173,13 +173,20 @@ def import_mesh(data, filename):
                          for node in scene.graph.nodes_geometry]
     except Exception as exc:
         raise ValueError('Could not read '+extension[1:].upper()+' geometry: '+str(exc)) from exc
+    interpreted_unit = unit or 'millimeter'
+    scale = UNIT_SCALE[interpreted_unit]
+    if extension == '.3mf':
+        unit_authority = '3MF model metadata'
+    elif source_unit is not None:
+        unit_authority = 'user selection'
+    else:
+        unit_authority = 'assumed mm; this format has no authoritative unit metadata'
     pieces = []; parts = []; offset = 0
     for matrix, mesh, metadata in instances:
         if not isinstance(mesh, trimesh.Trimesh) or not len(mesh.faces): continue
         mesh = mesh.copy(); matrix = np.asarray(matrix, dtype=float)
         if matrix.shape!=(4,4) or not np.isfinite(matrix).all(): raise ValueError('Mesh contains a non-finite instance transform')
         mesh.apply_transform(matrix)
-        scale = UNIT_SCALE[unit] if unit is not None else 1.
         if scale!=1: mesh.apply_scale(scale)
         vertices = np.asarray(mesh.vertices); faces = np.asarray(mesh.faces)
         if not np.isfinite(vertices).all() or not np.isfinite(faces).all(): raise ValueError('Mesh contains non-finite coordinates')
@@ -199,16 +206,18 @@ def import_mesh(data, filename):
     return combined, {'format':extension[1:], 'original_sha256':hashlib.sha256(data).hexdigest(),
                       'original_bytes':len(data), 'triangles':len(combined.faces), 'instances':parts,
                       'source_units':unit or 'unspecified', 'working_units':'mm',
-                      'unit_authority':'3MF model metadata' if unit else 'assumed mm; this format has no authoritative unit metadata',
+                      'interpreted_source_unit':interpreted_unit, 'unit_scale_to_mm':scale,
+                      'unit_authority':unit_authority,
                       'stl_quantization_max_mm':loss, 'external_resources_loaded':False,
                       'materials_ignored':True, 'slicer_roles_interpreted':False, 'geometry_only':True}
 
 
-def prepare_import(original_path, normalized_stl_path, report_path):
+def prepare_import(original_path, normalized_stl_path, report_path, *, source_unit=None):
     original_path, normalized_stl_path, report_path = map(Path,(original_path,normalized_stl_path,report_path))
     if original_path.resolve()==normalized_stl_path.resolve(): raise ValueError('Original source cannot be overwritten')
-    data = original_path.read_bytes(); mesh, report = import_mesh(data, original_path.name)
-    if original_path.suffix.lower()=='.stl':
+    data = original_path.read_bytes()
+    mesh, report = import_mesh(data, original_path.name, source_unit=source_unit)
+    if original_path.suffix.lower()=='.stl' and report['unit_scale_to_mm']==1.:
         normalized_stl_path.write_bytes(data)
         report['stl_quantization_max_mm']=0.0  # No reserialization, including ASCII STL.
     else: normalized_stl_path.write_bytes(trimesh.exchange.stl.export_stl(mesh))

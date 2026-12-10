@@ -35,8 +35,10 @@ original CAD sketches, feature tree or design history.
 
 Meshmelt currently does **not** import STEP or Rhino 3DM, or export IGES, BREP or
 3DM. OBJ materials/textures and 3MF slicer settings are not imported. STL and OBJ
-coordinates are assumed to be millimetres; 3MF units and build transforms are
-applied. See [import and cleanup details](docs/MESH-IMPORT-REPAIR.md).
+coordinates default to millimetres. Choose their source units before opening a
+mesh if it was exported in another unit. Meshmelt shows the imported dimensions
+in millimetres. 3MF units and build transforms are applied from the file.
+See [import and cleanup details](docs/MESH-IMPORT-REPAIR.md).
 
 ## Get the Windows app
 

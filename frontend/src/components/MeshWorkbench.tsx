@@ -1,12 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Viewport } from "./Viewport";
-import { meshApi, type MeshJob, type ReconstructionIntent, type RecoveryStrategy } from "../lib/meshApi";
+import { meshApi, type MeshJob, type ReconstructionIntent, type RecoveryStrategy, type SourceUnit } from "../lib/meshApi";
 import type { DisplayMesh, GeometryAnalysis } from "../lib/api";
 import type { FaceSelection } from "../lib/faceSelection";
 
 const stageNames = ["Inspect mesh", "Fit surfaces", "Build BRep", "Measure fidelity", "Check topology", "Prepare preview"];
 const stageIndex: Record<string, number> = { inspect: 0, reconstruct_shell_fit: 1, reconstruct_shell_sew: 2, reconstruct_joint: 2, validate_reference: 3, fit: 1, segment_init: 1, segment_axes: 1, segment_pass1: 1, segment_pass2: 1, segment_cleanup: 1, build: 2, build_boundaries: 2, build_edges: 2, build_faces: 2, build_sew: 2, write_step: 2, validate: 3, topology: 4, preview: 5, complete: 6 };
 const number = (value?: number, digits = 4) => value == null ? "—" : value.toLocaleString(undefined, { maximumFractionDigits: digits });
+const unitLabels: Record<SourceUnit, string> = {
+  millimeter: "Millimetres (mm)",
+  inch: "Inches (in)",
+  centimeter: "Centimetres (cm)",
+  meter: "Metres (m)",
+  foot: "Feet (ft)",
+  micron: "Microns (µm)",
+};
 
 export function MeshWorkbench() {
   const standalone = Boolean((window as Window & { meshToCadStandalone?: boolean }).meshToCadStandalone);
@@ -16,6 +24,7 @@ export function MeshWorkbench() {
   const [cadTriangleLimit, setCadTriangleLimit] = useState(500000);
   const [available, setAvailable] = useState<boolean | null>(null);
   const [source, setSource] = useState<DisplayMesh | null>(null);
+  const [sourceUnit, setSourceUnit] = useState<SourceUnit | "">("");
   const [working, setWorking] = useState<DisplayMesh | null>(null);
   const [showCleaned, setShowCleaned] = useState(true);
   const [candidate, setCandidate] = useState<DisplayMesh | null>(null);
@@ -50,6 +59,12 @@ export function MeshWorkbench() {
   const elapsedText = `${Math.floor(elapsed / 3600) ? Math.floor(elapsed / 3600) + ":" : ""}${String(Math.floor(elapsed / 60) % 60).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
   const originalTriangles = job?.repair?.before?.triangles ?? job?.source_info?.original_health?.triangles ?? job?.import_report?.triangles ?? job?.source_info?.health.triangles;
   const cleanedTriangles = job?.repair?.after?.triangles ?? job?.source_info?.health.triangles;
+  const sourceBounds = job?.source_info?.original_health?.bbox_mm;
+  const sourceSize = sourceBounds?.[1].map((max, axis) => number(max - sourceBounds[0][axis], 6)).join(" × ");
+  const importedUnit = job?.import_report?.interpreted_source_unit ?? job?.import_report?.source_units;
+  const unitDescription = importedUnit && importedUnit !== "unspecified" && job?.import_report?.source_units !== "unspecified"
+    ? `${unitLabels[importedUnit]} · ${job?.import_report?.format === "3mf" ? "from 3MF" : "selected at import"}`
+    : "Millimetres (assumed)";
   const busy = running || sending;
   const tooDense = (cleanedTriangles ?? originalTriangles ?? 0) > cadTriangleLimit;
   const adopt = useCallback((next: MeshJob) => {
@@ -105,7 +120,11 @@ export function MeshWorkbench() {
     if (uploading.current) return;
     if (file && !/\.(stl|obj|3mf)$/i.test(file.name)) { setError("Choose an STL, OBJ or 3MF file."); return; }
     uploading.current = true; mutation.current++; clearWorkspace(); setSending(true);
-    try { const next = file ? await meshApi.upload(file) : await meshApi.sample(); adopt(next); }
+    try {
+      const uploadUnit = file && /\.(stl|obj)$/i.test(file.name) ? sourceUnit || undefined : undefined;
+      const next = file ? await meshApi.upload(file, uploadUnit) : await meshApi.sample();
+      adopt(next);
+    }
     catch (e) { setError(e instanceof Error ? e.message : String(e)); }
     finally { uploading.current = false; setSending(false); }
   };
@@ -147,12 +166,20 @@ export function MeshWorkbench() {
     <header className="recovery-header"><div><img className="meshmelt-logo" src="/assets/brand/meshmelt-logo-reversed.svg" alt="Meshmelt" /><span className="header-divider" /><span>Mesh recovery</span></div><div className="header-actions"><span className="local-badge"><i /> Local processing</span>{standalone ? <button className="quit-app" disabled={quitting} onClick={async () => { if (busy && !window.confirm("A job is running. Quit and interrupt it? Your source stays saved.")) return; try { await fetch("/api/desktop/quit", { method: "POST", headers: { "X-Mesh-To-Cad-Session": (window as Window & { meshToCadSession?: string }).meshToCadSession || "" } }); setQuitting(true); } catch { setError("Could not stop the app. Close Meshmelt.exe from Task Manager if needed."); } }}>Quit app</button> : null}</div></header>
     <div className="recovery-body"><aside className="recovery-sidebar">
       <div className="intro"><span className="eyebrow">MESH → CAD</span><h1>From triangles<br />to useful geometry.</h1><p>Recover analytic surfaces, construct a BRep, and measure what changed.</p></div>
+      <div className="recovery-method">
+        <label htmlFor="source-units">STL and OBJ source units</label>
+        <select id="source-units" value={sourceUnit} disabled={sending} onChange={(event) => setSourceUnit(event.target.value as SourceUnit | "")}>
+          <option value="">Assume millimetres (mm)</option>
+          {Object.entries(unitLabels).map(([unit, label]) => <option key={unit} value={unit}>{label}</option>)}
+        </select>
+        <small>Applies to the next import. 3MF uses its file units.</small>
+      </div>
       <div className={`mesh-drop ${dragging ? "dragging" : ""}`} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); const file = e.dataTransfer.files[0]; if (file) void open(file); }}>
         <input ref={input} type="file" accept=".stl,.obj,.3mf" aria-label="Choose STL, OBJ or 3MF mesh" hidden onChange={(e) => { const file = e.target.files?.[0]; if (file) void open(file); e.target.value = ""; }} />
         <button disabled={sending || available === false} onClick={() => input.current?.click()}><span>＋</span> Open mesh</button><small>STL / OBJ / 3MF - up to 50 MB</small>
       </div>
       <button className="sample-button" disabled={sending || available === false} onClick={() => void open()}>Try bolt sample</button>
-      {job && <div className="source-file"><span>◧</span><div><strong title={job.name}>{job.name}</strong><small>Original: {number(originalTriangles, 0)} triangles</small>{job.repair?.status === "ready" && <small>Cleaned: {number(cleanedTriangles, 0)} triangles</small>}<small>Elapsed: {elapsedText}</small></div></div>}
+      {job && <div className="source-file"><span>◧</span><div><strong title={job.name}>{job.name}</strong><small>Original: {number(originalTriangles, 0)} triangles</small>{job.import_report && <small>Source units: {unitDescription}</small>}{sourceSize && <small>Size (X × Y × Z): {sourceSize} mm</small>}{job.repair?.status === "ready" && <small>Cleaned: {number(cleanedTriangles, 0)} triangles</small>}<small>Elapsed: {elapsedText}</small></div></div>}
       <section className="mode-section"><h2>Recovery mode</h2><button className={`mode-card ${policy === "analytic" ? "chosen" : ""}`} disabled={busy} onClick={() => setPolicy("analytic")}><span className="radio-dot" /><div><strong>Smooth analytic</strong><small>Rebuild supported smooth surfaces and mechanical features. Measure the resulting geometry.</small></div></button><button className={`mode-card ${policy === "mesh" ? "chosen" : ""}`} disabled={busy} onClick={() => setPolicy("mesh")}><span className="radio-dot" /><div><strong>Strict mesh fidelity <em>0.01 mm</em></strong><small>Keep planar source patches where needed to stay close to the original mesh.</small></div></button></section>
       {policy === "analytic" && <div className="recovery-method"><label htmlFor="recovery-method">Recovery method</label><select id="recovery-method" disabled={busy} value={strategy} onChange={(event) => setStrategy(event.target.value as RecoveryStrategy)}><option value="auto">Auto — check supported methods</option><option value="radial_shell">Smooth shell reconstruction</option><option value="mechanical_joint">Threaded socket joint reconstruction</option><option value="generic">General surface fitting</option></select><small>Auto checks the model before choosing a method. Shell reconstruction smooths the main skin and retains uncertain details. Joint reconstruction checks a measured feature preset against your mesh.</small>{strategy !== "generic" && <details className="known-dimensions"><summary>Reconstruction accuracy</summary><label>Surface deviation target (mm)<input aria-label="Surface deviation target (mm)" type="number" min="0.001" max="1" step="0.01" disabled={busy} value={maxDeviation} onChange={(event) => setMaxDeviation(event.target.value)} /></label><small>Declared target for the supported reconstruction methods. Measured deviations remain in the result. General fitting and Strict fidelity keep their separate 0.01 mm target.</small></details>}</div>}
       <details className="known-dimensions"><summary>Known dimensions for a threaded part</summary><p>Optional. Enter confirmed dimensions to reconstruct smooth features. Mesh deviations are reported separately; this does not promise a 0.01 mm match to flat STL facets.</p><fieldset disabled={busy || policy !== "analytic"}><label>Thread pitch (mm)<input type="number" min="0" step="any" value={threadPitch} onChange={(event) => setThreadPitch(event.target.value)} /></label><label>Head diameter (mm)<input type="number" min="0" step="any" value={headDiameter} onChange={(event) => setHeadDiameter(event.target.value)} /></label><label>Overall length (mm)<input type="number" min="0" step="any" value={overallLength} onChange={(event) => setOverallLength(event.target.value)} /></label></fieldset><small>Use Smooth analytic and provide all three values, or leave all blank. No standard thread profile is assumed.</small></details>

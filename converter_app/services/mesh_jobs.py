@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from converter_app.config import REPO_ROOT,DATA_DIR
 from converter_app.atomic_json import write_json_atomic
+from recovery.source_units import validate_source_unit
 from .worker_process import configured_timeout, event, wait_worker
 
 MAX_CAD_TRIANGLES=500000
@@ -76,13 +77,14 @@ class MeshJobs:
         job['working_preview_ready']=(folder/'working.display.json').is_file()
         job['cleaned_mesh_ready']=(folder/'repaired.stl').is_file() and job.get('repair',{}).get('status')=='ready'
         return job
-    def create(self,data,name,intent=None):
+    def create(self,data,name,intent=None,*,source_unit=None):
         from recovery.thread_intent import validate_intent
         intent=validate_intent(intent,'analytic')
         if not data:raise ValueError('Choose a nonempty mesh file')
         if len(data)>50*1024*1024:raise ValueError('Mesh exceeds the 50 MB limit')
         extension=Path(name).suffix.lower()
         if extension not in ('.stl','.obj','.3mf'):raise ValueError('Choose an STL, OBJ or 3MF file')
+        validate_source_unit(extension,source_unit)
         with self.project_lock:
             self.cancel_active()
             with self.lock:
@@ -92,6 +94,7 @@ class MeshJobs:
                 (folder/('original'+extension)).write_bytes(data)
                 job={'id':job_id,'name':safe_name,'source_format':extension[1:],'original_filename':'original'+extension,'status':'preparing','policy':None,'tolerance_mm':.01,'created_at':time.time(),'started_at':time.time(),'error':None}
                 if intent is not None:job.update(policy='analytic',intent=intent)
+                if source_unit is not None:job['source_unit']=source_unit
                 self._write(folder,job);self.active=job_id;self.current_project=job_id;self.project_revision+=1;self.pool.submit(self._run,job_id,'prepare')
         return job
     def convert(self,job_id,policy,tolerance,intent=None,strategy='auto',strategy_options=None):
@@ -114,7 +117,7 @@ class MeshJobs:
                     if (old/file).is_file():(folder/file).write_bytes((old/file).read_bytes())
                 job={**{k:source[k] for k in ('name','created_at')},'id':new_id,'parent_job_id':job_id,'status':'running','policy':policy,'tolerance_mm':tolerance,'intent':intent,'started_at':time.time(),'error':None}
                 job.update(strategy=strategy,strategy_options=options.model_dump())
-                for key in ('source_format','original_filename'):
+                for key in ('source_format','original_filename','source_unit'):
                     if key in source:job[key]=source[key]
                 self._write(folder,job);self.active=new_id;self.current_project=new_id;self.project_revision+=1;self.pool.submit(self._run,new_id,'convert')
         return job
@@ -136,6 +139,8 @@ class MeshJobs:
             if action=='convert':command+=['--strategy',job.get('strategy','auto'),'--strategy-options-json',json.dumps(job.get('strategy_options',{}),allow_nan=False,separators=(',',':'))]
             if action=='convert' and job.get('intent') is not None:
                 command+=['--intent-json',json.dumps(job['intent'],allow_nan=False,separators=(',',':'))]
+            if action=='prepare' and job.get('source_unit') is not None:
+                command+=['--source-unit',job['source_unit']]
             with (folder/'worker.log').open('ab', buffering=0) as log:
                 event(log,'START',f'action={action}; timeout_seconds={self.timeout_seconds or 0}')
                 if self.closing:raise RuntimeError('Local server is shutting down; source preserved')

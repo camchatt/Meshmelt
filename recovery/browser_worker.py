@@ -60,7 +60,7 @@ def _project_previews(folder,import_report,repair_report):
     return effective
 
 
-def prepare_project(folder):
+def prepare_project(folder, *, source_unit=None):
     from .mesh_import import FORMATS,prepare_import
     from .mesh_repair import repair_mesh_file
     originals=[path for path in folder.glob('original.*') if path.suffix.lower() in FORMATS]
@@ -68,7 +68,7 @@ def prepare_project(folder):
         return source_preview(folder)  # Backward-compatible source-only jobs.
     if len(originals)!=1:raise ValueError('A project must contain exactly one immutable original upload')
     progress(folder,'inspect','Reading the upload, its units and all mesh instances')
-    imported=prepare_import(originals[0],folder/'imported.stl',folder/'import-report.json')
+    imported=prepare_import(originals[0],folder/'imported.stl',folder/'import-report.json',source_unit=source_unit)
     progress(folder,'inspect','Checking mesh topology and preparing an auditable cleanup candidate')
     repaired=repair_mesh_file(folder/'imported.stl',folder/'repaired.stl',folder/'repair-report.json')
     effective=folder/('repaired.stl' if repaired['status']=='ready' else 'imported.stl')
@@ -134,11 +134,12 @@ def main():
     parser.add_argument('--intent-json',help='JSON containing user-confirmed smooth-feature dimensions')
     parser.add_argument('--strategy',choices=['auto','generic','radial_shell','mechanical_joint'],default='auto')
     parser.add_argument('--strategy-options-json',default='{}')
+    parser.add_argument('--source-unit',help='Units of an STL or OBJ upload')
     args=parser.parse_args();folder=args.folder
     from .thread_intent import validate_intent
     intent=validate_intent(json.loads(args.intent_json) if args.intent_json is not None else None,args.policy)
     with worker_lock(folder):
-        if args.action=='prepare':prepare_project(folder);progress(folder,'ready','Mesh inspected. Review the cleanup result or convert to CAD.');return 0
+        if args.action=='prepare':prepare_project(folder,source_unit=args.source_unit);progress(folder,'ready','Mesh inspected. Review the cleanup result or convert to CAD.');return 0
         if args.action=='preview':
             if (folder/'import-report.json').is_file() and (folder/'repair-report.json').is_file():
                 _project_previews(folder,json.loads((folder/'import-report.json').read_text(encoding='utf-8')),json.loads((folder/'repair-report.json').read_text(encoding='utf-8')))
@@ -151,12 +152,19 @@ def main():
         quality=convert_mesh(folder/'source.stl',folder/'candidate.step',args.tolerance,args.policy,progress=lambda stage,message:progress(folder,stage,message),runtime=runtime,
             strategy=args.strategy,strategy_options=json.loads(args.strategy_options_json),**options)
         if original_before is not None:
+            from .source_units import UNIT_SCALE
+
             original_immutable=digest(originals[0])==original_before
             if not original_immutable:raise RuntimeError('Original upload changed during conversion')
             import_report=json.loads((folder/'import-report.json').read_text(encoding='utf-8'))
             repair_report=json.loads((folder/'repair-report.json').read_text(encoding='utf-8'))
+            reported_unit=import_report.get('interpreted_source_unit',import_report.get('source_units'))
+            interpreted_unit=reported_unit if reported_unit in UNIT_SCALE else 'millimeter'
             quality['input_pipeline']={'original_upload_sha256':original_before,'original_upload_immutable':True,
                                        'imported_sha256':import_report['normalized_sha256'],'effective_source_sha256':digest(folder/'source.stl'),
+                                       'interpreted_source_unit':interpreted_unit,
+                                       'unit_scale_to_mm':import_report.get('unit_scale_to_mm',UNIT_SCALE[interpreted_unit]),
+                                       'unit_authority':import_report['unit_authority'],
                                        'deviation_reference':'cleaned mesh' if repair_report['status']=='ready' and repair_report['changed'] else 'normalized original mesh',
                                        'repair_status':repair_report['status'],'repair_operations':repair_report['operations']}
         write(folder/'candidate.evaluation.json',quality)

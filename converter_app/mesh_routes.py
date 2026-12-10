@@ -1,7 +1,7 @@
 """Local mesh workbench routes. Uploads and downloads are job-scoped."""
 from pathlib import Path
 from typing import Literal
-from fastapi import APIRouter,UploadFile,File,HTTPException
+from fastapi import APIRouter,UploadFile,File,Form,HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel,Field,ConfigDict,model_validator
 from recovery.thread_intent import SmoothIntent
@@ -44,13 +44,13 @@ def invoke(call):
     except ValueError as exc:raise HTTPException(400,str(exc)) from exc
 
 @router.post('/jobs',status_code=201)
-async def upload(file:UploadFile=File(...)):
+async def upload(file:UploadFile=File(...),source_unit:str|None=Form(None)):
     chunks=[];size=0
     while chunk:=await file.read(1024*1024):
         size+=len(chunk)
         if size>50*1024*1024:raise HTTPException(413,'Mesh exceeds the 50 MB limit')
         chunks.append(chunk)
-    return invoke(lambda:jobs.create(b''.join(chunks),file.filename or 'source.stl'))
+    return invoke(lambda:jobs.create(b''.join(chunks),file.filename or 'source.stl',source_unit=source_unit))
 
 @router.post('/samples/plate',status_code=201)
 def sample():

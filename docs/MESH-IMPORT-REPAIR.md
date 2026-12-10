@@ -31,7 +31,11 @@ Trimesh supplies the existing local geometry loaders and scene transforms. OBJ
 and 3MF mesh instances are expanded with their placement transforms; separate
 closed parts are retained rather than implicitly fused. 3MF model units are
 converted to millimetres, including transformed translations. STL and OBJ do
-not supply authoritative unit metadata and are explicitly assumed to use mm.
+not supply authoritative unit metadata. Choose their source units before
+uploading or use the default mm assumption. The worker normalizes the selected
+units to mm before repair or conversion, records the scale and its source, and
+keeps the original file unchanged. STL inputs already in mm keep their bytes
+at the normalization step. Workbench dimensions and CAD tolerances use mm.
 Colors, textures and slicer settings are not carried into the geometry-only
 working STL; the complete original upload remains downloadable.
 
