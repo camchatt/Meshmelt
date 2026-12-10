@@ -13,6 +13,8 @@ def resources():return Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().pare
 
 
 def user_data():
+    if sys.platform=='darwin':
+        return (Path.home()/'Library/Application Support')/'MeshToCAD'
     return Path(os.environ.get('LOCALAPPDATA',Path.home()/'AppData/Local'))/'MeshToCAD'
 
 

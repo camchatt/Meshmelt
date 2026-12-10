@@ -15,3 +15,6 @@ validation/
 *.log
 .env
 .env.local
+
+# macOS iconset source (regenerate with iconutil from brand/favicon-256.png)
+packaging/macos/assets/*.iconset/
