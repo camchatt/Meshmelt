@@ -71,14 +71,14 @@ class FacetedResourceLimitTests(unittest.TestCase):
         import tempfile, json
         from pathlib import Path
         from unittest.mock import MagicMock
-        from converter_app.services.mesh_jobs import MeshJobs
+        from converter_app.services.mesh_jobs import MeshJobs,MAX_CAD_TRIANGLES
         with tempfile.TemporaryDirectory() as directory:
             jobs=MeshJobs(root=Path(directory));jobs.pool.shutdown(wait=True);jobs.pool=MagicMock()
             try:
                 source=jobs.create(b'original mesh','mesh.stl');folder=jobs.folder(source['id'])
                 source['status']='ready';jobs._write(folder,source);jobs.active=None
-                (folder/'source-info.json').write_text(json.dumps({'health':{'triangles':50001}}))
-                with self.assertRaisesRegex(ValueError,'Faceted STEP currently supports at most 50,000'):
+                (folder/'source-info.json').write_text(json.dumps({'health':{'triangles':MAX_CAD_TRIANGLES+1}}))
+                with self.assertRaisesRegex(ValueError,'CAD recovery currently supports at most'):
                     jobs.convert(source['id'],'faceted',.01)
                 self.assertEqual(jobs.project()['job_id'],source['id'])
                 self.assertEqual((folder/'original.stl').read_bytes(),b'original mesh')

@@ -7,6 +7,8 @@ export type Quality = {
   download?: { allowed: boolean; above_tolerance: boolean; reason?: string };
   criteria_policy?: string;
   warnings?: string[];
+  fit_mesh?: { source_triangles: number; fit_triangles: number };
+  fit_reference?: "normalized original mesh";
   automatic_fallback?: { reason?: string; attempted?: boolean };
   reconstruction?: { status: string; reason?: string; message?: string; strategy?: string; max_deviation_mm?: number; smooth_faces?: number; source_triangles_replaced?: number; transition_faces?: number };
   acceptance: Record<string, boolean | null>;
@@ -20,9 +22,9 @@ export type MeshJob = {
   created_at: number; started_at?: number; finished_at?: number;
   policy?: RecoveryPolicy; intent?: ReconstructionIntent; tolerance_mm: number; error?: string;
   strategy?: RecoveryStrategy; strategy_options?: StrategyOptions;
-  progress?: { stage: string; message: string }; source_preview_ready?: boolean; candidate_preview_ready?: boolean; step_ready?: boolean; step_size_bytes?: number; report_ready?: boolean;
-  source_info?: { sha256: string; original_health?: { triangles: number }; health: { triangles: number; vertices: number; boundary_edges: number; nonmanifold_edges: number; watertight: boolean }; incidence: { nonmanifold_vertex_links: number }; units: string };
-  import_report?: { triangles: number };
+  progress?: { stage: string; message: string }; original_filename?: string; source_preview_ready?: boolean; candidate_preview_ready?: boolean; step_ready?: boolean; step_size_bytes?: number; report_ready?: boolean;
+  source_info?: { sha256: string; original_health?: { triangles: number }; health: { triangles: number; connected_components?: number; expected_material_solids?: number; vertices: number; boundary_edges: number; nonmanifold_edges: number; watertight: boolean }; incidence: { nonmanifold_vertex_links: number }; units: string };
+  import_report?: { triangles: number; original_bytes?: number; connected_shells?: number; source_units?: string; working_units?: string };
   working_preview_ready?: boolean; cleaned_mesh_ready?: boolean;
   repair?: { status: string; changed: boolean; message?: string; before?: {triangles: number}; after?: {triangles: number} };
   source_intersections?: { passed: boolean; status: string; message: string; hits: {triangles: number[]}[] };
@@ -36,9 +38,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 export const meshApi = {
   project: () => request<{job_id: string | null; revision: number}>("/project"),
-  status: () => request<{ available: boolean; busy: boolean; sample_available: boolean; cad_triangle_limit: number; faceted_triangle_limit?: number }>("/status"),
+  status: () => request<{ available: boolean; busy: boolean; sample_available: boolean; cad_triangle_limit: number; faceted_triangle_limit?: number; general_smooth_triangle_limit?: number; dense_fit_mesh?: boolean; max_upload_mb?: number; cancel_available?: boolean }>("/status"),
   sample: () => request<MeshJob>("/samples/bolt", { method: "POST" }),
   upload: (file: File) => { const body = new FormData(); body.append("file", file); return request<MeshJob>("/jobs", { method: "POST", body }); },
+  cancel: (id: string) => request<{job_id: string | null}>(`/jobs/${id}/cancel`, { method: "POST" }),
   get: (id: string) => request<MeshJob>(`/jobs/${id}`),
   convert: (id: string, policy: RecoveryPolicy, intent?: ReconstructionIntent, strategy: RecoveryStrategy = "auto", strategy_options?: StrategyOptions) => request<MeshJob>(`/jobs/${id}/convert`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ policy, tolerance_mm: .01, intent, strategy, strategy_options }) }),
   display: (id: string, role: "source" | "working" | "candidate") => request<DisplayMesh>(`/jobs/${id}/display/${role}`),

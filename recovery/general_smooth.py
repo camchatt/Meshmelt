@@ -3,6 +3,8 @@ from pathlib import Path
 import json,shutil
 import trimesh
 
+MAX_GENERAL_SMOOTH_TRIANGLES = 30_000
+
 
 def _projected_candidate(source,output,mesh,target,samples):
     from .projected_graph import build
@@ -21,11 +23,21 @@ def _projected_candidate(source,output,mesh,target,samples):
 def reconstruct(source,output,options,progress=None,runtime=None,samples=20000):
     from .convert import _convert_primary
     from .cad_export import classify
+    from .fit_mesh import fitting_mesh
     source=Path(source);output=Path(output);mesh=trimesh.load(source,force='mesh',process=True);emit=progress or (lambda *a:None)
-    if len(mesh.faces)>30000:raise ValueError('General smooth recovery is currently bounded to 30,000 input triangles; reduce a copy or choose another method')
-    q=_convert_primary(source,output,options.max_deviation_mm,'analytic',samples,True,progress,None,runtime,'generic',None,_general_smooth=True)
-    raw=json.loads(output.with_suffix('.construction.json').read_text());mixed=bool(raw['faces_fallback'] or raw['unresolved_faces']);attempt=None
-    if mixed or not classify(q)['allowed']:
+    output.parent.mkdir(parents=True,exist_ok=True)
+    q=None;patch_error=None;fit_report=None
+    try:
+        with fitting_mesh(source,mesh,output,MAX_GENERAL_SMOOTH_TRIANGLES,emit) as (fit_source,fit_report):
+            q=_convert_primary(fit_source,output,options.max_deviation_mm,'analytic',samples,True,progress,None,runtime,'generic',None,
+                               _general_smooth=True,_validation_source=source)
+    except (ValueError,RuntimeError) as error:
+        if len(mesh.faces)<=MAX_GENERAL_SMOOTH_TRIANGLES:
+            raise
+        patch_error=error
+    raw=json.loads(output.with_suffix('.construction.json').read_text()) if q is not None else {}
+    mixed=bool(raw.get('faces_fallback') or raw.get('unresolved_faces'));attempt=None
+    if q is None or mixed or not classify(q)['allowed']:
         candidate=output.with_name('projected-'+output.name)
         emit('projected_graph','Checking source-derived graph parameterization and exact cap/base closure')
         try:
@@ -33,12 +45,23 @@ def reconstruct(source,output,options,progress=None,runtime=None,samples=20000):
             attempt={'status':'validated' if classify(projected)['allowed'] else 'blocked','acceptance':projected['acceptance'],'construction':construction,'evaluation':str(candidate.with_suffix('.evaluation.json'))}
             if classify(projected)['allowed']:
                 initial=output.with_name('patch-first-'+output.name)
-                for suffix in ['.step','.construction.json','.evaluation.json']:shutil.copyfile(output.with_suffix(suffix),initial.with_suffix(suffix));shutil.copyfile(candidate.with_suffix(suffix),output.with_suffix(suffix))
-                q=projected;raw=construction;mixed=False;q['step']=str(output);q['step_sha256']=projected['step_sha256'];q['initial_patch_attempt']=str(initial.with_suffix('.evaluation.json'))
+                for suffix in ['.step','.construction.json','.evaluation.json']:
+                    if q is not None:shutil.copyfile(output.with_suffix(suffix),initial.with_suffix(suffix))
+                    shutil.copyfile(candidate.with_suffix(suffix),output.with_suffix(suffix))
+                if q is not None:projected['initial_patch_attempt']=str(initial.with_suffix('.evaluation.json'))
+                q=projected;raw=construction;mixed=False;fit_report=None;q['step']=str(output)
                 if runtime is not None:runtime['validated_shape']=shape
         except (ValueError,RuntimeError) as exc:attempt={'status':'declined','reason':str(exc)}
+    if q is None:
+        if output.is_file():
+            output.replace(output.with_name('unvalidated-'+output.name))
+        raise ValueError(f'General smooth could not build a candidate. {patch_error}') from patch_error
+    if fit_report is not None:
+        q['fit_mesh']=fit_report
+        raw.update(input=str(source),fit_mesh=fit_report)
+        output.with_suffix('.construction.json').write_text(json.dumps(raw,indent=2,default=str))
     counts=q['step_quality']['surface_type_counts'];download=classify(q);q.update(strategy='general_smooth',criteria_policy='general_smooth',strategy_options=options.model_dump(),construction_report=str(output.with_suffix('.construction.json')))
     q['reconstruction']={'status':'ready' if q['acceptance']['accepted'] else 'above_tolerance' if download['allowed'] else 'rejected','strategy':'general_smooth','message':'General source-derived analytic and bicubic B-spline patch reconstruction'+('; some source planar patches remain.' if mixed else '.'),'max_deviation_mm':options.max_deviation_mm,'smooth_faces':sum(n for k,n in counts.items() if k!='plane'),'freeform_source_area_pct':raw.get('bspline_source_area_pct'),'analytic_source_area_pct':raw.get('analytic_source_area_pct'),'unresolved_source_area_pct':raw.get('unresolved_area_pct',0.),'builder_fallback_source_area_pct':raw.get('builder_fallback_source_area_pct',0.),'retained_facet_source_union_area_pct':raw.get('retained_facet_source_union_area_pct',0.),'projected_graph':attempt}
     q['representation'].update(classification='general_smooth_with_retained_source_patches' if mixed else 'general_smooth_analytic_and_bspline',general_patch_fitter=True,fully_smooth_source_coverage=not mixed)
-    q['limitations']=['General patch fitting is not arbitrary mesh recovery or original CAD history restoration.','LSCM charts require usable disk-like parameterizations; shared trims and raw exact solid checks can fail.','Projected graph adaptation requires one supporting planar base, a simple footprint and a single-valued top; it rejects overhangs/holes.','No global G1 continuity claim is made across independent fitted patches; projected cap is one bicubic support with intentional cap/wall creases.','Source deviations and boundary movement are measured approximations, not certified global bounds.','General smooth path currently limits input to 30,000 triangles.']
+    q['limitations']=['General patch fitting is not arbitrary mesh recovery or original CAD history restoration.','LSCM charts require usable disk-like parameterizations; shared trims and raw exact solid checks can fail.','Projected graph adaptation requires one supporting planar base, a simple footprint and a single-valued top; it rejects overhangs/holes.','No global G1 continuity claim is made across independent fitted patches; projected cap is one bicubic support with intentional cap/wall creases.','Source deviations and boundary movement are measured approximations, not certified global bounds.']
     q['download']=classify(q);output.with_suffix('.evaluation.json').write_text(json.dumps(q,indent=2,default=str));return q

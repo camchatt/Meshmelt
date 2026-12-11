@@ -82,7 +82,7 @@ def retain_mesh_tolerance(seg,regions,tolerance):
     return out,demotions
 
 
-def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,overwrite=False,progress=None,intent=None,runtime=None,strategy='auto',strategy_options=None,_context=None,_general_smooth=False):
+def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,overwrite=False,progress=None,intent=None,runtime=None,strategy='auto',strategy_options=None,_context=None,_general_smooth=False,_validation_source=None,original_profiles=None):
     from mesh2cad.segment import Segmenter,load_mesh,flag_unresolved
     from mesh2cad.brep import Builder
     from .validation import validate,digest
@@ -97,11 +97,18 @@ def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=200
         from .thread_intent import validate_intent
         from .bolt_recovery import reconstruct_intent
         return reconstruct_intent(mesh_path,step_path,tolerance,validate_intent(intent,policy),progress,samples,runtime=runtime)
-    before=digest(mesh_path);step_path.parent.mkdir(parents=True,exist_ok=True);start=time.perf_counter()
+    reference=Path(_validation_source) if _validation_source is not None else mesh_path
+    before=digest(reference);step_path.parent.mkdir(parents=True,exist_ok=True);start=time.perf_counter()
     emit=progress or (lambda stage,message:None)
     emit('inspect','Reading source mesh')
     mesh=load_mesh(str(mesh_path));emit('fit','Finding planar and analytic surface regions')
     selected,evidence=select_strategy(mesh,strategy)
+    if strategy == 'auto' and selected == 'general_smooth':
+        from .section_candidates import try_section_fit
+        candidate = try_section_fit(mesh, mesh_path, step_path, options, emit, runtime, samples,
+                                    original_profiles=original_profiles)
+        if candidate is not None:
+            return candidate
     if selected!='generic':
         return reconstruct(mesh_path,step_path,selected,options,evidence,emit,runtime,samples)
     emit('segment_init',f'Indexing {len(mesh.faces)} triangles and building planar patches')
@@ -160,7 +167,7 @@ def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=200
     emit('validate','Reimporting STEP and measuring bidirectional surface fidelity')
     roundtrip=[];validation_timings={}
     validation_options={'reverse_budget':max(samples+1000,10000)} if _general_smooth else {}
-    quality=validate(mesh_path,step_path,tolerance,samples,upstream=raw,shape_observer=roundtrip.append,timings=validation_timings,**validation_options)
+    quality=validate(reference,step_path,tolerance,samples,upstream=raw,shape_observer=roundtrip.append,timings=validation_timings,**validation_options)
     quality['validation_timings_seconds']=validation_timings
     # Reuse the independent serialized STEP validation for the legacy construction
     # fields. Do not reopen the file or repeat validity/free-boundary checks.
@@ -172,7 +179,7 @@ def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=200
     raw['faces']=face_count
     raw_path.write_text(json.dumps(raw,indent=2,default=lambda v:v.tolist() if hasattr(v,'tolist') else str(v)))
     emit('topology','Checking manifold edges, vertex links and source integrity')
-    quality['topology_audit']={'mesh':stl_audit(mesh_path),'step':step_audit(step_path,shape=roundtrip[0])}
+    quality['topology_audit']={'mesh':stl_audit(reference),'step':step_audit(step_path,shape=roundtrip[0])}
     topo=quality['topology_audit']['step'];source_topo=quality['topology_audit']['mesh']['exact_coordinate_weld']
     quality['acceptance']['manifold_step_topology']=topo['free_boundary_edges']==0 and topo['nonmanifold_or_invalid_edge_uses']==0
     quality['acceptance']['exact_curve_on_surface_valid']=topo['exact_curve_on_surface_valid']
@@ -184,7 +191,7 @@ def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=200
                                      'preserved_source_patch_union_area_pct':raw['preserved_source_patch_union_area_pct'],
                                      'classification':'mixed_analytic_and_explicit_planar_mesh_patches' if demotions or raw['faces_fallback'] else 'analytic_with_unresolved_planar_regions',
                                      'not_an_all_analytic_reconstruction':bool(demotions or raw['faces_fallback'] or raw['unresolved_faces'])})
-    quality['acceptance']['source_immutable']=digest(mesh_path)==before
+    quality['acceptance']['source_immutable']=digest(reference)==before
     wholly_planar=(set(original_counts)=={'plane'} and not (_general_smooth and raw['unresolved_faces']) and not demotions and raw['faces_fallback']==0
                    and set(quality['step_quality']['surface_type_counts'])=={'plane'})
     if wholly_planar:
@@ -206,7 +213,7 @@ def _convert_primary(mesh_path,step_path,tolerance=.01,policy='mesh',samples=200
     return quality
 
 
-def convert_mesh(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,overwrite=False,progress=None,intent=None,runtime=None,strategy='auto',strategy_options=None,allow_fallback=True):
+def convert_mesh(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,overwrite=False,progress=None,intent=None,runtime=None,strategy='auto',strategy_options=None,allow_fallback=True,*,original_profiles=None):
     """Recover CAD, then bounded conforming carriers, then explicit facets.
 
     Learned mesh evidence remains advisory. It never grants acceptance or
@@ -231,9 +238,13 @@ def convert_mesh(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,o
         quality=recover_faceted(source,output,tolerance,samples,progress,runtime)
     else:
         try:
-            quality=_convert_primary(source,output,tolerance,policy,samples,overwrite,progress,intent,runtime,strategy,strategy_options,_context=job_context)
+            quality=_convert_primary(source,output,tolerance,policy,samples,overwrite,progress,intent,runtime,strategy,strategy_options,
+                                     _context=job_context,original_profiles=original_profiles)
         except (ValueError,RuntimeError) as exc:
-            if not (allow_fallback and policy=='analytic' and intent is None and strategy in ('auto','generic')):raise
+            if not (policy=='analytic' and intent is None and
+                    (strategy=='general_smooth' or (allow_fallback and strategy in ('auto','generic')))):raise
+            if strategy=='general_smooth' and output.is_file():
+                output.replace(output.with_name('unvalidated-'+output.name))
             quality={'criteria_policy':'source_fidelity','acceptance':{'accepted':False},
                      'representation':{'classification':'reconstruction_failed'},
                      'reconstruction':{'status':'failed','message':str(exc)},
@@ -242,7 +253,7 @@ def convert_mesh(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,o
             output.parent.mkdir(parents=True,exist_ok=True)
             output.with_suffix('.evaluation.json').write_text(json.dumps(quality,indent=2))
         if (allow_fallback and policy=='analytic' and intent is None and strategy in ('auto','generic')
-            and not quality['acceptance']['accepted'] and quality.get('strategy') not in ('smooth_dome','smooth_primitives','general_smooth') and not classify(quality)['allowed']):
+            and not quality['acceptance']['accepted'] and quality.get('strategy') not in ('smooth_dome','smooth_primitives') and not classify(quality)['allowed']):
             fallback={'attempted':True,'used':False,'reason':'smooth_candidate_rejected',
                       'smooth_acceptance':quality['acceptance'].copy()}
             # Keep the rejected smooth artifact and diagnostics before any fallback.
@@ -280,7 +291,7 @@ def convert_mesh(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,o
                 candidate=None if fallback['used'] else recover_faceted(source,output,tolerance,samples,progress,runtime)
                 if candidate is not None:fallback['faceted_seconds']=candidate['total_seconds']
                 if candidate is None:pass
-                elif candidate['acceptance']['accepted']:
+                elif candidate['acceptance']['accepted'] or (candidate.get('fit_mesh') and classify(candidate)['allowed']):
                     fallback['used']=True;quality=candidate
                 else:
                     fallback['unavailable_reason']='Faceted candidate did not pass all required checks'
@@ -309,7 +320,7 @@ def convert_mesh(mesh_path,step_path,tolerance=.01,policy='mesh',samples=20000,o
         quality['mesh_learning']={'status':'unavailable','reason':str(exc),'authority':'advisory only'}
     from .cad_export import classify
     quality['download']=classify(quality)
-    quality['source_sha256']=digest(source)
+    quality.setdefault('source_sha256',digest(source))
     quality['total_seconds']=time.perf_counter()-overall_start
     output.with_suffix('.evaluation.json').write_text(json.dumps(quality,indent=2,default=str))
     return quality

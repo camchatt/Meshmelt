@@ -8,7 +8,7 @@ import argparse,hashlib,json,time
 import numpy as np
 
 
-def nonadjacent_crossings(mesh,max_hits=100):
+def nonadjacent_crossings(mesh,max_hits=100,progress=None):
     import igl
     from vtkmodules.vtkCommonCore import vtkPoints,vtkIdList
     from vtkmodules.vtkCommonDataModel import vtkCellArray,vtkPolyData,vtkStaticCellLocator
@@ -21,7 +21,11 @@ def nonadjacent_crossings(mesh,max_hits=100):
     poly=vtkPolyData();poly.SetPoints(points);poly.SetPolys(cells)
     locator=vtkStaticCellLocator();locator.SetDataSet(poly);locator.BuildLocator()
     boxes=np.column_stack((tri.min(axis=1),tri.max(axis=1)));tested=0;hits=[];complete=True
+    last_update = time.monotonic()
     for i,bounds in enumerate(boxes):
+        if progress and (i % 256 == 0) and time.monotonic() - last_update >= 2:
+            progress('inspect_intersections', f'Checking crossings near triangle {i:,} of {len(faces):,}')
+            last_update = time.monotonic()
         ids=vtkIdList();locator.FindCellsWithinBounds(bounds[[0,3,1,4,2,5]],ids)
         candidates=np.fromiter((ids.GetId(n) for n in range(ids.GetNumberOfIds())),dtype=np.int64);candidates=candidates[candidates>i]
         if len(candidates):
@@ -41,7 +45,7 @@ def nonadjacent_crossings(mesh,max_hits=100):
     return {'method':'VTK static locator and exact AABB filtering; libigl core triangle intersection test','triangles':len(faces),'tested_nonadjacent_bbox_pairs':tested,'exhausted_nonadjacent_pairs':complete,'hit_limit':max_hits,'hits':hits,'seconds':time.perf_counter()-start,'no_intersection_certified':False,'limitations':['Shared-vertex pairs are excluded.','Coplanar contacts require separate overlap analysis.','Floating-point triangle predicates are diagnostic evidence, not a certified global intersection proof.']}
 
 
-ALGORITHM_VERSION=1
+ALGORITHM_VERSION=2
 
 def check_source_file(source,report_path,progress=None):
     import trimesh
@@ -59,11 +63,11 @@ def check_source_file(source,report_path,progress=None):
     if len(mesh.faces)>500000:
         report={'status':'not_checked','passed':False,'hits':[],'reason':'CAD conversion supports at most 500,000 triangles.'}
     else:
-        report=nonadjacent_crossings(mesh)
+        report=nonadjacent_crossings(mesh,progress=progress)
         report.update(passed=report['exhausted_nonadjacent_pairs'] and not report['hits'],status='detected' if report['hits'] else 'no_crossings_detected')
     with source.open('rb') as stream:after=hashlib.file_digest(stream,'sha256').hexdigest()
     if before!=after:raise RuntimeError('Source changed during surface-crossing inspection')
     report.update(source_sha256=before,source_immutable=True,algorithm_version=ALGORITHM_VERSION,
-                  message=('Self-intersecting surfaces were detected. Repair these crossings in a mesh editor before converting; the original is preserved.' if report['hits'] else report.get('reason','No crossings detected by the source preflight.')),
-                  launch_constraint='Non-self-intersecting inputs; no automatic crossing repair or tolerance relaxation.')
+                  message=('Surface crossings remain in the checked mesh. The original upload is preserved.' if report['hits'] else report.get('reason','No crossings detected by the source preflight.')),
+                  launch_constraint='Conversion requires a working mesh that passes the crossing check.')
     write_json_atomic(report_path,report);return report

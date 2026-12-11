@@ -9,6 +9,7 @@ from recovery.reconstruction import Strategy,StrategyOptions,validate_strategy
 from converter_app.config import REPO_ROOT
 from converter_app.services.mesh_jobs import MeshJobs,MeshBusyError,MAX_CAD_TRIANGLES
 from recovery.faceted import MAX_FACETED_TRIANGLES
+from recovery.general_smooth import MAX_GENERAL_SMOOTH_TRIANGLES
 
 router=APIRouter(prefix='/mesh',tags=['mesh recovery']);jobs=MeshJobs()
 BOLT_INTENT={'thread_pitch_mm':1.5,'head_diameter_mm':16.0,'overall_length_mm':34.8}
@@ -30,7 +31,7 @@ class ConversionRequest(BaseModel):
         return self
 
 @router.get('/status')
-def status():return {'available':jobs.available(),'busy':bool(jobs.active),'max_upload_mb':50,'supported_formats':['stl','obj','3mf'],'max_import_triangles':2000000,'cad_triangle_limit':MAX_CAD_TRIANGLES,'faceted_triangle_limit':MAX_FACETED_TRIANGLES,'sample_available':(REPO_ROOT/'fixtures/mesh_recovery/Bolt_Test.stl').is_file()}
+def status():return {'available':jobs.available(),'busy':bool(jobs.active),'cancel_available':True,'dense_fit_mesh':True,'max_upload_mb':50,'supported_formats':['stl','obj','3mf'],'max_import_triangles':2000000,'cad_triangle_limit':MAX_CAD_TRIANGLES,'faceted_triangle_limit':MAX_FACETED_TRIANGLES,'general_smooth_triangle_limit':MAX_GENERAL_SMOOTH_TRIANGLES,'sample_available':(REPO_ROOT/'fixtures/mesh_recovery/Bolt_Test.stl').is_file()}
 
 @router.get('/project')
 def current_project():return jobs.project()
@@ -70,6 +71,10 @@ def bolt_sample():
 
 @router.get('/jobs/{job_id}')
 def get_job(job_id:str):return invoke(lambda:jobs.get(job_id))
+
+@router.post('/jobs/{job_id}/cancel')
+def cancel(job_id: str):
+    return invoke(lambda: jobs.cancel(job_id))
 
 @router.post('/jobs/{job_id}/convert',status_code=202)
 def convert(job_id:str,body:ConversionRequest):
@@ -113,9 +118,17 @@ def step_export_allowed(job):
         try:SmoothIntent.model_validate(job.get('intent'))
         except ValueError:return False
     if criteria in ('smooth_reconstruction','smooth_primitives','general_smooth'):
-        if q.get('reconstruction',{}).get('strategy') not in ('smooth_dome','smooth_primitives','radial_shell','mechanical_joint','general_smooth'):return False
+        if q.get('reconstruction',{}).get('strategy') not in ('smooth_dome','smooth_primitives','radial_shell','mechanical_joint','general_smooth','section_fit'):return False
         if not q.get('required_acceptance_checks'):return False
     if criteria in ('planar_source_fidelity','faceted_source_fidelity') and not q.get('required_acceptance_checks'):return False
     if criteria=='planar_source_fidelity' and q.get('representation',{}).get('classification')!='planar_mesh_reconstruction':return False
-    if criteria=='faceted_source_fidelity' and q.get('representation',{}).get('classification')!='faithful_faceted_solid':return False
+    if criteria=='faceted_source_fidelity':
+        classification=q.get('representation',{}).get('classification')
+        if classification=='simplified_faceted_solid':
+            fit=q.get('fit_mesh') or {}
+            source_count=fit.get('source_triangles')
+            fit_count=fit.get('fit_triangles')
+            if type(source_count) is not int or type(fit_count) is not int or not 0<fit_count<source_count:return False
+            if source_count!=q.get('source_health',{}).get('triangles'):return False
+        elif classification!='faithful_faceted_solid':return False
     return classify(q)['allowed']

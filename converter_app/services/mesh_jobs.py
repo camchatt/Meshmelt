@@ -27,12 +27,11 @@ class MeshJobs:
                     self._write(metadata.parent,job)
             except (ValueError,OSError):pass
     def close(self):
-        with self.lock:self.closing=True
-        if self.process and self.process.poll() is None:
-            self.process.terminate()
-            try:self.process.wait(timeout=5)
-            except subprocess.TimeoutExpired:self.process.kill()
-        self.pool.shutdown(wait=False,cancel_futures=True)
+        with self.project_lock:
+            with self.lock:
+                self.closing = True
+            self.cancel_active('Meshmelt quit. Your original file is saved.')
+        self.pool.shutdown(wait=True)
     def project(self):
         with self.lock:return {'job_id':self.current_project,'revision':self.project_revision}
     def cancel_active(self,reason='Replaced by a new project'):
@@ -46,6 +45,20 @@ class MeshJobs:
             try:process.wait(timeout=5)
             except subprocess.TimeoutExpired:process.kill();process.wait(timeout=5)
         return previous
+    def cancel(self, job_id):
+        with self.project_lock:
+            job = self.get(job_id)
+            with self.lock:
+                if self.current_project != job_id or self.active != job_id:
+                    raise MeshBusyError('This job is no longer running.')
+            self.cancel_active('Job cancelled. Your original file is saved.')
+            parent_id = job.get('parent_job_id')
+            if parent_id:
+                with self.lock:
+                    self.current_project = parent_id
+                    self.project_revision += 1
+            return self.project()
+
     def new_project(self):
         with self.project_lock:
             self.cancel_active()
@@ -70,7 +83,10 @@ class MeshJobs:
             if (folder/file).is_file():
                 try:job[key]=json.loads((folder/file).read_text(encoding='utf8'))
                 except (ValueError,OSError):pass
-        job['source_preview_ready']=(folder/'source.display.json').is_file();job['candidate_preview_ready']=(folder/'candidate.display.json').is_file()
+        job['source_preview_ready'] = (folder/'source.display.json').is_file()
+        job['candidate_preview_ready'] = (
+            (folder/'candidate.display.json').is_file() and (folder/'candidate.analysis.json').is_file()
+        )
         from recovery.cad_export import classify
         job['step_download_ready']=bool(job.get('status') in ('complete','rejected') and (folder/'candidate.step').is_file() and classify(job.get('quality'))['allowed'] and job.get('source_intersections',{}).get('passed') is not False)
         if job.get('quality'):job['quality']['download']=classify(job['quality'])
@@ -111,10 +127,6 @@ class MeshJobs:
                 if source.get('source_intersections',{}).get('passed') is False:raise ValueError(source['source_intersections']['message'])
                 if source.get('repair',{}).get('status','ready')!='ready':raise ValueError('Mesh repair is incomplete. Resolve the defects listed in the repair report first.')
                 if source.get('source_info',{}).get('health',{}).get('triangles',0)>MAX_CAD_TRIANGLES:raise ValueError('Mesh imported successfully, but CAD recovery currently supports at most 500,000 triangles. Download the cleaned mesh or reduce a copy before converting.')
-                if policy=='faceted':
-                    from recovery.faceted import MAX_FACETED_TRIANGLES
-                    if source.get('source_info',{}).get('health',{}).get('triangles',0)>MAX_FACETED_TRIANGLES:
-                        raise ValueError(f'Faceted STEP currently supports at most {MAX_FACETED_TRIANGLES:,} triangles. Reduce a copy before converting.')
                 # Every conversion is a new candidate job. Never overwrite a source or candidate.
                 new_id=uuid.uuid4().hex;folder=self.root/new_id;folder.mkdir()
                 old=self.folder(job_id)
@@ -168,8 +180,16 @@ class MeshJobs:
             job['status']='failed';job['error']=str(exc)
             with (folder/'worker.log').open('ab',buffering=0) as log:event(log,'ERROR',str(exc))
         finally:
-            if job_id in self.cancelled:job.update(status='cancelled',error=self.cancelled[job_id])
-            job['finished_at']=time.time();self._write(folder,job)
             with self.lock:
-                if self.process is process:self.process=None;self.process_job=None
-                if self.active==job_id:self.active=None
+                cancellation = self.cancelled.pop(job_id, None)
+                if cancellation:
+                    job.update(status='cancelled', error=cancellation)
+                job['finished_at'] = time.time()
+                try:
+                    self._write(folder, job)
+                finally:
+                    if self.process is process:
+                        self.process = None
+                        self.process_job = None
+                    if self.active == job_id:
+                        self.active = None

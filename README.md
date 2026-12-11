@@ -1,4 +1,4 @@
-# Meshmelt - 0.1.13-rc.20 preview
+# Meshmelt - 0.1.13-rc.21 preview
 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="brand/meshmelt-logo-reversed.png"><img src="brand/meshmelt-logo.png" width="480" alt="Meshmelt"></picture>
@@ -12,9 +12,9 @@ This is preliminary software. Some details may stay faceted, smooth fitting may
 change dimensions, and some models will not convert. Meshmelt does not restore the
 original CAD sketches, feature tree or design history.
 
-[Download for Windows](https://mesh-to-cad.camchatt.chatgpt.site/#download) ·
-[Previous 0.1.12 release and checksums](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) ·
-[Report a problem](https://github.com/camchatt/mesh-to-cad/issues) ·
+[Download for Windows](https://mesh-to-cad.camchatt.chatgpt.site/#download) �
+[Previous 0.1.12 release and checksums](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) �
+[Report a problem](https://github.com/camchatt/mesh-to-cad/issues) �
 [License](LICENSE.md)
 
 ## What you can do
@@ -242,8 +242,7 @@ published artifact; native builds are not claimed to be bit-reproducible.
 
 See the [0.1.1 review](docs/releases/0.1.1/REVIEW.md) for identified redistribution
 corrections and validation limits. Third-party source archives remain outside
-Git and are included in the portable distribution. The portable website source is included in `website/` with its reviewed handoff
-in `docs/LOVABLE-HANDOFF.md`; it is independent of the native app runtime.
+Git and are included in the portable distribution. The hosted website source is maintained in a separate repository.
 
 ## Optional acceleration research
 
@@ -293,3 +292,5 @@ Above-target fit alone remains a warned STEP download with accepted:false. Exact
 Actual workflow qualification used the existing public worker's fixed 20,000 area samples per direction, although the initial frozen plan stated 2,000; both RC19 baseline and RC20 used 20,000, with no sampling relaxation. These are sampled checks, not certified global error bounds. Original source bytes stay unchanged.
 
 The Windows app performs conversion locally with bundled geometry libraries. No external Python, cloud account or AI provider is required. Private training code, datasets and checkpoints remain excluded. Third-party notices and corresponding-source materials are retained.
+
+[RC21 release notes](docs/releases/0.1.13-rc.21.md).
