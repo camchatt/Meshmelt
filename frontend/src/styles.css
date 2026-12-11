@@ -287,8 +287,16 @@ input[type="file"] {
 .job-progress [role="status"] { display:flex; align-items:center; gap:7px; }
 .job-progress strong { font-weight:500; line-height:1.6; }
 .job-progress button { justify-self:start; }
-.progress-spinner { flex:0 0 12px; height:12px; border:2px solid #415977; border-top-color:#a5c9f7; border-radius:50%; animation:mesh-spin 1s linear infinite; }
-@keyframes mesh-spin { to { transform:rotate(360deg); } }
+.job-timing { display:flex; flex-wrap:wrap; gap:4px 12px; font-variant-numeric:tabular-nums; }
+.job-activity summary { cursor:pointer; }
+.job-activity ol { list-style:none; display:grid; gap:3px; margin:5px 0 0; padding:0; }
+.job-activity time { color:#96abc6; font-variant-numeric:tabular-nums; }
+.job-progress > a { justify-self:start; color:#a5c9f7; }
+.job-tasks { list-style:none; display:grid; gap:3px; margin:0; padding:0; }
+.job-tasks li { display:flex; align-items:center; gap:8px; padding:4px 6px; color:#aabbd0; }
+.job-task-light { width:7px; height:7px; border:1px solid #69839e; border-radius:50%; }
+.job-tasks li[aria-current="step"] { color:#e7f2ff; background:#1d3048; border-radius:4px; font-weight:600; }
+.job-tasks li[aria-current="step"] .job-task-light { background:#87ddbd; border-color:#87ddbd; box-shadow:0 0 6px #87ddbd88; }
 .result-badges { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; }.pass-badge,.warn-badge,.fail-badge { font-size:10px; border-radius:4px; padding:5px 7px; background:#17392e; color:#8ed6b7; }.warn-badge { color:#dfbc83; background:#3b3020; }.fail-badge { color:#efa4aa; background:#422631; }
 .recovery-sidebar dl { display:grid; grid-template-columns:1fr auto; gap:9px; font-size:11px; margin:12px 0; }.recovery-sidebar dt { color:#8fa0b6; }.recovery-sidebar dd { color:#d6e4f6; margin:0; font-variant-numeric:tabular-nums; }.surface-tags { display:flex; flex-wrap:wrap; gap:5px; margin:15px 0; }.surface-tags span { background:#1b2b3d; border:1px solid #304158; padding:4px 6px; font-size:10px; border-radius:4px; color:#a7bfdc; }.measure-note,.selected-facts small { font-size:10px; line-height:1.65; color:#7f94af; display:block; }
 .download-actions { display:flex; flex-wrap:wrap; gap:8px 12px; margin:8px 0 12px; }

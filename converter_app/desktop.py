@@ -3,7 +3,7 @@ import os,sys,json,time,socket,threading,secrets,argparse,webbrowser,ctypes
 from pathlib import Path
 from fastapi import Request
 
-VERSION='0.1.13-rc.21'
+VERSION='0.1.13-rc.22'
 WORKER_MODE=len(sys.argv)>1 and sys.argv[1]=='--geometry-worker'
 WORKER_FOLDER=Path(sys.argv[3]) if WORKER_MODE and len(sys.argv)>3 else None
 ORIGINAL_ARGS=list(sys.argv)

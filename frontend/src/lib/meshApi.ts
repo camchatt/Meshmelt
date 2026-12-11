@@ -22,7 +22,7 @@ export type MeshJob = {
   created_at: number; started_at?: number; finished_at?: number;
   policy?: RecoveryPolicy; intent?: ReconstructionIntent; tolerance_mm: number; error?: string;
   strategy?: RecoveryStrategy; strategy_options?: StrategyOptions;
-  progress?: { stage: string; message: string }; original_filename?: string; source_preview_ready?: boolean; candidate_preview_ready?: boolean; step_ready?: boolean; step_size_bytes?: number; report_ready?: boolean;
+  progress?: { stage: string; message: string; updated_at?: number }; original_filename?: string; source_preview_ready?: boolean; candidate_preview_ready?: boolean; step_ready?: boolean; step_size_bytes?: number; report_ready?: boolean;
   source_info?: { sha256: string; original_health?: { triangles: number }; health: { triangles: number; connected_components?: number; expected_material_solids?: number; vertices: number; boundary_edges: number; nonmanifold_edges: number; watertight: boolean }; incidence: { nonmanifold_vertex_links: number }; units: string };
   import_report?: { triangles: number; original_bytes?: number; connected_shells?: number; source_units?: string; working_units?: string };
   working_preview_ready?: boolean; cleaned_mesh_ready?: boolean;

@@ -87,8 +87,12 @@ def try_section_fit(mesh, source, output, options, emit, runtime, samples, *, or
         export = classify(report)
         forward = report["fidelity"]["mesh_to_step_max_with_proxy_bound_mm"]
         reverse = report["fidelity"]["step_to_mesh_max_with_proxy_bound_mm"]
+        # Auto can keep a closed, fully audited axial loft when only fit missed
+        # its target. This candidate is already a complete, compact solid.
+        axial_warning = construction["strategy"] == "axial_section_loft"
+        original_profile_warning = fit_limit is not None and max(forward, reverse) <= fit_limit
         if not report["acceptance"]["accepted"] and not (
-            fit_limit is not None and export["allowed"] and max(forward, reverse) <= fit_limit
+            export["above_tolerance"] and (axial_warning or original_profile_warning)
         ):
             failed = [key for key in report["required_acceptance_checks"] if not report["acceptance"][key]]
             emit("section_fit_declined",

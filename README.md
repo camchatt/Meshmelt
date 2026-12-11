@@ -1,4 +1,4 @@
-# Meshmelt - 0.1.13-rc.21 preview
+# Meshmelt - 0.1.13-rc.22 preview
 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="brand/meshmelt-logo-reversed.png"><img src="brand/meshmelt-logo.png" width="480" alt="Meshmelt"></picture>
@@ -12,9 +12,9 @@ This is preliminary software. Some details may stay faceted, smooth fitting may
 change dimensions, and some models will not convert. Meshmelt does not restore the
 original CAD sketches, feature tree or design history.
 
-[Download for Windows](https://mesh-to-cad.camchatt.chatgpt.site/#download) �
-[Previous 0.1.12 release and checksums](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) �
-[Report a problem](https://github.com/camchatt/mesh-to-cad/issues) �
+[Download for Windows](https://mesh-to-cad.camchatt.chatgpt.site/#download) ·
+[Previous 0.1.12 release and checksums](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) ·
+[Report a problem](https://github.com/camchatt/mesh-to-cad/issues) ·
 [License](LICENSE.md)
 
 ## What you can do
@@ -293,4 +293,4 @@ Actual workflow qualification used the existing public worker's fixed 20,000 are
 
 The Windows app performs conversion locally with bundled geometry libraries. No external Python, cloud account or AI provider is required. Private training code, datasets and checkpoints remain excluded. Third-party notices and corresponding-source materials are retained.
 
-[RC21 release notes](docs/releases/0.1.13-rc.21.md).
+[RC22 release notes](docs/releases/0.1.13-rc.22.md).
