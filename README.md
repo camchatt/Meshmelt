@@ -1,4 +1,4 @@
-# Meshmelt - 0.1.13-rc.22 preview
+# Meshmelt - 0.1.13-rc.23 preview
 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="brand/meshmelt-logo-reversed.png"><img src="brand/meshmelt-logo.png" width="480" alt="Meshmelt"></picture>
@@ -293,4 +293,4 @@ Actual workflow qualification used the existing public worker's fixed 20,000 are
 
 The Windows app performs conversion locally with bundled geometry libraries. No external Python, cloud account or AI provider is required. Private training code, datasets and checkpoints remain excluded. Third-party notices and corresponding-source materials are retained.
 
-[RC22 release notes](docs/releases/0.1.13-rc.22.md).
+[RC23 release notes](docs/releases/0.1.13-rc.23.md).

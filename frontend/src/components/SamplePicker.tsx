@@ -15,6 +15,8 @@ export type SampleMesh = {
 };
 
 const samples: SampleMesh[] = [
+  { name: "Twisted flower vase", file: "Twisted-Flower-Vase.stl", description: "Original mesh has surface crossings", image: "Twisted-Flower-Vase.webp", faceCount: 58080, kind: "mesh", reference: "Twisted-Flower-Vase-Reference.step" },
+  { name: "Lotus petal", file: "Lotus-Petal.stl", description: "Original mesh has surface crossings", image: "Lotus-Petal.webp", faceCount: 52254, kind: "mesh", reference: "Lotus-Petal-Reference.step" },
   { name: "Bolt", file: "Bolt_Test.stl", faceCount: 26062, description: "Threaded fastener", image: "Bolt.webp", kind: "bolt" },
 ];
 
@@ -51,7 +53,7 @@ export function SamplePicker({ onPick, onClose }: { onPick: (sample: SampleMesh)
       <form method="dialog"><button type="submit" autoFocus>Close</button></form>
     </header>
     <ul className="sample-grid">
-      {[...localSamples, ...samples].map((sample) => <li key={sample.name}>
+      {[...localSamples.filter(local => !samples.some(sample => sample.file === local.file)), ...samples].map((sample) => <li key={sample.name}>
         <button type="button" className="sample-card" onClick={() => { dialog.current?.close(); onPick(sample); }}>
           <img src={assetUrl(sample, sample.image)} alt="" width={320} height={180} />
           <span className="sample-card-details">

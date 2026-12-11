@@ -42,6 +42,12 @@ def audit(folder):
     app=Path(__file__).resolve().parents[2]
     approved={('_internal/fixtures/mesh_recovery/'+name):digest(app/'fixtures/mesh_recovery'/name)
               for name in('Bolt_Test.stl','drilled-plate.stl','irregular-dome.stl')}
+    for name in ("Lotus-Petal", "Twisted-Flower-Vase"):
+        for suffix in (".stl", "-Reference.step"):
+            sample = name + suffix
+            approved["_internal/web/assets/samples/" + sample] = digest(
+                app / "frontend/public/assets/samples" / sample
+            )
     for path in sorted(folder.rglob('*')):
         if not path.is_file():continue
         relative=path.relative_to(folder).as_posix();files.append(relative);total+=path.stat().st_size
