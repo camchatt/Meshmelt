@@ -2,9 +2,8 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="brand/meshmelt-logo-reversed.png"><img src="brand/meshmelt-logo.png" width="480" alt="Meshmelt"></picture>
 
-**Turn supported meshes into usable CAD, locally on Windows.** Meshmelt is a free,
-open-source app for inspecting and cleaning mesh files, then attempting to recover
-CAD surfaces for STEP export. It works best with clean, closed mechanical parts
+**Turn supported meshes into usable CAD, locally on Windows.** Meshmelt is free to download and runs locally on Windows. It inspects and cleans
+mesh files and attempts to recover CAD surfaces for STEP export. It works best with clean, closed mechanical parts
 with recognizable planes and curves.
 
 This is preliminary software. Some details may stay faceted, smooth fitting may
@@ -153,9 +152,10 @@ versions are unchanged from 0.1.10. Original artwork is retained in `brand/`.
 The name changed from Mesh to CAD in 0.1.11; existing repository/website addresses
 and internal storage identifiers remain compatible.
 
-The original application code is MIT-licensed; third-party components keep their
-own licenses. The ZIP includes credited libraries, notices and required
-corresponding source materials. See [licensing](LICENSE.md),
+The application source is publicly available for inspection. See [LICENSE.md](LICENSE.md)
+for application and component terms. The vendored mesh2cad engine is MIT-licensed,
+and separately licensed components retain their own terms. The ZIP includes
+credited libraries, notices and required corresponding source materials. See [licensing](LICENSE.md),
 [source provenance](docs/SOURCE-SYNC.md), [website handoff](docs/LOVABLE-HANDOFF.md)
 and [reviewed website copy](docs/WEBSITE-COPY.md).
 
