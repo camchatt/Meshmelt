@@ -109,19 +109,22 @@ def reverse_parameters(uv,faces,labels,vertex_faces,random_uv,random_faces,budge
             'policy':'all proxy vertices and triangle centroids plus seeded area samples','available_points':full,'selected_points':full}
     if isinstance(budget,bool) or not isinstance(budget,int) or budget<=len(random_uv):
         raise ValueError('Reverse budget must exceed the seeded area sample count')
+    requested_budget=budget
+    minimum_coverage=2*max(len(np.unique(vertex_faces)),len(np.unique(labels)))
+    budget=max(budget,len(random_uv)+minimum_coverage)
     available=budget-len(random_uv);vertex_budget=min(len(uv),available//2)
     triangle_budget=min(len(faces),available-vertex_budget)
     vertex_budget=min(len(uv),available-triangle_budget)
     vi=_stratified_indexes(vertex_faces,vertex_budget);ti=_stratified_indexes(labels,triangle_budget)
     points=np.vstack([uv[vi],uv[faces[ti]].mean(1),random_uv]);face_ids=np.r_[vertex_faces[vi],labels[ti],random_faces]
     return points,face_ids,{'policy':'fixed budget: per-face stratified proxy vertices/centroids plus seeded area samples',
-        'available_points':full,'selected_points':len(points),'requested_budget':budget,
+        'available_points':full,'selected_points':len(points),'requested_budget':requested_budget,'face_coverage_expanded_budget':budget,
         'selected_proxy_vertices':len(vi),'selected_proxy_centroids':len(ti),'seeded_area_samples':len(random_uv),
         'faces_covered_by_vertices':len(np.unique(vertex_faces[vi])),'faces_covered_by_centroids':len(np.unique(labels[ti])),
         'limitation':'Deterministic sampled evidence; unselected proxy points are not tested. This is not a global deviation bound.'}
 
 
-def validate(mesh_path,step_path,tolerance=.01,samples=20000,proxy_deflection=.001,upstream=None,reuse=None,shape_observer=None,reverse_budget=None,timings=None,shape_reader=None):
+def validate(mesh_path,step_path,tolerance=.01,samples=20000,proxy_deflection=.001,upstream=None,reuse=None,shape_observer=None,reverse_budget=None,timings=None,shape_reader=None,proxy_angle=.06):
     import time
     start=phase=time.perf_counter()
     def mark(name):
@@ -161,7 +164,7 @@ def validate(mesh_path,step_path,tolerance=.01,samples=20000,proxy_deflection=.0
     brep_genus=(2*checks['shells']-brep_euler)//2 if checks['closed_solid'] else None
     mark('cad_properties_seconds')
     proxy_partitioning={}
-    vertices,faces,labels,uv,vertex_faces,adaptors,missing_proxy=surface_proxy(shape,proxy_deflection,partition_c0=True,diagnostics=proxy_partitioning)
+    vertices,faces,labels,uv,vertex_faces,adaptors,missing_proxy=surface_proxy(shape,proxy_deflection,partition_c0=True,diagnostics=proxy_partitioning,angular_deflection=proxy_angle)
     mark('surface_proxy_seconds')
     candidate_index=reuse.capture(step_key,proxy_deflection,vertices,faces) if reuse is not None else None
     rebuilt=trimesh.Trimesh(vertices,faces,process=False)
@@ -194,7 +197,7 @@ def validate(mesh_path,step_path,tolerance=.01,samples=20000,proxy_deflection=.0
     report={'source':str(mesh_path),'source_sha256':digest(mesh_path),'step':str(step_path),'step_sha256':digest(step_path),
             'units':'assumed mm; STL has no units','target_tolerance_mm':tolerance,'source_health':health,'step_quality':checks,
             'fidelity':{'method':'libigl point-to-triangle distance; source vertices, triangle centroids and seeded area samples in both directions',
-                        'random_samples_per_direction':samples,'seed':[73,74],'step_proxy_deflection_mm':proxy_deflection,'proxy_partitioning':proxy_partitioning,'missing_face_proxy_replacements':missing_proxy,'reverse_points':'UV interpolated on tessellated face domain, evaluated on exact OCP surface','reverse_sampling':reverse_sampling,
+                        'random_samples_per_direction':samples,'seed':[73,74],'step_proxy_deflection_mm':proxy_deflection,'step_proxy_angular_deflection_rad':proxy_angle,'proxy_partitioning':proxy_partitioning,'missing_face_proxy_replacements':missing_proxy,'reverse_points':'UV interpolated on tessellated face domain, evaluated on exact OCP surface','reverse_sampling':reverse_sampling,
                         'limitation':'Sampled surface comparison, not a certified global Hausdorff bound. STEP is represented by an OCP tessellation; proxy deflection is additional approximation.',
                         'mesh_to_step_proxy':statistics(forward,tolerance),'step_surface_to_mesh':statistics(reverse,tolerance),
                         'worst_mesh_point_mm':src_points[worst_src].tolist(),'worst_step_face_index':int(labels[forward_ids[worst_src]]),

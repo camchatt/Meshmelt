@@ -27,12 +27,11 @@ class MeshJobs:
                     self._write(metadata.parent,job)
             except (ValueError,OSError):pass
     def close(self):
-        with self.lock:self.closing=True
-        if self.process and self.process.poll() is None:
-            self.process.terminate()
-            try:self.process.wait(timeout=5)
-            except subprocess.TimeoutExpired:self.process.kill()
-        self.pool.shutdown(wait=False,cancel_futures=True)
+        with self.project_lock:
+            with self.lock:
+                self.closing = True
+            self.cancel_active('Meshmelt quit. Your original file is saved.')
+        self.pool.shutdown(wait=True)
     def project(self):
         with self.lock:return {'job_id':self.current_project,'revision':self.project_revision}
     def cancel_active(self,reason='Replaced by a new project'):
@@ -46,6 +45,20 @@ class MeshJobs:
             try:process.wait(timeout=5)
             except subprocess.TimeoutExpired:process.kill();process.wait(timeout=5)
         return previous
+    def cancel(self, job_id):
+        with self.project_lock:
+            job = self.get(job_id)
+            with self.lock:
+                if self.current_project != job_id or self.active != job_id:
+                    raise MeshBusyError('This job is no longer running.')
+            self.cancel_active('Job cancelled. Your original file is saved.')
+            parent_id = job.get('parent_job_id')
+            if parent_id:
+                with self.lock:
+                    self.current_project = parent_id
+                    self.project_revision += 1
+            return self.project()
+
     def new_project(self):
         with self.project_lock:
             self.cancel_active()
@@ -66,11 +79,17 @@ class MeshJobs:
         if progress.is_file():
             try:job['progress']=json.loads(progress.read_text(encoding='utf8'))
             except (ValueError,OSError):pass
-        for key,file in [('source_info','source-info.json'),('quality','candidate.evaluation.json'),('import_report','import-report.json'),('repair','repair-report.json')]:
+        for key,file in [('source_info','source-info.json'),('quality','candidate.evaluation.json'),('import_report','import-report.json'),('repair','repair-report.json'),('source_intersections','source-intersections.json')]:
             if (folder/file).is_file():
                 try:job[key]=json.loads((folder/file).read_text(encoding='utf8'))
                 except (ValueError,OSError):pass
-        job['source_preview_ready']=(folder/'source.display.json').is_file();job['candidate_preview_ready']=(folder/'candidate.display.json').is_file()
+        job['source_preview_ready'] = (folder/'source.display.json').is_file()
+        job['candidate_preview_ready'] = (
+            (folder/'candidate.display.json').is_file() and (folder/'candidate.analysis.json').is_file()
+        )
+        from recovery.cad_export import classify
+        job['step_download_ready']=bool(job.get('status') in ('complete','rejected') and (folder/'candidate.step').is_file() and classify(job.get('quality'))['allowed'] and job.get('source_intersections',{}).get('passed') is not False)
+        if job.get('quality'):job['quality']['download']=classify(job['quality'])
         job['step_ready']=(folder/'candidate.step').is_file();job['report_ready']=(folder/'candidate.evaluation.json').is_file()
         job['step_size_bytes']=(folder/'candidate.step').stat().st_size if job['step_ready'] else None
         job['working_preview_ready']=(folder/'working.display.json').is_file()
@@ -105,12 +124,13 @@ class MeshJobs:
                 if self.current_project!=job_id:raise MeshBusyError('This project was replaced; open the current model')
                 if self.active:raise MeshBusyError('A local job is already running. Please wait for it to finish.')
                 if source['status'] not in ('ready','complete','rejected','failed'):raise ValueError('Wait for mesh inspection first')
+                if source.get('source_intersections',{}).get('passed') is False:raise ValueError(source['source_intersections']['message'])
                 if source.get('repair',{}).get('status','ready')!='ready':raise ValueError('Mesh repair is incomplete. Resolve the defects listed in the repair report first.')
                 if source.get('source_info',{}).get('health',{}).get('triangles',0)>MAX_CAD_TRIANGLES:raise ValueError('Mesh imported successfully, but CAD recovery currently supports at most 500,000 triangles. Download the cleaned mesh or reduce a copy before converting.')
                 # Every conversion is a new candidate job. Never overwrite a source or candidate.
                 new_id=uuid.uuid4().hex;folder=self.root/new_id;folder.mkdir()
                 old=self.folder(job_id)
-                for file in ('source.stl','imported.stl','repaired.stl','source.display.json','working.display.json','source-info.json','import-report.json','repair-report.json',source.get('original_filename','original.stl')):
+                for file in ('source.stl','imported.stl','repaired.stl','source.display.json','working.display.json','source-info.json','import-report.json','repair-report.json','source-intersections.json',source.get('original_filename','original.stl')):
                     if (old/file).is_file():(folder/file).write_bytes((old/file).read_bytes())
                 job={**{k:source[k] for k in ('name','created_at')},'id':new_id,'parent_job_id':job_id,'status':'running','policy':policy,'tolerance_mm':tolerance,'intent':intent,'started_at':time.time(),'error':None}
                 job.update(strategy=strategy,strategy_options=options.model_dump())
@@ -131,7 +151,13 @@ class MeshJobs:
                 command=[str(self.python),'--geometry-worker',action,str(folder)]
             else:
                 environment['PYTHONPATH']=str(REPO_ROOT)
-                command=[str(self.python),'-u','-m','recovery.browser_worker',action,str(folder)]
+                bootstrap=environment.get('MESH_TO_CAD_CONVERTER_BOOTSTRAP')
+                if bootstrap:
+                    bootstrap_path=Path(bootstrap).resolve()
+                    if not bootstrap_path.is_file():raise RuntimeError('Configured local converter bootstrap is missing')
+                    command=[str(self.python),'-u',str(bootstrap_path),'--module','recovery.browser_worker',action,str(folder)]
+                else:
+                    command=[str(self.python),'-u','-m','recovery.browser_worker',action,str(folder)]
             if action=='convert':command+=['--policy',job['policy'],'--tolerance',str(job['tolerance_mm'])]
             if action=='convert':command+=['--strategy',job.get('strategy','auto'),'--strategy-options-json',json.dumps(job.get('strategy_options',{}),allow_nan=False,separators=(',',':'))]
             if action=='convert' and job.get('intent') is not None:
@@ -149,13 +175,21 @@ class MeshJobs:
                 tail=(folder/'worker.log').read_text(encoding='utf8',errors='replace')[-3000:]
                 raise RuntimeError('Mesh processing failed. '+tail)
             job['status']='ready' if action=='prepare' else ('complete' if completed.returncode==0 else 'rejected')
-            if completed.returncode==2:job['error']='A candidate was built, but it does not meet every quality gate. Review the measurements before using it.'
+            if completed.returncode==2:job['error']='The candidate did not meet every quality gate. Valid CAD with fit-only deviations can be downloaded with a warning; other failures block export.'
         except Exception as exc:
             job['status']='failed';job['error']=str(exc)
             with (folder/'worker.log').open('ab',buffering=0) as log:event(log,'ERROR',str(exc))
         finally:
-            if job_id in self.cancelled:job.update(status='cancelled',error=self.cancelled[job_id])
-            job['finished_at']=time.time();self._write(folder,job)
             with self.lock:
-                if self.process is process:self.process=None;self.process_job=None
-                if self.active==job_id:self.active=None
+                cancellation = self.cancelled.pop(job_id, None)
+                if cancellation:
+                    job.update(status='cancelled', error=cancellation)
+                job['finished_at'] = time.time()
+                try:
+                    self._write(folder, job)
+                finally:
+                    if self.process is process:
+                        self.process = None
+                        self.process_job = None
+                    if self.active == job_id:
+                        self.active = None

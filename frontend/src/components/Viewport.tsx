@@ -3,6 +3,7 @@ import { Canvas, ThreeEvent, useThree } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import type { DisplayMesh, FaceAnalysis, GeometryAnalysis } from "../lib/api";
+import { StartupBoundary, StartupIssue } from "./StartupBoundary";
 import { occPointToThree } from "../lib/coords";
 import { FaceMappingError, selectionFromTriangle, type FaceSelection } from "../lib/faceSelection";
 
@@ -199,7 +200,9 @@ function CameraRig({
 export function Viewport(props: Props) {
   return (
     <div className="viewport">
+      <StartupBoundary scope="preview">
       <Canvas
+        fallback={<StartupIssue title="3D preview unavailable" detail={`WebGL unavailable\n${navigator.userAgent}`}>You can still convert your mesh and export STEP.</StartupIssue>}
         key={props.viewMode}
         orthographic={props.viewMode === "orthographic"}
         gl={{ antialias: true }}
@@ -226,6 +229,7 @@ export function Viewport(props: Props) {
         ) : null}
         {props.showHelpers !== false && <><gridHelper args={[200, 20, "#2a3340", "#1a222c"]} /><axesHelper args={[40]} /></>}
       </Canvas>
+      </StartupBoundary>
     </div>
   );
 }

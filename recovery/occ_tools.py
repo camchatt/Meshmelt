@@ -138,7 +138,7 @@ def solid_checks(shape):
         while ex.More():
             nfree += 1; ex.Next()
     g = GProp_GProps(); BRepGProp.VolumeProperties_s(shape, g, 1e-8)
-    valid = BRepCheck_Analyzer(shape).IsValid()
+    valid = BRepCheck_Analyzer(shape,True,True,False).IsValid()
     solids = count(TopAbs_SOLID)
     return {"solids": solids, "shells": count(TopAbs_SHELL), "free_edges": nfree,
             "volume_integration":"adaptive OCCT VolumeProperties, relative epsilon 1e-8",

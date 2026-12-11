@@ -140,10 +140,11 @@ class BSplineSurf(Prim):
         return f"bspline{self.ctrl.shape[:2]} err={self.err:.2e}"
 
 
-def fit_bspline(V, F, tol, max_ctrl=28, deg=3, give_up=None):
+def fit_bspline(V, F, tol, max_ctrl=28, deg=3, give_up=None, uv_override=None):
     """Fit a bicubic B-spline to a disk-like patch. Returns (surface, max_vertex_error) or None."""
     Vs, Fs, vids = _submesh(V, F)
-    uv = flatten(Vs, Fs)
+    uv = flatten(Vs, Fs) if uv_override is None else np.asarray(uv_override,float)[vids]
+    if uv is not None and (uv.shape!=(len(Vs),2) or not np.isfinite(uv).all()):raise ValueError('Invalid source-derived UV parameterization')
     if uv is None:
         return None
     n_pts = len(Vs)

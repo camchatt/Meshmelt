@@ -1,0 +1,18 @@
+{
+  "provider": "National Institute of Standards and Technology",
+  "title": "NIST Additive Manufacturing Test Artifact",
+  "source_page": "https://www.nist.gov/el/intelligent-systems-division-73500/production-systems-group/nist-additive-manufacturing-test",
+  "download_url": "https://www.nist.gov/system/files/documents/el/isd/sbm/NIST-Test-Artifact-stl.zip",
+  "license": "Public domain: federal employee work under17USC105, as declared on official source page",
+  "attribution": "S.P. Moylan et al., National Institute of Standards and Technology, Additive Manufacturing Test Artifact",
+  "retrieved": "2026-12-09",
+  "zip_sha256": "9fb102d907855e8a9b64c03e81f93d6aad0b174ff038c60f2669c5dfe189368b",
+  "files": [
+    {
+      "file": "NIST Test Artifact online.STL",
+      "bytes": 369684,
+      "sha256": "f46099714f8dd06096ecb5110124445cb2aea771254a7d1a56202f22db9aa6f7"
+    }
+  ],
+  "reference_cad_used": false
+}

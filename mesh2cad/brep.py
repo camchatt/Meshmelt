@@ -218,7 +218,40 @@ class Builder:
         self.FN = np.array(mesh.face_normals)
         self.B = BRep_Builder()
         self.report = {"faces_ok": 0, "faces_fallback": 0, "fallback_regions": []}
+        from .fit import couple_revolution_supports
+        self.regions, self.V, coupling = couple_revolution_supports(mesh, regions, tol)
+        self.report['coupled_supports'] = coupling
         self._trace = {int(x) for x in os.environ.get("MESH2CAD_TRACE", "").split(",") if x.strip()}
+
+    def build_and_write(self, path):
+        """Reuse this build's successful STEP roundtrip; validate the exported file downstream.
+
+        The cache lives only during this call. No geometry is changed between the
+        successful roundtrip and copying its exact bytes to the requested output.
+        """
+        import tempfile
+        import shutil
+        from pathlib import Path
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="mesh2cad-step-", dir=path.parent) as directory:
+            self._roundtrip_cache_path = Path(directory) / "verified.step"
+            self._roundtrip_cache_shape = None
+            try:
+                shape = self.build()
+                getattr(self, 'progress', lambda stage, message: None)('write_step', 'Writing candidate STEP')
+                reused = (self._roundtrip_cache_shape is not None
+                          and shape.IsEqual(self._roundtrip_cache_shape)
+                          and self._roundtrip_cache_path.is_file())
+                if reused:
+                    shutil.copyfile(self._roundtrip_cache_path, path)
+                elif not write_step(shape, str(path)):
+                    raise RuntimeError('STEP writer failed')
+                self.report['serialized_step_reused'] = bool(reused)
+                return shape
+            finally:
+                self._roundtrip_cache_path = None
+                self._roundtrip_cache_shape = None
 
     # ---------------- vertices & edges
     def _vertex(self, vid):
@@ -304,6 +337,31 @@ class Builder:
         if k[0] != "circle":
             return k
         a, b = ch["regions"]
+        for circle in self.report.get('coupled_supports',{}).get('support_intersection_circles',[]):
+            if set(circle['regions']) != {a,b}:
+                continue
+            center=np.asarray(circle['center']);axis=np.asarray(circle['axis']);radius=circle['radius_mm']
+            relative=q-center;axial=relative@axis
+            residual=np.hypot(np.linalg.norm(relative-np.outer(axial,axis),axis=1)-radius,axial)
+            if float(residual.max())<=self.tol:
+                self.report.setdefault('support_derived_circles',[]).append(circle)
+                return ('circle',center,axis,radius)
+        if min(a,b) >= 0 and self.report.get('coupled_supports',{}).get('applied'):
+            plane,rev = self.regions[a].prim,self.regions[b].prim
+            if plane.kind != 'plane':
+                plane,rev = rev,plane
+            if plane.kind == 'plane' and rev.kind in ('cylinder','cone') and np.linalg.norm(np.cross(plane.n,rev.a)) <= 1e-12:
+                height = float((plane.o-rev.o)@plane.n/(rev.a@plane.n))
+                center = rev.o+height*rev.a
+                radius = rev.R if rev.kind=='cylinder' else (height-rev.z0)*math.tan(rev.alpha)
+                relative = q-center; axial = relative@rev.a
+                residual = np.hypot(np.linalg.norm(relative-np.outer(axial,rev.a),axis=1)-radius,axial)
+                if radius>0 and float(residual.max())<=self.tol:
+                    self.report.setdefault('support_derived_circles',[]).append({
+                        'regions':[int(a),int(b)],'center':center.tolist(),'axis':rev.a.tolist(),
+                        'radius_mm':float(radius),'source_boundary_max_residual_mm':float(residual.max()),
+                        'method':'Exact perpendicular plane/revolution support intersection'})
+                    return ('circle',center,rev.a,radius)
         if self._analytic_pair(a, b) and not self._tangent(a, b, q):
             qd = self._densify(q, (a, b), closed)
             if len(qd) > len(q):
@@ -355,6 +413,20 @@ class Builder:
         e, used = None, kind[0]
         nbsag = max([self._sag(self.regions[r]) for r in ch["regions"] if r >= 0] or [0.0])
         allowed = 3 * nbsag + 10 * self.ctol
+        a, b = ch['regions']
+        if kind[0] == 'spline' and min(a, b) >= 0 and all(self.regions[r].kind == 'cylinder' for r in (a, b)):
+            from .intersections import closed_cylinder_edge
+            first, _ = self._surface(self.regions[a]); second, _ = self._surface(self.regions[b])
+            # A loop through a shared corner is not a free closed chain:
+            # its vertex may belong to a third support, outside this adapter.
+            shared, evidence = closed_cylinder_edge(first, second, pts, closed=bool(ch['closed']),
+                                                    fit_budget=self.tol, chord_budget=allowed)
+            evidence['regions'] = [int(a), int(b)]
+            self.report.setdefault('shared_cylinder_intersections', []).append(evidence)
+            if shared is not None:
+                self.edges[cid] = shared
+                self.edge_kind[cid] = 'spline'
+                return shared
         for k in tries:
             try:
                 e = self._make_curve_edge(k, ch, vids, pts, closed)
@@ -405,7 +477,7 @@ class Builder:
             if ch["closed"]:
                 # a free full circle: put its vertex on the standard seam of its axis, where
                 # full-ring faces around the same axis put theirs, so everything lines up
-                xdir = self._canon_x(n)
+                xdir = self._seam_x(n)
                 v1 = v2 = TopoDS_Vertex()
                 self.B.MakeVertex(v1, P(c + R * xdir), self.vtol)
             else:
@@ -447,6 +519,15 @@ class Builder:
 
     # ---------------- surfaces
     def _surface(self, reg):
+        # Shared pcurves are keyed by the exact support handle, not merely an
+        # equivalent cylinder. Keep one support/frame for this build's region.
+        if not hasattr(self, '_surface_cache'):
+            self._surface_cache = {}
+        if id(reg) not in self._surface_cache:
+            self._surface_cache[id(reg)] = self._new_surface(reg)
+        return self._surface_cache[id(reg)]
+
+    def _new_surface(self, reg):
         """OpenCascade surface for a region plus the frame used, so (u, v) can be computed."""
         pr = reg.prim
         if pr.kind == "bspline":
@@ -464,7 +545,7 @@ class Builder:
                 ax = mean_n
             else:
                 ax, _ = perp_basis(mean_n)      # small patch: poles away from it
-            xd = -unit(np.cross(ax, np.cross(mean_n, ax))) if abs(mean_n @ ax) < 0.999 else self._canon_x(ax)
+            xd = -unit(np.cross(ax, np.cross(mean_n, ax))) if abs(mean_n @ ax) < 0.999 else self._seam_x(ax)
             fr = self._frame(pr.c, ax, xd)
             return Geom_SphericalSurface(gp_Ax3(P(pr.c), D(ax), D(fr["X"])), pr.r), fr
         # surfaces of revolution: seam on the far side of a partial region; for full rings
@@ -475,11 +556,12 @@ class Builder:
         md = rad.mean(0)
         ang = np.arctan2(rad @ perp_basis(a)[1], rad @ perp_basis(a)[0])
         pin = self._pinned_vertex(reg)
-        if self._arc_range(ang)[2] and pin is not None:
+        full_azimuth = self._boundary_winds_axis(self.regions.index(reg), pr.o, a) or self._arc_range(ang)[2]
+        if full_azimuth and pin is not None:
             q = self.V[pin] - pr.o
             xd = unit(q - (q @ a) * a)               # seam through the corner the loop is pinned at
-        elif self._arc_range(ang)[2]:
-            xd = self._canon_x(a)
+        elif full_azimuth:
+            xd = self._seam_x(a)
         else:
             xd = -unit(md) if np.linalg.norm(md) > 1e-9 * max(1, np.abs(rad).max()) else perp_basis(a)[0]
         if pr.kind == "cylinder":
@@ -548,6 +630,17 @@ class Builder:
             good += st in (TopAbs_IN, TopAbs_ON)
         return good >= max(1, (len(pick) + 1) // 2)
 
+    def _seam_x(self,a):
+        """Use an established stock transverse direction for free-ring seams."""
+        a = unit(a)
+        basis=self.report.get('coupled_supports',{}).get('stock_seam_basis')
+        if basis is not None:
+            primary,secondary=np.asarray(basis,float)
+            for family,transverse in ((primary,secondary),(secondary,primary)):
+                if np.linalg.norm(np.cross(a,family))<=1e-12:
+                    return unit(transverse-(transverse@a)*a)
+        return self._canon_x(a)
+
     @staticmethod
     def _canon_x(a):
         """Seam direction that depends only on the axis line, not on its sign."""
@@ -599,6 +692,30 @@ class Builder:
             end += 2 * math.pi
         return float(start), float(end), False
 
+    def _boundary_winds_axis(self, ri, origin, axis):
+        """A closed source boundary winding around the axis proves full azimuth.
+
+        Vertex density is not coverage: nonuniformly sampled full circles can
+        have a largest angular gap far above the median. Their topological
+        winding must win over that point-spacing heuristic.
+        """
+        x, y = perp_basis(axis)
+        for loop in self.loops.get(ri, []):
+            points = self._loop_points(loop) - origin
+            if len(points) < 3:
+                continue
+            radial = np.c_[points @ x, points @ y]
+            norms = np.linalg.norm(radial, axis=1)
+            if np.any(norms < 1e-9):
+                continue  # A pole does not establish periodic coverage.
+            radial /= norms[:, None]
+            following = np.roll(radial, -1, axis=0)
+            turns = np.arctan2(radial[:, 0] * following[:, 1] - radial[:, 1] * following[:, 0],
+                              (radial * following).sum(axis=1))
+            if abs(float(turns.sum())) > 1.5 * math.pi:
+                return True
+        return False
+
     def _rect_face(self, ri, reg, surf, fr):
         """Faces that are rectangles in (u, v) - bands, fillet patches, caps - built from the parameter range."""
         kind = reg.kind
@@ -612,11 +729,11 @@ class Builder:
         else:
             v0, v1 = float(v.min()), float(v.max())
         u0, u1, ufull = self._arc_range(u)
-        if kind == "sphere":
-            if ufull and v1 > math.pi / 2 - 0.35:
-                v1 = math.pi / 2
-            if ufull and v0 < -math.pi / 2 + 0.35:
-                v0 = -math.pi / 2
+        if self._boundary_winds_axis(ri, fr['O'], fr['Z']):
+            u0, u1, ufull = 0.0, 2 * math.pi, True
+            measured = self.report.setdefault('topological_full_azimuth_regions', [])
+            if ri not in measured:
+                measured.append(ri)
         # every boundary vertex must sit on one of the four iso-lines
         bverts = set()
         for loop in self.loops.get(ri, []):
@@ -627,6 +744,19 @@ class Builder:
         bv = np.array(sorted(bverts))
         bu, bvv, brho = self._uv(kind, fr, self.V[bv])
         tol = 20 * self.ctol
+        if kind == "sphere":
+            # A nearby latitude ring may be a real port, not an undersampled
+            # pole. Only extend an unbounded end; preserve any nondegenerate
+            # source boundary at that latitude. Keep the existing snap window.
+            lower_ring = bool(np.any((abs(bvv-v0)*reg.prim.r < tol) & (brho > tol)))
+            upper_ring = bool(np.any((abs(bvv-v1)*reg.prim.r < tol) & (brho > tol)))
+            expand_upper = bool(ufull and v1 > math.pi/2-.35 and not upper_ring)
+            expand_lower = bool(ufull and v0 < -math.pi/2+.35 and not lower_ring)
+            if expand_upper:v1=math.pi/2
+            if expand_lower:v0=-math.pi/2
+            self.report.setdefault('spherical_pole_boundaries',[]).append({
+                'region':ri,'lower_boundary_preserved':lower_ring,'upper_boundary_preserved':upper_ring,
+                'lower_extended_to_pole':expand_lower,'upper_extended_to_pole':expand_upper})
         def on_u(x):
             if ufull:
                 return np.zeros(len(x), bool)
@@ -1129,6 +1259,21 @@ class Builder:
         return per > 0 and 2 * self._region_area(reg) / per < 2 * self.ctol
 
     def _make_face_inner(self, ri, reg):
+        # Closed periodic supports have no trim wire between regions. Build
+        # their natural domain when the source region is itself a closed shell.
+        # This is a topology case, not recognition by filename or dimensions.
+        if reg.kind in ('sphere','torus') and not self.loops.get(ri):
+            triangles=self.F[reg.tris]
+            es=np.sort(np.concatenate([triangles[:,[0,1]],triangles[:,[1,2]],triangles[:,[2,0]]]),axis=1)
+            _,uses=np.unique(es,axis=0,return_counts=True)
+            if len(uses) and np.all(uses==2):
+                surface,_=self._surface(reg)
+                natural=BRepBuilderAPI_MakeFace(surface,self.ctol)
+                if natural.IsDone():
+                    face=natural.Face();problem=self._face_problem(face,reg,self._true_area(reg))
+                    if problem is None and BRepCheck_Analyzer(face).IsValid():
+                        self.report['natural_closed_support_faces']=self.report.get('natural_closed_support_faces',0)+1
+                        return self._orient(face,reg),'ok'
         if self._is_sliver(ri, reg):
             return None, "sliver"
         surf, fr = self._surface(reg)
@@ -1456,6 +1601,11 @@ class Builder:
                 ok = an.IsValid() and self._free_edges(s) == 0 and TopExp_Explorer(s, TopAbs_SOLID).More()
                 if not ok and bad is not None:
                     bad |= self._bad_regions_by_place(s, an)
+                cache = getattr(self, '_roundtrip_cache_path', None)
+                if ok and cache is not None:
+                    import shutil
+                    shutil.copyfile(p, cache)
+                    self._roundtrip_cache_shape = shape
                 return bool(ok)
         except Exception:
             return False
@@ -1562,6 +1712,16 @@ class Builder:
             g = GProp_GProps(); BRepGProp.SurfaceProperties_s(sh, g)
             if abs(g.Mass()) > 1e-6 * diag * diag:          # drop zero-area scraps sewing leaves behind
                 shells.append(sh)
+        # Sewing may return a single naturally closed face directly, without
+        # an explicit shell container. Wrap only zero-free-boundary faces;
+        # ordinary open faces cannot be promoted to a solid this way.
+        if not shells and self.report.get('natural_closed_support_faces'):
+            from OCP.TopoDS import TopoDS_Shell
+            faces=TopExp_Explorer(shape,TopAbs_FACE)
+            while faces.More():
+                face=TopoDS.Face_s(faces.Current());faces.Next()
+                if self._free_edges(face)==0:
+                    shell=TopoDS_Shell();self.B.MakeShell(shell);self.B.Add(shell,face);shell.Closed(True);shells.append(shell)
         self.report["shells"] = len(shells)
         if not shells:
             self.report["solid"] = False

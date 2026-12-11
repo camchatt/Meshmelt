@@ -109,8 +109,8 @@ def step_audit(path,shape=None):
             face=TopoDS.Face_s(maps['faces'].FindKey(next(iter(distinct))))
             if BRep_Tool.IsClosed_s(edge,face): seams.append(i)
             else: bad.append(i)
-    return {'brep_valid':bool(BRepCheck_Analyzer(shape).IsValid()),
-            'exact_curve_on_surface_valid':bool(BRepCheck_Analyzer(shape,True,False,True).IsValid()),
+    return {'brep_valid':bool(BRepCheck_Analyzer(shape,True,True,False).IsValid()),
+            'exact_curve_on_surface_valid':bool(BRepCheck_Analyzer(shape,True,True,True).IsValid()),
             **{name:m.Extent() for name,m in maps.items()},'free_boundary_edges':len(free),
             'nonmanifold_or_invalid_edge_uses':len(bad),'valid_periodic_seam_edges':len(seams),
             'degenerate_edges':len(degenerate),'free_edge_ids':free,'invalid_edge_ids':bad,

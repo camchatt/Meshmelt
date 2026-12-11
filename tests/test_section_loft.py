@@ -100,5 +100,52 @@ class SectionLoftTests(unittest.TestCase):
             correspond_periodic_sections(boundary.Wire(), [clockwise])
 
 
+    def test_auto_keeps_valid_axial_fit_warning_but_blocks_bad_trims(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        import numpy as np
+        from recovery.cad_export import PHYSICAL
+        from recovery.reconstruction import StrategyOptions
+        from recovery.section_candidates import try_section_fit
+
+        mesh = SimpleNamespace(euler_number=2, vertices=np.array([[0., 0., 0.], [1., 1., 5.]]))
+        options = StrategyOptions(max_deviation_mm=.1)
+        for exact_trims in (True, False):
+            with self.subTest(exact_trims=exact_trims), TemporaryDirectory() as directory:
+                output = Path(directory) / "candidate.step"
+                checks = dict.fromkeys(PHYSICAL, True)
+                checks.update(exact_curve_on_surface_valid=exact_trims, sampled_fidelity_within_target=False)
+                report = {
+                    "acceptance": {**checks, "accepted": False},
+                    "required_acceptance_checks": list(checks),
+                    "fidelity": {"mesh_to_step_max_with_proxy_bound_mm": .59, "step_to_mesh_max_with_proxy_bound_mm": .32},
+                    "step_quality": {"surface_type_counts": {"bspline": 2, "plane": 2}},
+                }
+
+                def audited_candidate(reference, candidate, *args):
+                    candidate.write_bytes(b"test STEP")
+                    return report, object()
+
+                with (
+                    patch("recovery.section_candidates._sectionable", return_value=True),
+                    patch("recovery.section_fitting.principal_axes", return_value=np.eye(3)),
+                    patch("recovery.section_fitting.radial_vessel", side_effect=ValueError("unsupported")),
+                    patch("recovery.section_fitting.axial_loft", return_value=(object(), {"strategy": "axial_section_loft"})),
+                    patch("recovery.section_candidates.validate_candidate", side_effect=audited_candidate),
+                ):
+                    result = try_section_fit(mesh, output.with_name("source.stl"), output, options,
+                                             lambda *_: None, {}, 100)
+
+                if exact_trims:
+                    self.assertEqual(result["reconstruction"]["status"], "above_tolerance")
+                    self.assertTrue(result["download"]["above_tolerance"])
+                    self.assertTrue(output.is_file())
+                else:
+                    self.assertIsNone(result)
+                    self.assertFalse(output.exists())
+
 if __name__ == '__main__':
     unittest.main()

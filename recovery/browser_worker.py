@@ -26,7 +26,7 @@ def source_preview(folder,mesh_path=None,display_name='source.display.json',info
     progress(folder,'inspect','Reading the original STL and checking mesh topology')
     mesh_path=Path(mesh_path) if mesh_path is not None else folder/'source.stl'
     mesh=trimesh.load(str(mesh_path),force='mesh',process=False)
-    if not len(mesh.faces) or len(mesh.faces)>2000000:raise ValueError('STL must contain 1–2,000,000 triangles')
+    if not len(mesh.faces) or len(mesh.faces)>2000000:raise ValueError('STL must contain 1-2,000,000 triangles')
     if not np.isfinite(mesh.vertices).all():raise ValueError('STL contains non-finite coordinates')
     raw_triangles=len(mesh.faces)
     from .topology_audit import weld
@@ -60,21 +60,38 @@ def _project_previews(folder,import_report,repair_report):
     return effective
 
 
+def source_preflight(folder,info):
+    from .mesh_intersections import check_source_file
+    report=check_source_file(folder/'source.stl',folder/'source-intersections.json',lambda stage,message:progress(folder,stage,message))
+    info['surface_crossings']={key:report[key] for key in ('status','passed','message','source_sha256')}
+    write(folder/'source-info.json',info);return info
+
+
 def prepare_project(folder):
     from .mesh_import import FORMATS,prepare_import
     from .mesh_repair import repair_mesh_file
+    from .crossing_repair import repair_crossings
     originals=[path for path in folder.glob('original.*') if path.suffix.lower() in FORMATS]
     if not originals:
-        return source_preview(folder)  # Backward-compatible source-only jobs.
+        return source_preflight(folder,source_preview(folder))  # Source-only jobs.
     if len(originals)!=1:raise ValueError('A project must contain exactly one immutable original upload')
     progress(folder,'inspect','Reading the upload, its units and all mesh instances')
     imported=prepare_import(originals[0],folder/'imported.stl',folder/'import-report.json')
-    progress(folder,'inspect','Checking mesh topology and preparing an auditable cleanup candidate')
-    repaired=repair_mesh_file(folder/'imported.stl',folder/'repaired.stl',folder/'repair-report.json')
-    effective=folder/('repaired.stl' if repaired['status']=='ready' else 'imported.stl')
-    (folder/'source.stl').write_bytes(effective.read_bytes())
+    shells = imported['connected_shells']
+    progress(folder, 'inspect', f"Checking {imported['triangles']:,} triangles across {shells:,} connected {'shell' if shells == 1 else 'shells'}")
+    repair_path=folder/'repair-report.json'
+    repaired_path=folder/'repaired.stl'
+    repaired=repair_mesh_file(folder/'imported.stl',repaired_path,repair_path)
+    source=folder/'source.stl'
+    effective=repaired_path if repaired['usable_mesh'] else folder/'imported.stl'
+    source.write_bytes(effective.read_bytes())
+    repaired=repair_crossings(source,repaired_path,folder/'source-intersections.json',
+                             repaired,lambda stage,message:progress(folder,stage,message))
+    if repaired['usable_mesh'] and repaired['repaired_sha256']!=digest(source):
+        source.write_bytes(repaired_path.read_bytes())
+    write(repair_path,repaired)
     if digest(originals[0])!=imported['original_sha256']:raise RuntimeError('Original upload changed during preparation')
-    return _project_previews(folder,imported,repaired)
+    return source_preflight(folder,_project_previews(folder,imported,repaired))
 
 
 def candidate_preview(folder,shape=None):
@@ -110,9 +127,9 @@ def candidate_preview(folder,shape=None):
 @contextlib.contextmanager
 def worker_lock(folder):
     path=folder.parent/'converter.lock'
-    with path.open('a+b') as handle:
-        if handle.tell()==0:handle.write(b'0');handle.flush()
-        handle.seek(0)
+    # Open for read/write without append-only access or truncation. Windows
+    # needs write-data access to take an exclusive byte-range lock.
+    with os.fdopen(os.open(path, os.O_RDWR | os.O_CREAT | getattr(os, 'O_BINARY', 0)), 'r+b') as handle:
         if os.name=='nt':
             import msvcrt
             try:msvcrt.locking(handle.fileno(),msvcrt.LK_NBLCK,1)
@@ -130,15 +147,19 @@ def main():
     for stream in (sys.stdout,sys.stderr):
         if stream is not None and hasattr(stream,'reconfigure'):stream.reconfigure(line_buffering=True,write_through=True)
     parser=argparse.ArgumentParser(__doc__);parser.add_argument('action',choices=['prepare','convert','preview']);parser.add_argument('folder',type=Path)
-    parser.add_argument('--policy',choices=['analytic','mesh'],default='analytic');parser.add_argument('--tolerance',type=float,default=.01)
+    parser.add_argument('--policy',choices=['analytic','mesh','faceted'],default='analytic');parser.add_argument('--tolerance',type=float,default=.01)
     parser.add_argument('--intent-json',help='JSON containing user-confirmed smooth-feature dimensions')
-    parser.add_argument('--strategy',choices=['auto','generic','radial_shell','mechanical_joint'],default='auto')
+    parser.add_argument('--strategy',choices=['auto','generic','radial_shell','mechanical_joint','smooth_dome','smooth_primitives','general_smooth'],default='auto')
     parser.add_argument('--strategy-options-json',default='{}')
     args=parser.parse_args();folder=args.folder
     from .thread_intent import validate_intent
     intent=validate_intent(json.loads(args.intent_json) if args.intent_json is not None else None,args.policy)
     with worker_lock(folder):
-        if args.action=='prepare':prepare_project(folder);progress(folder,'ready','Mesh inspected. Review the cleanup result or convert to CAD.');return 0
+        if args.action=='prepare':
+            info=prepare_project(folder)
+            ready=info['surface_crossings']['passed'] and info.get('repair',{}).get('status','ready')=='ready'
+            progress(folder,'ready','Mesh checks complete. Ready to convert.' if ready else 'Mesh inspection complete. Review the repair results.')
+            return 0
         if args.action=='preview':
             if (folder/'import-report.json').is_file() and (folder/'repair-report.json').is_file():
                 _project_previews(folder,json.loads((folder/'import-report.json').read_text(encoding='utf-8')),json.loads((folder/'repair-report.json').read_text(encoding='utf-8')))
@@ -147,18 +168,37 @@ def main():
         options={'intent':intent} if intent is not None else {}
         originals=[p for p in folder.glob('original.*') if p.suffix.lower() in ('.stl','.obj','.3mf')]
         original_before=digest(originals[0]) if len(originals)==1 else None
+        from .mesh_intersections import check_source_file
+        source_check=check_source_file(folder/'source.stl',folder/'source-intersections.json',lambda stage,message:progress(folder,stage,message))
+        if not source_check['passed']:raise ValueError(source_check['message'])
+        profile_source=None
+        if original_before is not None:
+            import_report=json.loads((folder/'import-report.json').read_text(encoding='utf-8'))
+            repair_report=json.loads((folder/'repair-report.json').read_text(encoding='utf-8'))
+            imported=folder/'imported.stl'
+            # Grid repair changes the radial profiles. Preserve their detail
+            # for that fitter while the repaired copy remains the preflight gate.
+            if (args.policy=='analytic' and args.strategy=='auto' and intent is None
+                    and original_before==import_report['original_sha256']
+                    and repair_report['status']=='ready'
+                    and any(op['operation']=='reconstruct_crossing_shell' for op in repair_report['operations'])
+                    and imported.is_file() and digest(imported)==import_report['normalized_sha256']):
+                profile_source=imported
         runtime={}
         quality=convert_mesh(folder/'source.stl',folder/'candidate.step',args.tolerance,args.policy,progress=lambda stage,message:progress(folder,stage,message),runtime=runtime,
-            strategy=args.strategy,strategy_options=json.loads(args.strategy_options_json),**options)
+            strategy=args.strategy,strategy_options=json.loads(args.strategy_options_json),original_profiles=profile_source,**options)
         if original_before is not None:
             original_immutable=digest(originals[0])==original_before
             if not original_immutable:raise RuntimeError('Original upload changed during conversion')
-            import_report=json.loads((folder/'import-report.json').read_text(encoding='utf-8'))
-            repair_report=json.loads((folder/'repair-report.json').read_text(encoding='utf-8'))
             quality['input_pipeline']={'original_upload_sha256':original_before,'original_upload_immutable':True,
                                        'imported_sha256':import_report['normalized_sha256'],'effective_source_sha256':digest(folder/'source.stl'),
-                                       'deviation_reference':'cleaned mesh' if repair_report['status']=='ready' and repair_report['changed'] else 'normalized original mesh',
+                                       'deviation_reference':quality.get('fit_reference','cleaned mesh' if repair_report['status']=='ready' and repair_report['changed'] else 'normalized original mesh'),
                                        'repair_status':repair_report['status'],'repair_operations':repair_report['operations']}
+        quality['source_intersection_preflight']=source_check
+        quality['acceptance']['source_intersection_preflight_passed']=True
+        if quality.get('required_acceptance_checks') is not None:quality['required_acceptance_checks'].append('source_intersection_preflight_passed')
+        from .cad_export import classify
+        quality['download']=classify(quality)
         write(folder/'candidate.evaluation.json',quality)
         if not (folder/'candidate.step').is_file():
             if quality.get('acceptance',{}).get('accepted') is True:raise RuntimeError('Accepted conversion did not produce a STEP artifact')

@@ -23,7 +23,7 @@ class ConversionRouteTests(unittest.TestCase):
         return status,json.loads(content)
 
     def test_normal_defaults_and_parameters_reach_job_service(self):
-        for body,policy,tolerance in [({},'analytic',.01),({'policy':'mesh','tolerance_mm':.02},'mesh',.02)]:
+        for body,policy,tolerance in [({},'analytic',.01),({'policy':'mesh','tolerance_mm':.02},'mesh',.02),({'policy':'faceted'},'faceted',.01)]:
             service=MagicMock();service.convert.return_value={'id':'candidate','policy':policy}
             with patch.object(mesh_routes,'jobs',service):status,response=self.post(body)
             self.assertEqual(status,202,response)
@@ -57,10 +57,34 @@ class ConversionRouteTests(unittest.TestCase):
             service.convert.assert_not_called()
 
     def test_invalid_policy_and_tolerance_are_rejected(self):
-        for body in ({'policy':'faceted'},{'tolerance_mm':0},{'tolerance_mm':-1}):
+        for body in ({'policy':'unknown'},{'tolerance_mm':0},{'tolerance_mm':-1}):
             service=MagicMock()
             with patch.object(mesh_routes,'jobs',service):status,response=self.post(body)
             self.assertEqual(status,422,response)
             service.convert.assert_not_called()
+
+
+    def test_dense_modes_reach_worker_and_enforce_full_mesh_limit(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from converter_app.services.mesh_jobs import MeshJobs, MAX_CAD_TRIANGLES
+
+        for body in ({'strategy': 'general_smooth'}, {'policy': 'faceted'}):
+            with self.subTest(body=body), TemporaryDirectory() as root:
+                service = MeshJobs(root)
+                self.addCleanup(service.close)
+                service.current_project = 'source'
+                source = Path(root) / 'source'
+                source.mkdir()
+                health = {'triangles': MAX_CAD_TRIANGLES + 1}
+                mesh = {'status': 'ready', 'name': 'dense.stl', 'created_at': 0, 'source_info': {'health': health}}
+                with patch.object(mesh_routes, 'jobs', service), patch.object(service, 'get', return_value=mesh), patch.object(service, 'folder', return_value=source), patch.object(service.pool, 'submit') as submit:
+                    status, response = self.post(body)
+                    self.assertEqual(status, 400, response)
+                    submit.assert_not_called()
+                    health['triangles'] = 60_000
+                    status, response = self.post(body)
+                    self.assertEqual(status, 202, response)
+                    submit.assert_called_once()
 
 if __name__=='__main__':unittest.main()

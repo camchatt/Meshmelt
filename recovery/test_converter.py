@@ -1,5 +1,6 @@
 """Parametric acceptance tests for the general converter (isolated converter env)."""
-import unittest,tempfile
+import unittest,tempfile,json
+from unittest.mock import patch
 from pathlib import Path
 from types import SimpleNamespace
 import numpy as np
@@ -53,7 +54,18 @@ class ConverterTests(unittest.TestCase):
             cylinder=BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(20.,15.,-1.),gp_Dir(0,0,1)),5.,8.).Shape()
             solid=BRepAlgoAPI_Cut(box,cylinder).Shape();BRepMesh_IncrementalMesh(solid,.001,False,.1,True)
             StlAPI_Writer().Write(solid,str(source))
-            before=source.read_bytes();quality=convert_mesh(source,output,samples=500)
+            from . import validation
+            from mesh2cad.__main__ import verify_step
+            before=source.read_bytes()
+            with patch.object(validation,'read_step',wraps=validation.read_step) as read, \
+                 patch.object(validation,'solid_checks',wraps=validation.solid_checks) as checks:
+                quality=convert_mesh(source,output,samples=500)
+            self.assertEqual(read.call_count,1)
+            self.assertEqual(checks.call_count,1)
+            raw=json.loads(output.with_suffix('.construction.json').read_text())
+            # Keep the old report fields equivalent to upstream's independent verifier.
+            for key,value in verify_step(output).items():self.assertEqual(raw[key],value)
+
             self.assertTrue(quality['acceptance']['accepted'])
             self.assertEqual(quality['step_quality']['surface_type_counts'],{'plane':6,'cylinder':1})
             self.assertEqual(quality['step_quality']['solids'],1)
@@ -61,6 +73,22 @@ class ConverterTests(unittest.TestCase):
             self.assertEqual(source.read_bytes(),before)
             with self.assertRaises(FileExistsError):convert_mesh(source,output,samples=50)
             with self.assertRaises(ValueError):convert_mesh(source,source,samples=50)
+
+    def test_planar_solid_is_accepted_as_planar_after_single_roundtrip(self):
+        from . import validation
+        with tempfile.TemporaryDirectory() as temporary:
+            source=Path(temporary)/'box.stl';output=Path(temporary)/'box.step'
+            source.write_bytes(trimesh.creation.box().export(file_type='stl'))
+            before=source.read_bytes()
+            with patch.object(validation,'read_step',wraps=validation.read_step) as read:
+                quality=convert_mesh(source,output,samples=100)
+            self.assertEqual(read.call_count,1)
+            self.assertTrue(quality['acceptance']['valid_complete_solid'])
+            self.assertFalse(quality['acceptance']['has_recovered_curved_faces'])
+            self.assertTrue(quality['acceptance']['accepted'])
+            self.assertEqual(quality['criteria_policy'],'planar_source_fidelity')
+            self.assertEqual(quality['step_quality']['surface_type_counts'],{'plane':6})
+            self.assertEqual(source.read_bytes(),before)
 
 
 if __name__=='__main__':unittest.main()

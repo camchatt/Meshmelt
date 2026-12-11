@@ -53,7 +53,7 @@ class IntentPipelineTests(unittest.TestCase):
             folder=Path(temp)/'candidate';folder.mkdir()
             (folder/'candidate.step').write_bytes(b'converter stub artifact')
             args=['worker','convert',str(folder),'--policy','analytic','--intent-json',json.dumps(INTENT)]
-            with patch.object(sys,'argv',args), patch.object(browser_worker,'convert_mesh',return_value={'acceptance':{'accepted':True}}) as convert, patch.object(browser_worker,'candidate_preview'), patch.object(browser_worker,'progress'):
+            with patch.object(sys,'argv',args), patch('recovery.mesh_intersections.check_source_file',return_value={'passed':True}), patch.object(browser_worker,'convert_mesh',return_value={'acceptance':{'accepted':True}}) as convert, patch.object(browser_worker,'candidate_preview'), patch.object(browser_worker,'progress'):
                 self.assertEqual(browser_worker.main(),0)
             self.assertEqual(convert.call_args.kwargs['intent'],INTENT)
 
@@ -63,21 +63,32 @@ class IntentPipelineTests(unittest.TestCase):
             args=['worker','convert',str(folder),'--policy','analytic','--intent-json',json.dumps(INTENT)]
             quality={'acceptance':{'accepted':False},'criteria_policy':'smooth_user_intent',
                      'reconstruction':{'status':'unsupported','message':'No supported repeating thread was measured.'}}
-            with patch.object(sys,'argv',args), patch.object(browser_worker,'convert_mesh',return_value=quality), patch.object(browser_worker,'candidate_preview') as preview, patch.object(browser_worker,'progress') as progress:
+            with patch.object(sys,'argv',args), patch('recovery.mesh_intersections.check_source_file',return_value={'passed':True}), patch.object(browser_worker,'convert_mesh',return_value=quality), patch.object(browser_worker,'candidate_preview') as preview, patch.object(browser_worker,'progress') as progress:
                 self.assertEqual(browser_worker.main(),2)
                 preview.assert_not_called()
                 self.assertEqual(progress.call_args.args[1],'unsupported')
             self.assertFalse((folder/'candidate.step').exists())
             self.assertEqual(json.loads((folder/'candidate.evaluation.json').read_text()),quality)
 
+    def test_crossing_preflight_blocks_worker_before_conversion(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)/'candidate';folder.mkdir()
+            args=['worker','convert',str(folder),'--policy','analytic']
+            with patch.object(sys,'argv',args), patch('recovery.mesh_intersections.check_source_file',return_value={'passed':False,'message':'Surface crossings detected'}), patch.object(browser_worker,'convert_mesh') as convert, patch.object(browser_worker,'candidate_preview') as preview:
+                with self.assertRaisesRegex(ValueError,'Surface crossings detected'):browser_worker.main()
+                convert.assert_not_called();preview.assert_not_called()
+            self.assertFalse((folder/'candidate.step').exists())
+
 
 class StepExportTests(unittest.TestCase):
     def job(self,intent_mode=False):
         checks={key:True for key in COMMON};checks['accepted']=True
         checks['sampled_fidelity_within_target']=not intent_mode
+        if not intent_mode:checks['exact_curve_on_surface_valid']=True
         job={'status':'complete','quality':{'acceptance':checks}}
         if intent_mode:
             job['intent']=copy.deepcopy(INTENT)
+            checks['exact_curve_on_surface_valid']=True
             checks.update(user_dimensions_satisfied=True,thread_feature_evidence_supported=True,native_curve_on_surface_within_bound=True)
             job['quality'].update(criteria_policy='smooth_user_intent',required_acceptance_checks=COMMON+['user_dimensions_satisfied','thread_feature_evidence_supported','native_curve_on_surface_within_bound'])
         return job
@@ -89,6 +100,8 @@ class StepExportTests(unittest.TestCase):
         # Raw STEP parameter correspondence remains a diagnostic. The declared
         # native geometric consistency bound is mandatory and independently checked.
         intent_job['quality']['acceptance']['exact_curve_on_surface_valid']=False
+        self.assertFalse(mesh_routes.step_export_allowed(intent_job))
+        intent_job['quality']['acceptance']['exact_curve_on_surface_valid']=True
         self.assertTrue(mesh_routes.step_export_allowed(intent_job))
         intent_job['quality']['acceptance']['user_dimensions_satisfied']=False
         self.assertFalse(mesh_routes.step_export_allowed(intent_job))

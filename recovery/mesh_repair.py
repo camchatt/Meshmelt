@@ -45,9 +45,12 @@ def _parts(mesh):
         for other in users[1:]:rows.extend([users[0][0],other[0]]);cols.extend([other[0],users[0][0]])
     graph=coo_matrix((np.ones(len(rows)),(rows,cols)),shape=(len(mesh.faces),len(mesh.faces))).tocsr()
     count,labels=connected_components(graph,directed=False)
-    parts=[]
-    for index in range(count):
-        ids=np.flatnonzero(labels==index);faces=np.asarray(mesh.faces)[ids]
+    order = np.argsort(labels, kind='stable')
+    boundaries = np.r_[0, np.cumsum(np.bincount(labels, minlength=count))]
+    parts = []
+    for start, end in zip(boundaries[:-1], boundaries[1:]):
+        ids = order[start:end]
+        faces = np.asarray(mesh.faces)[ids]
         vertices,inverse=np.unique(faces,return_inverse=True)
         part=trimesh.Trimesh(np.asarray(mesh.vertices)[vertices],inverse.reshape(-1,3),process=False)
         parts.append((ids,part))

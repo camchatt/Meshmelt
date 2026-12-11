@@ -1,7 +1,7 @@
-Meshmelt - 0.1.12 preliminary
+Meshmelt - 0.1.13-rc.20 preview
 
 Turn supported meshes into usable CAD, locally on Windows. Meshmelt is a free,
-open-source app for inspecting and cleaning mesh files, then attempting to recover
+source-available app for inspecting and cleaning mesh files, then attempting to recover
 CAD surfaces for STEP export. It works best with clean, closed mechanical parts
 with recognizable planes and curves.
 
@@ -9,10 +9,10 @@ This is preliminary software. Some details may stay faceted, smooth fitting may
 change dimensions, and some models will not convert. Meshmelt does not restore the
 original CAD sketches, feature tree or design history.
 
-Download for Windows (https://mesh-to-cad.camchatt.chatgpt.site/#download) ·
-0.1.12 release and checksums (https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) ·
-Report a problem (https://github.com/camchatt/mesh-to-cad/issues) ·
-License (https://github.com/camchatt/mesh-to-cad/blob/main/LICENSE.md)
+Download for Windows (https://labs.camchatt.com/#download) ·
+Previous 0.1.12 release and checksums (https://github.com/camchatt/Meshmelt/releases/tag/v0.1.12) ·
+Report a problem (https://github.com/camchatt/Meshmelt/issues) ·
+License (https://github.com/camchatt/Meshmelt/blob/main/LICENSE.md)
 
 What you can do
 
@@ -34,12 +34,12 @@ What you can do
 Meshmelt currently does not import STEP or Rhino 3DM, or export IGES, BREP or
 3DM. OBJ materials/textures and 3MF slicer settings are not imported. STL and OBJ
 coordinates are assumed to be millimetres; 3MF units and build transforms are
-applied. See import and cleanup details (https://github.com/camchatt/mesh-to-cad/blob/main/docs/MESH-IMPORT-REPAIR.md).
+applied. See import and cleanup details (https://github.com/camchatt/Meshmelt/blob/main/docs/MESH-IMPORT-REPAIR.md).
 
 Get the Windows app
 
 1. Download the Windows x64 portable ZIP from the
-   website (https://mesh-to-cad.camchatt.chatgpt.site/#download).
+   website (https://labs.camchatt.com/#download).
 2. Compare its SHA-256 with the release checksum, then use Windows Extract All
    to extract the entire ZIP into a writable folder.
 3. Open Meshmelt.exe. Keep _internal, licenses and the other bundled files
@@ -99,8 +99,7 @@ externally before conversion; excessive reduction can erase useful detail.
 
 Expect limitations with noisy scans, organic shapes, missing geometry and
 unsupported threads. Specialized shell and joint reconstruction cover bounded
-shape families, rather than arbitrary feature recognition. Entirely planar parts
-currently fail the recovered-curve acceptance gate. A compact output is not
+shape families, rather than arbitrary feature recognition. Planar parts use their separate planar-source-fidelity acceptance policy. A compact output is not
 guaranteed: one recorded curved shell has five smooth main skins but 22,119 CAD
 faces across the whole hybrid result.
 
@@ -122,12 +121,12 @@ involved models. Triangle count and CAD face count alone do not predict runtime.
 | Supported socket joint | 32,880 | 35 | 81.98 s, reconstruction and validation only |
 | Curved shell (hybrid result) | 42,418 | 22,119 | 124.28 s, reconstruction and validation only; about 141 s including final preview |
 
-These are individual historical runs, not fresh benchmarks of 0.1.12 or runtime
+These are individual historical runs, not fresh benchmarks of RC18 or runtime
 guarantees. The larger examples exclude prior import/cleanup; the listed 81.98 s
 and 124.28 s also exclude final preview. Different methods and checks were used,
 so the rows are not an end-to-end speed ranking. See the
-small-part benchmark methodology (https://github.com/camchatt/mesh-to-cad/blob/main/benchmarks/README.md) and
-detailed capabilities, recorded results and limits (https://github.com/camchatt/mesh-to-cad/blob/main/docs/CAPABILITIES-AND-LIMITS.md).
+small-part benchmark methodology (https://github.com/camchatt/Meshmelt/blob/main/benchmarks/README.md) and
+detailed capabilities, recorded results and limits (https://github.com/camchatt/Meshmelt/blob/main/docs/CAPABILITIES-AND-LIMITS.md).
 
 What makes supported conversions practical?
 
@@ -141,8 +140,53 @@ mesh-fidelity error.
 CPU geometry/index reuse, lighter previews and bounded validation sampling reduce
 some processing work. GPU conversion is not implemented. None of these
 improvements bypasses the input limits or restores original CAD history.
-Read the technical details and accuracy caveats (https://github.com/camchatt/mesh-to-cad/blob/main/docs/CAPABILITIES-AND-LIMITS.md).
+Read the technical details and accuracy caveats (https://github.com/camchatt/Meshmelt/blob/main/docs/CAPABILITIES-AND-LIMITS.md).
 
 Licensing and more information
 
-Original application code is MIT-licensed. Bundled components retain their own licenses; see APPLICATION-SOURCE-LICENSE.md, THIRD-PARTY-NOTICES.txt and licenses/. Source and further documentation: https://github.com/camchatt/mesh-to-cad
+Application source is available for inspection; no app-wide open-source license is granted. Bundled components retain their own licenses; see APPLICATION-SOURCE-LICENSE.md, THIRD-PARTY-NOTICES.txt and licenses/. Source and further documentation: https://github.com/camchatt/Meshmelt
+
+
+## Smooth dome update (0.1.13-rc.18)
+
+Supported annular-grid domes can now reconstruct as a continuous B-spline cap, smooth skirt and planar base, with height regenerated inside Meshmelt. Select Smooth dome reconstruction and set Dome height or leave it blank for source recovery. Footprint and skirt stay fixed; allowed cap rise is 0.5-2 times the source. The provided coarse example uses an explicit 0.4 mm sampled fit target and measures about 0.31 mm baseline deviation. Other freeform meshes and arbitrary sampling are not supported by this bounded method. See docs/releases/0.1.13-rc.18.md in the source distribution.
+
+
+## Smooth dome update (0.1.13-rc.19)
+
+Supported annular-grid domes can now reconstruct as a continuous B-spline cap, smooth skirt and planar base, with height regenerated inside Meshmelt. Select Smooth dome reconstruction and set Dome height or leave it blank for source recovery. Footprint and skirt stay fixed; allowed cap rise is 0.5-2 times the source. The provided coarse example uses an explicit 0.4 mm sampled fit target and measures about 0.31 mm baseline deviation. Other freeform meshes and arbitrary sampling are not supported by this bounded method. See docs/releases/0.1.13-rc.19.md in the source distribution.
+
+
+# Meshmelt 0.1.13-rc.20 preview
+
+Adds smooth source-derived recovery of supported Z-axis stepped shafts, full tori, round bosses on rectangular stock, and drilled plates. These reconstruct as genuine cylinders, torus surfaces and planes instead of source-faceted fallback. The five recorded original meshes produce 7, 5, 1, 8 and 3 smooth CAD faces (plate, shaft, ring, boss mount, irregular dome).
+
+Select Smooth mechanical primitives, or let Auto recognize a supported family. Optional bore diameter and torus major-radius controls regenerate CAD from the original mesh. Smooth dome reconstruction retains its real height control. These are bounded geometry families, not arbitrary scan/freeform or CAD-history recovery.
+
+Valid CAD above the requested fit target can now be downloaded with a clear warning. Acceptance remains false when the fit target fails. The app displays measured mesh-to-CAD and CAD-to-mesh deviations and a Download STEP (above tolerance) button. A valid smooth candidate is not silently replaced by facets merely because its fit target fails. Solid, exact serialized STEP, topology, source integrity and other non-fit failures still block download. Intentional feature topology changes require an explicit matching design-topology check.
+
+The original irregular dome measures about 0.31 mm sampled baseline deviation. At a 0.1 mm target it remains valid downloadable smooth CAD with a warning; a 0.4 mm target is an explicit looser fitting choice. Measurements are sampled rather than certified global bounds. Check dimensions and the edits you need before use.
+
+The Windows app performs conversion locally. No external Python, cloud account or AI provider is required. Private learning/training modules, research datasets and checkpoints are excluded. Existing third-party licences, notices and dependency corresponding sources remain included.
+
+
+## Smooth dome update (0.1.13-rc.20)
+
+Supported annular-grid domes can now reconstruct as a continuous B-spline cap, smooth skirt and planar base, with height regenerated inside Meshmelt. Select Smooth dome reconstruction and set Dome height or leave it blank for source recovery. Footprint and skirt stay fixed; allowed cap rise is 0.5-2 times the source. The provided coarse example uses an explicit 0.4 mm sampled fit target and measures about 0.31 mm baseline deviation. Other freeform meshes and arbitrary sampling are not supported by this bounded method. See docs/releases/0.1.13-rc.20.md in the source distribution.
+
+
+# Meshmelt 0.1.13-rc.20 preview
+
+Adds General smooth surfaces: source-driven analytic segmentation and existing MIT LSCM/bicubic B-spline patch fitting, rather than selecting only named whole-body families. Auto retains supported specific methods and uses general fitting otherwise. Closed periodic support topology and planar subdivision stability are corrected. For graph-like solids, a source-derived projection adapter fits an unstructured cap and constructs exact cap/ruled-wall/base boundaries. It rejects holes, undercuts and ambiguous overhangs rather than relaxing validity.
+
+Frozen qualification: 11 new cases, 7 genuinely smooth downloadable variants across 4 geometric types, 5 within the 0.1 mm target and 2 sphere variants above target with warnings. Cone/rotation have 3 faces; sphere/remesh have 1; rotated tapered housing has 9; unstructured saddle/rotation have 6 (bicubic cap, four ruled B-spline walls and planar base). Four cases stay blocked: bent hollow pipe, warped ellipsoid, open negative, and the external NIST additive manufacturing artifact. No cases were substituted; no timeout occurred under the 90-second local supervisor budget.
+
+The externally authored NIST artifact is not a successful conversion. Its partial recovery fails exact shared trim checks and is blocked. Generated source meshes are CC0; NIST source is US-government public-domain work with attribution S.P. Moylan et al./NIST. No STEP reference or generator lookup supplies conversion geometry. The frozen set was used during development and qualification, not as a blind independent generalization benchmark or training dataset.
+
+The general path currently limits input to 30,000 triangles. It is not arbitrary scan/freeform recovery or original feature-history restoration. Independent spline charts may retain source patches or fail exact boundaries. No global G1 continuity claim is made across all patch joins; projected cap is one bicubic support with intentional wall/shoulder creases. Full source-fit and boundary-motion measurements remain reported.
+
+Above-target fit alone remains a warned STEP download with accepted:false. Exact serialized geometry, solid, manifold, source integrity and other non-fit failures still block export. A faceted result is not relabeled as smooth success. Existing legacy analytic and strict mesh modes remain separate.
+
+Actual workflow qualification used the existing public worker's fixed 20,000 area samples per direction, although the initial frozen plan stated 2,000; both RC19 baseline and RC20 used 20,000, with no sampling relaxation. These are sampled checks, not certified global error bounds. Original source bytes stay unchanged.
+
+The Windows app performs conversion locally with bundled geometry libraries. No external Python, cloud account or AI provider is required. Private training code, datasets and checkpoints remain excluded. Third-party notices and corresponding-source materials are retained.

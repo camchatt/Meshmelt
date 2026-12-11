@@ -15,3 +15,10 @@ validation/
 *.log
 .env
 .env.local
+
+# Private research, learned checkpoints and local qualification fixtures
+recovery/models/
+benchmarks/reference_cad/
+tests/fixtures/
+releases/
+.env.*

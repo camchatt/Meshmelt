@@ -3,7 +3,7 @@ import os,sys,json,time,socket,threading,secrets,argparse,webbrowser,ctypes
 from pathlib import Path
 from fastapi import Request
 
-VERSION='0.1.12'
+VERSION='0.1.13-rc.23'
 WORKER_MODE=len(sys.argv)>1 and sys.argv[1]=='--geometry-worker'
 WORKER_FOLDER=Path(sys.argv[3]) if WORKER_MODE and len(sys.argv)>3 else None
 ORIGINAL_ARGS=list(sys.argv)
@@ -81,7 +81,7 @@ def main():
         sys.argv=[sys.argv[0],*sys.argv[2:]]
         from recovery.browser_worker import main as worker
         return worker()
-    parser=argparse.ArgumentParser(description='Meshmelt free standalone mesh recovery workbench')
+    parser=argparse.ArgumentParser(description='Meshmelt local mesh-to-CAD workbench')
     parser.add_argument('--no-browser',action='store_true');parser.add_argument('--port',type=int,default=0)
     parser.add_argument('--data-dir',type=Path);args=parser.parse_args()
     data=(args.data_dir or user_data()).resolve();data.mkdir(parents=True,exist_ok=True)
@@ -134,7 +134,7 @@ def main():
         def stop():time.sleep(.3);state['server'].should_exit=True
         threading.Thread(target=stop,daemon=True).start()
         return {'stopping':True}
-    ui=resources()/'web'
+    ui = resources() / ('web' if getattr(sys, 'frozen', False) else 'frontend/dist')
     @app.get('/',response_class=HTMLResponse)
     def index():
         html=(ui/'index.html').read_text(encoding='utf8')
@@ -147,9 +147,25 @@ def main():
     server=uvicorn.Server(uvicorn.Config(app,host='127.0.0.1',port=port,log_level='info',loop='asyncio',http='h11',ws='none',access_log=False));state['server']=server
     if not args.no_browser:
         def open_ui():
+            problem = 'Meshmelt did not start listening in time.'
             for _ in range(100):
-                if server.started:webbrowser.open(url);return
+                if server.started:
+                    try:
+                        if webbrowser.open(url):
+                            return
+                        problem = 'Windows could not open the default browser.'
+                    except Exception as exc:
+                        problem = f'Browser launch failed: {exc}'
+                    break
                 time.sleep(.1)
+            log = data / 'logs' / 'desktop.log'
+            with log.open('a', encoding='utf-8') as stream:
+                stream.write(f'{problem}\nLocal address: {url}\n')
+            if os.name == 'nt':
+                ctypes.windll.user32.MessageBoxW(
+                    None, f'{problem}\n\nLocal address: {url}\nLog: {log}',
+                    'Meshmelt', 0x10
+                )
         threading.Thread(target=open_ui,daemon=True).start()
     try:server.run(sockets=[sock])
     finally:

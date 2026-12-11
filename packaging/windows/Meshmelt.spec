@@ -12,6 +12,8 @@ datas=[(str(root/'frontend/dist'),'web'),(str(root/'fixtures/mesh_recovery'),'fi
        (str(root/'LICENSES/MESH2CAD-MIT.txt'),'licenses/mesh2cad'),
        (str(root/'recovery/THREAD-APACHE-2.0.txt'),'licenses/cq_warehouse'),
        (str(root/'recovery/THREAD-NOTICE.txt'),'licenses/cq_warehouse')]+metadata
+# Optional advisory checkpoints are not part of the public source checkout.
+if (root/'recovery/models').is_dir():datas.append((str(root/'recovery/models'),'recovery/models'))
 hidden=collect_submodules('OCP')+['igl.pyigl_core','uvicorn.logging','uvicorn.loops.asyncio','uvicorn.protocols.http.h11_impl','uvicorn.lifespan.on','scipy.spatial.transform._rotation_groups']
 a=Analysis([str(root/'packaging/windows/desktop_entry.py')],pathex=[str(root),str(root)],
            binaries=[],datas=datas,hiddenimports=hidden,hookspath=[],hooksconfig={},

@@ -117,7 +117,7 @@ def _check_3mf(data):
         # never hidden by an otherwise valid build section.
         for key in objects: count(key)
         build = main.findall('./{*}build/{*}item')
-        if not build or len(build)>1000: raise ValueError('3MF must contain 1–1,000 build instances')
+        if not build or len(build)>1000: raise ValueError('3MF must contain 1-1,000 build instances')
         roots = [(reference(item,main_path), transform(item)) for item in build]
         expanded = [count(key) for key, _ in roots]
         if sum(x[0] for x in expanded)>MAX_TRIANGLES or sum(x[1] for x in expanded)>1000:
@@ -212,8 +212,11 @@ def prepare_import(original_path, normalized_stl_path, report_path):
         normalized_stl_path.write_bytes(data)
         report['stl_quantization_max_mm']=0.0  # No reserialization, including ASCII STL.
     else: normalized_stl_path.write_bytes(trimesh.exchange.stl.export_stl(mesh))
+    from .mesh_repair import _indexed
+    report['connected_shells'] = int(_indexed(mesh).body_count)
     report.update(normalized_sha256=digest(normalized_stl_path), normalized_bytes=normalized_stl_path.stat().st_size,
                   original_immutable=digest(original_path)==report['original_sha256'])
     if not report['original_immutable']: raise RuntimeError('Original source changed during import')
-    report_path.write_text(json.dumps(report,indent=2),encoding='utf-8')
+    from converter_app.atomic_json import write_json_atomic
+    write_json_atomic(report_path, report)
     return report
