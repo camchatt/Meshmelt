@@ -7,7 +7,7 @@ site=Path(importlib.util.find_spec('OCP').origin).parent.parent
 metadata=[]
 for name in ('numpy','scipy','trimesh','networkx','libigl','cadquery-ocp','cadquery','fastapi','starlette','pydantic','uvicorn','python-multipart'):
     metadata+=copy_metadata(name)
-datas=[(str(root/'frontend/dist'),'web'),(str(root/'fixtures/mesh_recovery'),'fixtures/mesh_recovery'),
+datas=[(str(root/'recovery/helpers'),'recovery/helpers'),(str(root/'frontend/dist'),'web'),(str(root/'fixtures/mesh_recovery'),'fixtures/mesh_recovery'),
        (str(site/'cadquery_ocp.libs'),'cadquery_ocp.libs'),(str(site/'vtk.libs'),'vtk.libs'),
        (str(root/'LICENSES/MESH2CAD-MIT.txt'),'licenses/mesh2cad'),
        (str(root/'recovery/THREAD-APACHE-2.0.txt'),'licenses/cq_warehouse'),

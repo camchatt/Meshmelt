@@ -219,7 +219,7 @@ def fit_axial_sections(mesh, frame, origin, lower, upper, target):
     }
 
 
-def radial_vessel(source, target):
+def radial_vessel(source, target, *, ordered_cavity=False):
     """Fit inner wall, rolled rim and outer wall through radial sections."""
     # Find a supported base plane among the largest triangles. Refit its
     # normal from the other parallel faces to reduce float STL noise.
@@ -249,10 +249,10 @@ def radial_vessel(source, target):
     mesh, frame = section_frame(source, axis, reference, center)
     span = np.ptp(mesh.vertices[:, 2])
     epsilon = max(1e-6, span * .00002)
-    return fit_radial_sections(mesh, frame, center, span, epsilon, target)
+    return fit_radial_sections(mesh, frame, center, span, epsilon, target, ordered_cavity=ordered_cavity)
 
 
-def fit_radial_sections(mesh, frame, center, span, height_epsilon, target):
+def fit_radial_sections(mesh, frame, center, span, height_epsilon, target, *, ordered_cavity=False):
     base_height, upper = mesh.bounds[:, 2]
     shoulder = upper - .0093 * span
     phase = (np.arange(288) + .213) / 288
@@ -358,27 +358,39 @@ def fit_radial_sections(mesh, frame, center, span, height_epsilon, target):
                 errors.extend(cKDTree(orig).query(rz)[0])
                 errors.extend(cKDTree(rz).query(orig)[0])
         return np.percentile(errors,[95,99,100]).tolist()
-    best = None
-    for n, wall, rim in ((72, 75, 24), (96, 95, 30), (120, 120, 36)):
-        patches = [fit_strip(sections, n, size, .018)
-                   for sections, size in zip(training, (wall, rim, wall))]
-        errors = profile_error(patches, hold)
-        try:
-            shape = close_strips(patches, [(0, 0., []), (2, floor_height, [])])
-        except (ValueError, RuntimeError):
-            continue
-        if best is None or errors[1] < best[0][1]:
-            best = errors, shape
-        if errors[1] < .26 * target and errors[2] < target:
-            break
-    if best is None:
-        raise ValueError("Could not sew the fitted radial sections.")
-    errors, shape = best
+    if ordered_cavity:
+        from .ordered_cavity import ordered_wall
+        # Keep the fine periodic exterior and lip of the section reconstruction.
+        # The ordered interior joins the same lip rail and a separate planar floor.
+        n, wall, rim = 120, 120, 36
+        patches = [fit_strip(training[0], n, wall, .018), fit_strip(training[1], n, rim, .018),
+                   ordered_wall(training[2], training[0], phase, n, floor_height, shoulder,
+                                span, height_epsilon, target)]
+        shape = close_strips(patches, [(0, 0., []), (2, floor_height, [])])
+        errors = profile_error(patches[:2], hold[:2])
+    else:
+        best = None
+        for n, wall, rim in ((72, 75, 24), (96, 95, 30), (120, 120, 36)):
+            patches = [fit_strip(sections, n, size, .018)
+                       for sections, size in zip(training, (wall, rim, wall))]
+            errors = profile_error(patches, hold)
+            try:
+                shape = close_strips(patches, [(0, 0., []), (2, floor_height, [])])
+            except (ValueError, RuntimeError):
+                continue
+            if best is None or errors[1] < best[0][1]:
+                best = errors, shape
+            if errors[1] < .26 * target and errors[2] < target:
+                break
+        if best is None:
+            raise ValueError("Could not sew the fitted radial sections.")
+        errors, shape = best
     if not (np.array_equal(frame, np.eye(3)) and not center.any()):
         shape = world_shape(shape, frame, center)
     return shape, {
         "strategy": "radial_section_vessel",
         "section_axis": frame[:, 2].tolist(),
         "spline_faces": 6,
-        "section_p95_p99_max_mm": errors,
+        "exterior_and_rim_section_p95_p99_max_mm" if ordered_cavity else "section_p95_p99_max_mm": errors,
+        "ordered_cavity": ordered_cavity,
     }

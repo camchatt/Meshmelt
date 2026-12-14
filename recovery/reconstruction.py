@@ -82,10 +82,10 @@ def select_strategy(mesh,requested):
     return selected,evidence
 
 
-def reconstruct(mesh_path,step_path,strategy,options,evidence,progress=None,runtime=None,samples=20000):
+def reconstruct(mesh_path,step_path,strategy,options,evidence,progress=None,runtime=None,samples=20000,*,construction_search=False,section_search=False,original_profiles=None):
     if strategy=='general_smooth':
         from .general_smooth import reconstruct as build_general
-        return build_general(mesh_path,step_path,options,progress,runtime,samples)
+        return build_general(mesh_path,step_path,options,progress,runtime,samples,construction_search=construction_search,section_search=section_search,original_profiles=original_profiles)
     if strategy=='smooth_primitives':
         from .smooth_primitives import reconstruct as build_primitives
         return build_primitives(mesh_path,step_path,options,progress,runtime,samples)

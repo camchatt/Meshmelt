@@ -125,6 +125,118 @@ def edge_polylines(shape, lin, ang=0.1):
     return np.array(segs).reshape(-1, 6)
 
 
+
+def surface_isocurves(shape, lin=.025, ang=.15, density=3, max_faces=500,
+                      max_segments=40000, max_edges_per_face=512, time_budget_seconds=5.):
+    """Display-only U/V curves clipped by exact face pcurves; never triangulation.
+
+    Intersections divide each parameter line into trim-safe intervals. Face
+    classification chooses the interior intervals, including holes and periodic
+    seams. Ambiguous trims or exhausted budgets omit optional display curves.
+    """
+    import time
+    from OCP.Adaptor3d import Adaptor3d_IsoCurve
+    from OCP.BRepAdaptor import BRepAdaptor_Curve2d
+    from OCP.BRepClass import BRepClass_FaceClassifier
+    from OCP.Geom2d import Geom2d_Line,Geom2d_TrimmedCurve
+    from OCP.Geom2dAPI import Geom2dAPI_InterCurveCurve
+    from OCP.GeomAbs import GeomAbs_IsoU,GeomAbs_IsoV
+    from OCP.gp import gp_Pnt2d,gp_Dir2d
+    from OCP.TopAbs import TopAbs_IN,TopAbs_ON,TopAbs_FORWARD
+    faces=faces_of(shape);segs=[];drawn=0;curve_count=0;limitations=set()
+    deadline=time.monotonic()+max(0.,time_budget_seconds)
+    density=max(1,min(8,int(density)));uv_tol=1e-9
+    def in_face(face,u,v):
+        return BRepClass_FaceClassifier(face,gp_Pnt2d(float(u),float(v)),uv_tol).State() in (TopAbs_IN,TopAbs_ON)
+    for fi,original in enumerate(faces):
+        if fi>=max_faces or len(segs)>=max_segments or time.monotonic()>=deadline:
+            limitations.add('Display budget reached; remaining CAD faces have no isocurves.')
+            break
+        before=len(segs)
+        try:
+            face=TopoDS.Face_s(original.Oriented(TopAbs_FORWARD))
+            bounds=np.asarray(BRepTools.UVBounds_s(face),dtype=float)
+            if not np.isfinite(bounds).all() or max(abs(bounds))>1e50 or bounds[1]-bounds[0]<=uv_tol or bounds[3]-bounds[2]<=uv_tol:
+                limitations.add('Unbounded or singular surface domains were omitted.');continue
+            edges=edges_of(face)
+            if len(edges)>max_edges_per_face:
+                limitations.add('Faces with excessive trim complexity were omitted.');continue
+            trims=[]
+            for edge in edges:
+                if BRep_Tool.Degenerated_s(edge):continue
+                adaptor=BRepAdaptor_Curve2d(edge,face);first,last=adaptor.FirstParameter(),adaptor.LastParameter()
+                if not math.isfinite(first) or not math.isfinite(last):raise ValueError('Unbounded trim')
+                branches=[edge]
+                if BRep_Tool.IsClosed_s(edge,face):branches.append(TopoDS.Edge_s(edge.Reversed()))
+                for branch in branches:
+                    pc=BRep_Tool.CurveOnSurface_s(branch,face,0.,0.)
+                    if pc is None:raise ValueError('Missing pcurve')
+                    trims.append(Geom2d_TrimmedCurve(pc,first,last))
+            if not trims:raise ValueError('No trim boundaries')
+            surface=BRepAdaptor_Surface(face)
+            for axis in (0,1):
+                lower,upper=bounds[2*axis:2*axis+2]
+                start,stop=bounds[2*(1-axis):2*(1-axis)+2]
+                for fixed in np.linspace(lower,upper,density+2)[1:-1]:
+                    if len(segs)>=max_segments or time.monotonic()>=deadline:
+                        limitations.add('Display budget reached; remaining CAD isocurves were omitted.');break
+                    try:
+                        origin=gp_Pnt2d(float(fixed),0.) if axis==0 else gp_Pnt2d(0.,float(fixed))
+                        direction=gp_Dir2d(0.,1.) if axis==0 else gp_Dir2d(1.,0.)
+                        line=Geom2d_Line(origin,direction);cuts=[float(start),float(stop)]
+                        for trim in trims:
+                            if time.monotonic()>=deadline:raise TimeoutError('Display budget')
+                            intersection=Geom2dAPI_InterCurveCurve(line,trim,uv_tol)
+                            if intersection.NbSegments():
+                                raise ValueError('Ambiguous trim overlap')
+                            for index in range(1,intersection.NbPoints()+1):
+                                point=intersection.Point(index);value=point.Y() if axis==0 else point.X()
+                                if start-uv_tol<=value<=stop+uv_tol:cuts.append(float(np.clip(value,start,stop)))
+                            if len(cuts)>4096:raise ValueError('Excessive trim intersections')
+                        cuts=sorted(cuts);unique=[]
+                        for value in cuts:
+                            if not unique or value-unique[-1]>uv_tol:unique.append(value)
+                        line_segments=[];intervals=0
+                        for first,last in zip(unique[:-1],unique[1:]):
+                            middle=(first+last)/2
+                            u,v=(fixed,middle) if axis==0 else (middle,fixed)
+                            if last-first<=uv_tol or not in_face(face,u,v):continue
+                            curve=Adaptor3d_IsoCurve(surface,GeomAbs_IsoU if axis==0 else GeomAbs_IsoV,float(fixed),float(first),float(last))
+                            samples=GCPnts_TangentialDeflection(curve,ang,lin)
+                            count=samples.NbPoints()
+                            if count>2048 or len(segs)+len(line_segments)+count-1>max_segments:
+                                raise ValueError('Curve sampling budget')
+                            points=[_v(samples.Value(index)) for index in range(1,count+1)]
+                            params=[samples.Parameter(index) for index in range(1,count+1)]
+                            if not np.isfinite(points).all():raise ValueError('Non-finite surface samples')
+                            interval_start=len(line_segments)
+                            for a,b,ta,tb in zip(points[:-1],points[1:],params[:-1],params[1:]):
+                                # Redundant classifier checks fail closed if an
+                                # intersection algorithm reports an inconsistent interval.
+                                for fraction in (0.,.25,.5,.75,1.):
+                                    t=ta+(tb-ta)*fraction;u,v=(fixed,t) if axis==0 else (t,fixed)
+                                    if not in_face(face,u,v):raise ValueError('Trim interval classification failed')
+                                if np.linalg.norm(b-a)>1e-12:line_segments.append(np.concatenate([a,b]))
+                            if len(line_segments)>interval_start:intervals+=1
+                        if line_segments:
+                            segs.extend(line_segments);curve_count+=intervals
+                    except Exception:
+                        limitations.add('Unsupported, ambiguous or over-budget isocurves were omitted.')
+        except Exception:
+            limitations.add('Faces with unsupported surface or trim data were omitted.')
+        if len(segs)>before:drawn+=1
+    skipped=len(faces)-drawn
+    status='partial' if limitations or skipped else 'complete'
+    if not segs:status='unavailable'
+    report={'status':status,'faces_total':len(faces),'faces_drawn':drawn,'faces_skipped':skipped,
+            'curve_count':curve_count,'segment_count':len(segs),'limitations':sorted(limitations),
+            'linear_deflection_mm':lin,'angular_deflection_rad':ang,'curves_per_parameter_direction':density,
+            'max_faces':max_faces,'max_segments':max_segments,'time_budget_seconds':time_budget_seconds,
+            'clipping':'Intersections with BRep edge pcurves, then trimmed-face classification',
+            'display_only':True}
+    return np.asarray(segs,dtype=float).reshape(-1,6),report
+
+
 def solid_checks(shape):
     def count(kind):
         ex, n = TopExp_Explorer(shape, kind), 0

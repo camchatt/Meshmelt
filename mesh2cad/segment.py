@@ -17,7 +17,6 @@ more per facet than cylinders on the same export).
 """
 from __future__ import annotations
 import math
-from time import monotonic
 from collections import deque, defaultdict
 import numpy as np
 import trimesh
@@ -315,7 +314,7 @@ class Segmenter:
             return fit_cache[key]
         if context is None:context={}
         if 'geometry' not in context:
-            P=context["points"] if "points" in context else self._region_points(grp)
+            P=self._region_points(grp)
             C,N,W=self.pcent[grp],self.pnormal[grp],self.parea[grp]
             ext=float(np.linalg.norm(P.max(0)-P.min(0)))
             context['geometry']=(P,C,N,W,ext)
@@ -364,16 +363,11 @@ class Segmenter:
         return out
 
     # ------------------------------------------------------------ passes
-    def _curved_pass(self, min_patches, free, regions_out, skip=None, failed=None, progress=None):
+    def _curved_pass(self, min_patches, free, regions_out, skip=None, failed=None):
         nsmooth = np.array([sum(1 for (a, _) in self.padj[p].values() if self.a_flat * 0.5 < a <= self.a_bend)
                             for p in range(self.np)])
-        seeds = [p for p in np.lexsort((self.parea, -nsmooth))
-                 if nsmooth[p] > 0 and free[p] and (skip is None or not skip[p])]
-        next_update = 0.
-        for index, s in enumerate(seeds):
-            if progress is not None and monotonic() >= next_update:
-                progress(index, len(seeds))
-                next_update = monotonic() + 5.
+        seeds = [p for p in np.lexsort((self.parea, -nsmooth)) if nsmooth[p] > 0]
+        for s in seeds:
             if not free[s] or (skip is not None and skip[s]):
                 continue
             best = None
@@ -385,7 +379,7 @@ class Segmenter:
                 if np.abs(fit_plane(Pg).dist(Pg)).max() < self.tol:
                     continue      # flat group: nothing curved to find here
                 ruled_ok = False
-                context={"points": Pg}
+                context={}
                 for kind in KINDS:
                     if ruled_ok and kind in ("cone", "torus"):
                         continue          # a cylinder fit exactly: cone/torus would only be its limit
@@ -424,9 +418,6 @@ class Segmenter:
             regions_out.append((Region(prim.kind, prim, reg, sign), step, sag))
             if self.verbose:
                 print(f"  curved: {prim} {len(reg)} patches step={math.degrees(step):.1f} sag={sag:.4f}")
-
-        if progress is not None:
-            progress(len(seeds), len(seeds))
 
     def _tighten_tol(self, first):
         """Exact CAD exports put vertices on the true surface to ~1e-6: learn that from the cylinders
@@ -474,9 +465,7 @@ class Segmenter:
         first = []
         failed1 = np.zeros(self.np, bool)
         emit('segment_pass1', 'Learning curved surfaces from source patches')
-        self._curved_pass(6, free, first, failed=failed1,
-                          progress=lambda count, total: emit('segment_pass1',
-                              f'Learning curved surfaces: {count:,} of {total:,} search sites reviewed'))
+        self._curved_pass(6, free, first, failed=failed1)
         conf = defaultdict(list)
         for r, st, sg in first:
             a = self.parea[list(r.patches)]
@@ -520,9 +509,7 @@ class Segmenter:
                 for nb in self.padj[p]:
                     touched[nb] = True
         emit('segment_pass2', 'Fitting remaining curved surface patches')
-        self._curved_pass(3, free, kept, skip=failed1 & ~touched,
-                          progress=lambda count, total: emit('segment_pass2',
-                              f'Fitting remaining patches: {count:,} of {total:,} search sites reviewed'))
+        self._curved_pass(3, free, kept, skip=failed1 & ~touched)
         regions = [r for r, _, _ in kept]
         for p in range(self.np):
             if free[p]:
@@ -551,7 +538,6 @@ class Segmenter:
         while True:
             rop = self._region_of_patch(regions)
             parent = list(range(len(regions)))
-            planar_patches = {i: r.patches for i, r in enumerate(regions) if r.kind == "plane"}
 
             def find(i):
                 while parent[i] != i:
@@ -574,14 +560,13 @@ class Segmenter:
                             if (r.sign * rj.sign * float(r.prim.n @ rj.prim.n)
                                     < math.cos(self.a_flat)):
                                 continue
-                            left, right = find(i), find(j)
-                            patches = planar_patches[left] | planar_patches[right]
-                            points = self._region_points(patches)
+                            roots = {find(i), find(j)}
+                            pats = set().union(*(region.patches for k, region in enumerate(regions)
+                                                 if find(k) in roots))
+                            points = self._region_points(pats)
                             plane = fit_plane(points)
                             if np.abs(plane.dist(points)).max() < self.tol:
-                                parent[right] = left
-                                planar_patches[left] = patches
-                                del planar_patches[right]
+                                parent[find(j)] = find(i)
                             continue
                         if rj.sign * r.sign < 0:
                             continue
