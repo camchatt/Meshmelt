@@ -87,9 +87,12 @@ class MeshJobs:
         job['candidate_preview_ready'] = (
             (folder/'candidate.display.json').is_file() and (folder/'candidate.analysis.json').is_file()
         )
-        from recovery.cad_export import classify
-        job['step_download_ready']=bool(job.get('status') in ('complete','rejected') and (folder/'candidate.step').is_file() and classify(job.get('quality'))['allowed'] and job.get('source_intersections',{}).get('passed') is not False)
-        if job.get('quality'):job['quality']['download']=classify(job['quality'])
+        from converter_app.candidate_download import candidate_download
+        download=candidate_download(job)
+        job['step_download_ready']=bool(download['allowed'] and (folder/'candidate.step').is_file())
+        job['step_download']={**download,'allowed':job['step_download_ready']}
+        if job.get('quality'):job['quality']['download']=job['step_download']
+        if job.get('status')=='rejected':job['error']=download['reason']
         job['step_ready']=(folder/'candidate.step').is_file();job['report_ready']=(folder/'candidate.evaluation.json').is_file()
         job['step_size_bytes']=(folder/'candidate.step').stat().st_size if job['step_ready'] else None
         job['working_preview_ready']=(folder/'working.display.json').is_file()
@@ -175,7 +178,12 @@ class MeshJobs:
                 tail=(folder/'worker.log').read_text(encoding='utf8',errors='replace')[-3000:]
                 raise RuntimeError('Mesh processing failed. '+tail)
             job['status']='ready' if action=='prepare' else ('complete' if completed.returncode==0 else 'rejected')
-            if completed.returncode==2:job['error']='The candidate did not meet every quality gate. Valid CAD with fit-only deviations can be downloaded with a warning; other failures block export.'
+            if completed.returncode==2:
+                from converter_app.candidate_download import candidate_download
+                report=folder/'candidate.evaluation.json'
+                try:quality=json.loads(report.read_text(encoding='utf8'))
+                except (ValueError,OSError):quality=None
+                job['error']=candidate_download({**job,'quality':quality})['reason']
         except Exception as exc:
             job['status']='failed';job['error']=str(exc)
             with (folder/'worker.log').open('ab',buffering=0) as log:event(log,'ERROR',str(exc))

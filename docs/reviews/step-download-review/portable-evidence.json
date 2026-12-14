@@ -1,0 +1,69 @@
+{
+  "scope": "Previously compiled local review artifact; not built from this current-main source port",
+  "version": "0.1.13-rc.26-download-review.1",
+  "base_version": "0.1.13-rc.26-trim-test.1",
+  "base_executable_sha256": "8d0d1bfe10981aa3523abeedc5f39af55473defb837e9c2ed195f8bc140e0900",
+  "executable_sha256": "b6362d6600a0f79c76a0a1c2444b998f405716a5007de24ec57920c9ad908635",
+  "frozen_geometry_modules_unchanged": true,
+  "changed_modules": [
+    "converter_app.desktop",
+    "converter_app.mesh_routes",
+    "converter_app.services.mesh_jobs"
+  ],
+  "added_modules": [
+    "converter_app.candidate_download"
+  ],
+  "patch_scope": {
+    "converter_app.mesh_routes": "download function only",
+    "converter_app.services.mesh_jobs": "MeshJobs.get method only",
+    "converter_app.desktop": "runtime version and isolated review data profile only"
+  },
+  "new_external_dependencies": [],
+  "package_verification": {
+    "passed": true,
+    "zip_crc_passed": true,
+    "executable_hash_matches": true,
+    "private_model_data_excluded": true,
+    "filename": "Meshmelt-0.1.13-rc.26-download-review.1-preliminary-portable-Windows-x64.zip",
+    "sha256": "1631a0093de8135d19040553912d9a97fe29a5d90e2e2265f3481c33dbb65c71",
+    "bytes": 438558686
+  },
+  "frozen_smoke": {
+    "passed": true,
+    "version": "0.1.13-rc.26-download-review.1",
+    "frozen": true,
+    "environment": "System32 PATH only; no PYTHONPATH or PYTHONHOME",
+    "runtime_seconds": 8.378746799950022,
+    "ui_assets_served": true,
+    "ui_asset_sha256": "3fd8c93c18d070d5df78899917ece3e44e93a96623a5e4a22db095c8ce483bb8",
+    "preserved_sonoff_candidate": {
+      "http_status": 200,
+      "sha256": "438a1d8a4f3850a3b6e4a033738b73e1e12dcc25ba96c2311a6227dd190b0f5f",
+      "acceptance_unchanged": true,
+      "warning_checks": [
+        {
+          "check": "exact_curve_on_surface_valid",
+          "label": "CAD edge-to-surface consistency",
+          "status": "failed"
+        }
+      ],
+      "download_filename": "sonoff_ultra_meshmelt.step",
+      "original_mesh_faces_triangles": 6100,
+      "cleaned_mesh_faces_triangles": 6100,
+      "final_brep_faces": 847,
+      "reconverted": false
+    },
+    "fresh_plate_conversion": {
+      "accepted": true,
+      "download_hash_matches": true,
+      "filename": "Drilled plate sample_meshmelt.step",
+      "final_brep_faces": 7,
+      "source_triangles": 908
+    },
+    "failed_partial_blocked": true,
+    "geometry_qualification_scope": "Existing SONOFF artifact access and fresh plate smoke only; no canonical promotion claim"
+  },
+  "published": false,
+  "installed_app_unchanged": true,
+  "website_unchanged": true
+}

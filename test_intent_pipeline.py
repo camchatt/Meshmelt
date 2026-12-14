@@ -106,7 +106,7 @@ class StepExportTests(unittest.TestCase):
         intent_job['quality']['acceptance']['user_dimensions_satisfied']=False
         self.assertFalse(mesh_routes.step_export_allowed(intent_job))
 
-    def test_incomplete_rejected_legacy_facets_and_undeclared_intent_are_blocked(self):
+    def test_strict_validation_stays_separate_from_warning_downloads(self):
         cases=[]
         for status in ('running','rejected','failed'):
             job=self.job();job['status']=status;cases.append(job)
@@ -119,9 +119,15 @@ class StepExportTests(unittest.TestCase):
         for job in cases:
             self.assertFalse(mesh_routes.step_export_allowed(job))
             service=MagicMock();service.get.return_value=job
-            with patch.object(mesh_routes,'jobs',service),self.assertRaises(HTTPException) as error:
-                mesh_routes.download('candidate','step')
-            self.assertEqual(error.exception.status_code,409)
+            if job['status'] in ('running','failed'):
+                with patch.object(mesh_routes,'jobs',service),self.assertRaises(HTTPException) as error:
+                    mesh_routes.download('candidate','step')
+                self.assertEqual(error.exception.status_code,409)
+            else:
+                # Finished artifacts remain downloadable without claiming validation.
+                with patch.object(mesh_routes,'jobs',service):
+                    response=mesh_routes.download('candidate','step')
+                self.assertEqual(response.status_code,200)
 
 
 if __name__=='__main__':unittest.main()

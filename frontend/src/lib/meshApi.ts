@@ -3,8 +3,14 @@ export type ReconstructionIntent = { thread_pitch_mm: number; head_diameter_mm: 
 export type RecoveryPolicy = "analytic" | "mesh" | "faceted";
 export type RecoveryStrategy = "auto" | "generic" | "radial_shell" | "mechanical_joint" | "smooth_dome" | "smooth_primitives" | "general_smooth";
 export type StrategyOptions = { bore_diameter_mm?: number; torus_major_radius_mm?: number; dome_height_mm?: number; max_deviation_mm?: number; fit_selection_mm?: number; sewing_tolerance_mm?: number };
+export type StepDownload = {
+  allowed: boolean; above_tolerance: boolean; warning_required?: boolean; reason?: string;
+  failed_checks?: string[];
+  check_results?: { check: string; label: string; status: "failed" | "not_verified" }[];
+};
+
 export type Quality = {
-  download?: { allowed: boolean; above_tolerance: boolean; reason?: string };
+  download?: StepDownload;
   criteria_policy?: string;
   warnings?: string[];
   fit_mesh?: { source_triangles: number; fit_triangles: number };
@@ -13,7 +19,7 @@ export type Quality = {
   reconstruction?: { status: string; reason?: string; message?: string; strategy?: string; max_deviation_mm?: number; smooth_faces?: number; source_triangles_replaced?: number; transition_faces?: number };
   acceptance: Record<string, boolean | null>;
   source_health: { triangles: number; boundary_edges: number; nonmanifold_edges: number; volume_mm3: number };
-  step_quality: { surface_type_counts: Record<string, number>; solids: number; free_edges: number; volume_relative_error: number; face_reduction_fraction: number; brep_closed_orientable_genus?: number; };
+  step_quality: { topology?: { faces: number }; surface_type_counts: Record<string, number>; solids: number; free_edges: number; volume_relative_error: number; face_reduction_fraction: number; brep_closed_orientable_genus?: number; };
   fidelity: { mesh_to_step_proxy: { max_mm: number }; step_surface_to_mesh: { max_mm: number }; limitation: string };
   representation: { classification: string; preserved_source_patch_union_area_pct?: number; not_an_all_analytic_reconstruction?: boolean; source_recovered_area_pct?: number; source_recovered_curved_area_pct?: number; source_transition_area_pct?: number; source_unchanged_facet_area_pct?: number; };
 };
@@ -28,7 +34,7 @@ export type MeshJob = {
   working_preview_ready?: boolean; cleaned_mesh_ready?: boolean;
   repair?: { status: string; changed: boolean; message?: string; before?: {triangles: number}; after?: {triangles: number} };
   source_intersections?: { passed: boolean; status: string; message: string; hits: {triangles: number[]}[] };
-  step_download_ready?: boolean;
+  step_download_ready?: boolean; step_download?: StepDownload;
   quality?: Quality;
 };
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

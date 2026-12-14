@@ -95,19 +95,28 @@ def analysis(job_id:str):
 
 @router.get('/jobs/{job_id}/download/{artifact}')
 def download(job_id:str,artifact:Literal['step','report','construction','source','original','cleaned','repair','import','log','smooth_report','source_check']):
-    if artifact=='step':
-        job=invoke(lambda:jobs.get(job_id))
-        if not step_export_allowed(job):
-            raise HTTPException(409,'STEP export requires valid exact CAD and source/topology checks. Fit deviations alone can be downloaded with a warning.')
     job=invoke(lambda:jobs.get(job_id))
+    headers={}
+    if artifact=='step':
+        from converter_app.candidate_download import candidate_download
+        import json
+        policy=candidate_download(job)
+        if not policy['allowed']:
+            raise HTTPException(409,'The conversion has not finished; a complete STEP candidate is not available.')
+        headers['X-Meshmelt-STEP-Validation']='warning' if policy['warning_required'] else 'passed'
+        headers['X-Meshmelt-Failed-Checks']=json.dumps(policy['failed_checks'],ensure_ascii=True)
     if artifact=='cleaned' and not job.get('cleaned_mesh_ready'):raise HTTPException(409,'No validated cleaned mesh is available; the original is preserved')
     folder=invoke(lambda:jobs.folder(job_id));names={'step':'candidate.step','report':'candidate.evaluation.json','construction':'candidate.construction.json','source':'source.stl','original':job.get('original_filename','source.stl'),'cleaned':'repaired.stl','repair':'repair-report.json','import':'import-report.json','log':'worker.log','smooth_report':'smooth-candidate.evaluation.json','source_check':'source-intersections.json'}
     path=folder/names[artifact]
     if not path.is_file():raise HTTPException(404,'Artifact is not ready')
-    return FileResponse(path,filename=names[artifact],media_type='application/octet-stream')
+    filename=names[artifact]
+    if artifact=='step':
+        from converter_app.candidate_download import step_download_filename
+        filename=step_download_filename(job)
+    return FileResponse(path,filename=filename,media_type='application/octet-stream',headers=headers)
 
-
-def step_export_allowed(job):
+def step_validation_passed(job):
+    """Strict validation predicate; failed checks do not block candidate downloads."""
     from recovery.cad_export import classify
     if job.get('status') not in ('complete','rejected') or job.get('source_intersections',{}).get('passed') is False:return False
     q=job.get('quality') or {}
@@ -132,3 +141,7 @@ def step_export_allowed(job):
             if source_count!=q.get('source_health',{}).get('triangles'):return False
         elif classification!='faithful_faceted_solid':return False
     return classify(q)['allowed']
+
+
+# Compatibility for validation consumers; candidate download policy is separate.
+step_export_allowed = step_validation_passed

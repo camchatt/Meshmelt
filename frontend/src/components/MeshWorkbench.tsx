@@ -199,7 +199,9 @@ export function MeshWorkbench() {
   const fidelity = quality?.acceptance.sampled_fidelity_within_target;
   const accepted = job?.status === "complete" && quality?.acceptance.accepted === true;
   const downloadReady = Boolean(job?.step_download_ready);
-  const aboveTolerance = downloadReady && quality?.download?.above_tolerance === true;
+  const downloadPolicy = job?.step_download ?? quality?.download;
+  const downloadWarning = downloadReady && downloadPolicy?.warning_required === true;
+  const failedChecks = downloadPolicy?.check_results ?? [];
   const planarMode = quality?.criteria_policy === "planar_source_fidelity";
   const facetedMode = quality?.criteria_policy === "faceted_source_fidelity";
   const conformingMode = quality?.representation.classification === "mixed_analytic_and_source_conforming_patches";
@@ -208,10 +210,10 @@ export function MeshWorkbench() {
   const targetTolerance = strategyMode ? quality?.reconstruction?.max_deviation_mm ?? job?.strategy_options?.max_deviation_mm ?? .1 : job?.tolerance_mm;
   const rejected = !running && Boolean(quality) && !downloadReady;
   const hasMeasurements = Boolean(quality?.step_quality && quality?.fidelity);
-  const outputFaces = quality?.step_quality?.surface_type_counts ? Object.values(quality.step_quality.surface_type_counts).reduce((a, b) => a + b, 0) : 0;
+  const outputFaces = quality?.step_quality?.topology?.faces ?? analysis?.face_count ?? (quality?.step_quality?.surface_type_counts ? Object.values(quality.step_quality.surface_type_counts).reduce((a, b) => a + b, 0) : undefined);
   const face = selection?.role === "candidate" && analysis ? analysis.faces[selection.face.faceId] : null;
   const pane = (role: "source" | "candidate") => <div className="recovery-view" key={role}>
-    <div className="view-heading"><strong>{role === "source" ? (showCleaned && working ? "Cleaned mesh" : "Original mesh") : "BRep candidate"}</strong><span>{role === "source" ? (showCleaned && working ? "Repaired working copy" : "Original geometry") : candidate ? (planarMode ? "Planar CAD · reconstructed planes" : facetedMode ? "Faceted STEP · planar faces" : conformingMode ? "Mixed CAD · analytic surfaces and retained patches" : job?.policy === "analytic" ? "Smooth analytic · BRep curves" : "Strict fidelity · BRep curves") : "Waiting for conversion"}</span></div>
+    <div className="view-heading"><strong>{role === "source" ? (showCleaned && working ? "Cleaned mesh" : "Original mesh") : `BRep candidate · ${number(outputFaces, 0)} CAD faces`}</strong><span>{role === "source" ? `Original: ${number(originalTriangles, 0)} faces (triangles) · Cleaned: ${number(cleanedTriangles, 0)} faces (triangles)` : candidate ? (planarMode ? "Planar CAD · reconstructed planes" : facetedMode ? "Faceted STEP · planar faces" : conformingMode ? "Mixed CAD · analytic surfaces and retained patches" : job?.policy === "analytic" ? "Smooth analytic · BRep curves" : "Strict fidelity · BRep curves") : "Waiting for conversion"}</span></div>
     <Viewport key={`${role}:${source?.artifact_id ?? "empty"}:${candidate?.artifact_id ?? "pending"}`} mesh={role === "source" ? (showCleaned && working ? working : source) : candidate} analysis={role === "candidate" ? analysis : null} selectedFaceId={selection?.role === role ? selection.face.faceId : null} onSelectFace={(picked) => setSelection(picked ? { role, face: picked } : null)} viewMode="perspective" cameraPreset={preset} showFaceIdDiagnostics={false} wireframe={wireframe} showHelpers={false} showEdges={showEdges} />
     {!(role === "source" ? source : candidate) && <div className="view-empty"><div className="empty-symbol">◇</div><strong>{role === "source" ? "Start with an engineered mesh" : "Recover editable CAD surfaces"}</strong><p>{role === "source" ? "Open STL, OBJ or 3MF, or choose a bundled sample." : "Select a mode, then convert. The original stays intact."}</p></div>}
   </div>;
@@ -270,9 +272,9 @@ export function MeshWorkbench() {
       {!running && job?.source_intersections?.passed === false && <div role="status" className="notice amber"><strong>{job.source_intersections.status === "detected" ? "Surface crossings remain" : "Crossing check unavailable"}</strong><p>{job.source_intersections.message}</p></div>}
       {!running && job?.source_intersections?.passed !== false && job?.repair && job.repair.status !== "ready" && <div role="status" className="notice amber"><strong>Repair needs review</strong><p>{job.repair.message || "Meshmelt could not repair all defects."}</p></div>}
 
-      {aboveTolerance && <p role="status" className="notice amber"><strong>Above tolerance</strong><br />{number(Math.max(quality?.fidelity.mesh_to_step_proxy.max_mm ?? 0, quality?.fidelity.step_surface_to_mesh.max_mm ?? 0), 3)} mm sampled deviation · {number(targetTolerance, 3)} mm target</p>}
-      {!running && job && downloadReady && job.step_ready && <a className="download-step" href={meshApi.download(job.id, "step")}>{facetedMode ? "Download faceted STEP" : "Download STEP"}</a>}
-      {rejected && job?.status !== "failed" && <div role="status" className="notice error-notice"><strong>STEP unavailable</strong><p>{quality?.reconstruction?.message || "The candidate did not pass validation. See conversion details."}</p></div>}
+      {downloadWarning && <div role="status" className="notice amber"><strong>STEP generated with warnings</strong><p>The model did not pass every required check:</p><ul>{failedChecks.map((check) => <li key={check.check}><strong>{check.label}</strong> — {check.status === "failed" ? "Failed" : "Not verified"} <code>({check.check})</code>{check.check === "exact_curve_on_surface_valid" && <p>CAD edge curves did not pass the check for agreement with adjoining surfaces. The model can look correct while CAD import or later edits fail.</p>}</li>)}</ul><p>This candidate has not passed full validation. You can download it anyway; inspect it in your CAD application before use.</p></div>}
+      {!running && job && downloadReady && job.step_ready && <a className="download-step" href={meshApi.download(job.id, "step")}>{downloadWarning ? "Download STEP anyway" : facetedMode ? "Download faceted STEP" : "Download STEP"}</a>}
+      {rejected && job?.status !== "failed" && <div role="status" className="notice error-notice"><strong>{quality?.reconstruction?.status === "unsupported" ? "Reconstruction not supported" : "STEP candidate unavailable"}</strong><p>{quality?.reconstruction?.message || "No finished STEP candidate is available."}</p>{downloadPolicy?.check_results?.map((check) => <p key={check.check}>{check.label}: {check.status === "failed" ? "Failed" : "Not verified"} <code>({check.check})</code></p>)}</div>}
 
       {job && !running && <details className="sidebar-disclosure">
         <summary>Mesh details{job.repair?.changed && <small>Includes repair</small>}</summary>
@@ -302,7 +304,7 @@ export function MeshWorkbench() {
         {quality && intentMode && <div className="notice"><strong>Smooth reconstruction using confirmed dimensions</strong><p>Pitch {number(job?.intent?.thread_pitch_mm, 4)} mm · head diameter {number(job?.intent?.head_diameter_mm, 4)} mm · length {number(job?.intent?.overall_length_mm, 4)} mm. Remaining profile details are inferred. Mesh-distance measurements below are reported separately from these design constraints.</p></div>}
         {quality && strategyMode && <div className="notice"><strong>{quality.reconstruction?.strategy === "general_smooth" ? "General smooth reconstruction" : quality.reconstruction?.strategy === "smooth_dome" ? "Smooth dome reconstruction" : quality.reconstruction?.strategy === "radial_shell" ? "Smooth shell reconstruction" : quality.reconstruction?.strategy === "section_fit" ? "Smooth section reconstruction" : "Mechanical feature reconstruction"}</strong><p>{quality.reconstruction?.message}</p>{quality.reconstruction?.smooth_faces != null && <small>{number(quality.reconstruction.smooth_faces, 0)} {quality.reconstruction.strategy === "radial_shell" ? "main smooth shell faces" : "smooth curved CAD faces"}{quality.reconstruction.source_triangles_replaced != null ? ` replacing ${number(quality.reconstruction.source_triangles_replaced, 0)} mesh triangles` : ""}.</small>}{quality.reconstruction?.transition_faces != null && <small>{number(quality.reconstruction.transition_faces, 0)} connecting CAD surfaces join the recovered shell to the retained details.</small>}<small>Measured surface deviation target: {number(targetTolerance, 3)} mm.</small></div>}
         {quality?.warnings?.map((warning, index) => <p key={index} className="notice amber">{warning}</p>)}
-        {accepted && outputFaces > 2000 && <details className="known-dimensions"><summary>Importing a STEP with many faces</summary><p>If Rhino shows separate surfaces, enable “Join surfaces” in its STEP import options and set its face-joining limit above {number(outputFaces, 0)}. A reader's face limit can split a CAD solid during import.</p></details>}
+        {accepted && (outputFaces ?? 0) > 2000 && <details className="known-dimensions"><summary>Importing a STEP with many faces</summary><p>If Rhino shows separate surfaces, enable “Join surfaces” in its STEP import options and set its face-joining limit above {number(outputFaces, 0)}. A reader's face limit can split a CAD solid during import.</p></details>}
         {quality && hasMeasurements && <section className="quality-summary">
           <div className="result-badges"><span className={solid ? "pass-badge" : "fail-badge"}>{solid ? "Solid validity passed" : "Closure not accepted"}</span><span className={fidelity ? "pass-badge" : "warn-badge"}>{fidelity ? `Within ${number(targetTolerance, 3)} mm of mesh` : "Above mesh-distance target"}</span></div>
           <dl>
@@ -311,6 +313,7 @@ export function MeshWorkbench() {
             <dt>CAD → mesh max</dt><dd>{number(quality.fidelity.step_surface_to_mesh.max_mm, 5)} mm</dd>
             {quality.representation.preserved_source_patch_union_area_pct != null && <><dt>Source patches retained</dt><dd>{number(quality.representation.preserved_source_patch_union_area_pct, 2)}%</dd></>}
             <dt>Free edges</dt><dd>{quality.step_quality.free_edges}</dd>
+            <dt>CAD edge-to-surface consistency</dt><dd>{quality.acceptance.exact_curve_on_surface_valid === true ? "Passed" : quality.acceptance.exact_curve_on_surface_valid === false ? "Failed" : "Not verified"}</dd>
             <dt>Manifold edge audit</dt><dd>{quality.acceptance.manifold_step_topology ? "Verified" : "Not passed"}</dd>
             <dt>Volume change</dt><dd>{number(quality.step_quality.volume_relative_error * 100, 3)}%</dd>
           </dl>

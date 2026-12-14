@@ -27,9 +27,11 @@ original CAD sketches, feature tree or design history.
 - **Attempt CAD reconstruction** using general surface fitting or supported smooth
   shell and mechanical-feature methods. Compare the source with the candidate and
   inspect its CAD faces, measurements and warnings.
-- **Export accepted CAD as STEP**, for use in a STEP-capable CAD program. Rejected
-  or incomplete candidates keep their diagnostics but are not offered as STEP
-  downloads.
+- **Download generated STEP candidates**, for use in a STEP-capable CAD program.
+  Finished candidates remain downloadable when quality checks fail, with a warning
+  naming each failed or unverified check. Acceptance results stay unchanged; inspect
+  warning downloads before use. Incomplete or failed processing keeps diagnostics
+  but does not offer potentially partial STEP files.
 - **Download reports and logs** to understand what happened. Original uploads are
   preserved; model processing runs on your computer, with no account, cloud upload
   or AI provider required.

@@ -32,9 +32,9 @@ class GeneralSmoothTests(unittest.TestCase):
   from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
   a,_=self.results['freeform-saddle'];b,_=self.results['freeform-saddle-rotated'];matrix=trimesh.transformations.rotation_matrix(.713,[1,2,3]);matrix[:3,3]=[7,-4,3];inverse=np.linalg.inv(matrix);t=gp_Trsf();t.SetValues(*map(float,inverse[:3].reshape(-1)));restored=BRepBuilderAPI_Transform(read_step(b),t,True).Shape();np.testing.assert_allclose(_precise_bounds(read_step(a)),_precise_bounds(restored),atol=.002)
   a,qa=self.results['sphere-icosphere'];b,qb=self.results['sphere-remeshed'];np.testing.assert_allclose(_precise_bounds(read_step(a)),_precise_bounds(read_step(b)),atol=.00001);self.assertLess(abs(qa['step_quality']['volume']/qb['step_quality']['volume']-1),1e-6)
- def test_above_target_http_download_and_exact_failure_block(self):
+ def test_above_target_and_exact_failure_candidate_http_download(self):
   from test_smooth_primitives import SmoothPrimitiveTests
-  path,q=self.results['sphere-icosphere'];status,payload=SmoothPrimitiveTests.get_export(self,q,path);self.assertEqual(status,200);self.assertEqual(hashlib.sha256(payload).hexdigest(),hashlib.sha256(path.read_bytes()).hexdigest());bad=json.loads(json.dumps(q));bad['acceptance']['exact_curve_on_surface_valid']=False;status,_=SmoothPrimitiveTests.get_export(self,bad,path);self.assertEqual(status,409)
+  path,q=self.results['sphere-icosphere'];status,payload=SmoothPrimitiveTests.get_export(self,q,path);self.assertEqual(status,200);self.assertEqual(hashlib.sha256(payload).hexdigest(),hashlib.sha256(path.read_bytes()).hexdigest());bad=json.loads(json.dumps(q));bad['acceptance']['exact_curve_on_surface_valid']=False;status,payload=SmoothPrimitiveTests.get_export(self,bad,path);self.assertEqual(status,200);self.assertEqual(payload,path.read_bytes())
  def test_graph_rejects_open_and_non_graph_sources(self):
   with self.assertRaises(ValueError):build(trimesh.creation.icosphere(subdivisions=1),.1)
   mesh=trimesh.load(FIXTURES/'freeform-saddle/source.stl',process=True);mesh.update_faces(np.arange(len(mesh.faces))!=0)
