@@ -1,4 +1,6 @@
-# Meshmelt - 0.1.13-rc.20 preview
+# Meshmelt 0.1.13-rc.25 preview
+
+Extract the entire ZIP into a new folder and open Meshmelt.exe. Keep _internal beside it. RC25 uses its own local data folder. Older sessions stay open, so finish and export any work there before choosing Quit app. Opening RC25 again reconnects to the running project. Closing a browser tab leaves the service running.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="brand/meshmelt-logo-reversed.png"><img src="brand/meshmelt-logo.png" width="480" alt="Meshmelt"></picture>
 
@@ -11,10 +13,10 @@ This is preliminary software. Some details may stay faceted, smooth fitting may
 change dimensions, and some models will not convert. Meshmelt does not restore the
 original CAD sketches, feature tree or design history.
 
-[Download for Windows](https://mesh-to-cad.camchatt.chatgpt.site/#download) ·
-[Previous 0.1.12 release and checksums](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) ·
-[Report a problem](https://github.com/camchatt/mesh-to-cad/issues) ·
-[License](https://github.com/camchatt/mesh-to-cad/blob/main/LICENSE.md)
+[Download for Windows](https://github.com/camchatt/Meshmelt/releases/tag/v0.1.13-rc.25) ·
+[Previous 0.1.12 release and checksums](https://github.com/camchatt/Meshmelt/releases/tag/v0.1.12) ·
+[Report a problem](https://github.com/camchatt/Meshmelt/issues) ·
+[License](https://github.com/camchatt/Meshmelt/blob/main/LICENSE.md)
 
 ## What you can do
 
@@ -36,12 +38,12 @@ original CAD sketches, feature tree or design history.
 Meshmelt currently does **not** import STEP or Rhino 3DM, or export IGES, BREP or
 3DM. OBJ materials/textures and 3MF slicer settings are not imported. STL and OBJ
 coordinates are assumed to be millimetres; 3MF units and build transforms are
-applied. See [import and cleanup details](https://github.com/camchatt/mesh-to-cad/blob/main/docs/MESH-IMPORT-REPAIR.md).
+applied. See [import and cleanup details](https://github.com/camchatt/Meshmelt/blob/main/docs/MESH-IMPORT-REPAIR.md).
 
 ## Get the Windows app
 
 1. Download the **Windows x64 portable ZIP** from the
-   [website](https://mesh-to-cad.camchatt.chatgpt.site/#download).
+   [website](https://github.com/camchatt/Meshmelt/releases/tag/v0.1.13-rc.25).
 2. Compare its SHA-256 with the release checksum, then use Windows **Extract All**
    to extract the **entire ZIP** into a writable folder.
 3. Open **`Meshmelt.exe`**. Keep `_internal`, `licenses` and the other bundled files
@@ -127,8 +129,8 @@ These are individual historical runs, **not fresh benchmarks of RC18 or runtime
 guarantees**. The larger examples exclude prior import/cleanup; the listed 81.98 s
 and 124.28 s also exclude final preview. Different methods and checks were used,
 so the rows are not an end-to-end speed ranking. See the
-[small-part benchmark methodology](https://github.com/camchatt/mesh-to-cad/blob/main/benchmarks/README.md) and
-[detailed capabilities, recorded results and limits](https://github.com/camchatt/mesh-to-cad/blob/main/docs/CAPABILITIES-AND-LIMITS.md).
+[small-part benchmark methodology](https://github.com/camchatt/Meshmelt/blob/main/benchmarks/README.md) and
+[detailed capabilities, recorded results and limits](https://github.com/camchatt/Meshmelt/blob/main/docs/CAPABILITIES-AND-LIMITS.md).
 
 ## What makes supported conversions practical?
 
@@ -142,11 +144,11 @@ mesh-fidelity error.
 CPU geometry/index reuse, lighter previews and bounded validation sampling reduce
 some processing work. **GPU conversion is not implemented.** None of these
 improvements bypasses the input limits or restores original CAD history.
-[Read the technical details and accuracy caveats](https://github.com/camchatt/mesh-to-cad/blob/main/docs/CAPABILITIES-AND-LIMITS.md).
+[Read the technical details and accuracy caveats](https://github.com/camchatt/Meshmelt/blob/main/docs/CAPABILITIES-AND-LIMITS.md).
 
 ## Licensing and more information
 
-Original application code is MIT-licensed. Bundled components retain their own licenses; see APPLICATION-SOURCE-LICENSE.md, THIRD-PARTY-NOTICES.txt and licenses/. Source and further documentation: https://github.com/camchatt/mesh-to-cad
+Original application code is MIT-licensed. Bundled components retain their own licenses; see APPLICATION-SOURCE-LICENSE.md, THIRD-PARTY-NOTICES.txt and licenses/. Source and further documentation: https://github.com/camchatt/Meshmelt
 
 
 ## Smooth dome update (0.1.13-rc.18)
@@ -159,7 +161,7 @@ Supported annular-grid domes can now reconstruct as a continuous B-spline cap, s
 Supported annular-grid domes can now reconstruct as a continuous B-spline cap, smooth skirt and planar base, with height regenerated inside Meshmelt. Select Smooth dome reconstruction and set Dome height or leave it blank for source recovery. Footprint and skirt stay fixed; allowed cap rise is 0.5-2 times the source. The provided coarse example uses an explicit 0.4 mm sampled fit target and measures about 0.31 mm baseline deviation. Other freeform meshes and arbitrary sampling are not supported by this bounded method. See docs/releases/0.1.13-rc.19.md in the source distribution.
 
 
-# Meshmelt 0.1.13-rc.20 preview
+# Meshmelt 0.1.13-rc.25 preview
 
 Adds smooth source-derived recovery of supported Z-axis stepped shafts, full tori, round bosses on rectangular stock, and drilled plates. These reconstruct as genuine cylinders, torus surfaces and planes instead of source-faceted fallback. The five recorded original meshes produce 7, 5, 1, 8 and 3 smooth CAD faces (plate, shaft, ring, boss mount, irregular dome).
 
@@ -177,7 +179,7 @@ The Windows app performs conversion locally. No external Python, cloud account o
 Supported annular-grid domes can now reconstruct as a continuous B-spline cap, smooth skirt and planar base, with height regenerated inside Meshmelt. Select Smooth dome reconstruction and set Dome height or leave it blank for source recovery. Footprint and skirt stay fixed; allowed cap rise is 0.5-2 times the source. The provided coarse example uses an explicit 0.4 mm sampled fit target and measures about 0.31 mm baseline deviation. Other freeform meshes and arbitrary sampling are not supported by this bounded method. See docs/releases/0.1.13-rc.20.md in the source distribution.
 
 
-# Meshmelt 0.1.13-rc.20 preview
+# Meshmelt 0.1.13-rc.25 preview
 
 Adds General smooth surfaces: source-driven analytic segmentation and existing MIT LSCM/bicubic B-spline patch fitting, rather than selecting only named whole-body families. Auto retains supported specific methods and uses general fitting otherwise. Closed periodic support topology and planar subdivision stability are corrected. For graph-like solids, a source-derived projection adapter fits an unstructured cap and constructs exact cap/ruled-wall/base boundaries. It rejects holes, undercuts and ambiguous overhangs rather than relaxing validity.
 

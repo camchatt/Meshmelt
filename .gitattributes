@@ -2,3 +2,4 @@
 packaging/windows/release-materials/licenses/** -text -whitespace
 LICENSES/** -text -whitespace
 recovery/THREAD-APACHE-2.0.txt -text -whitespace
+frontend/public/assets/samples/*.step -text

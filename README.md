@@ -1,4 +1,6 @@
-# Meshmelt - 0.1.13-rc.24 preview
+# Meshmelt - 0.1.13-rc.25 preview
+
+Extract the entire ZIP into a new folder and open Meshmelt.exe. Keep _internal beside it. RC25 uses its own local data folder. Older sessions stay open, so finish and export any work there before choosing Quit app. Opening RC25 again reconnects to the running project. Closing a browser tab leaves the service running.
 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="brand/meshmelt-logo-reversed.png"><img src="brand/meshmelt-logo.png" width="480" alt="Meshmelt"></picture>
@@ -12,9 +14,9 @@ This is preliminary software. Some details may stay faceted, smooth fitting may
 change dimensions, and some models will not convert. Meshmelt does not restore the
 original CAD sketches, feature tree or design history.
 
-[Download for Windows](https://mesh-to-cad.camchatt.chatgpt.site/#download) Â·
-[Previous 0.1.12 release and checksums](https://github.com/camchatt/mesh-to-cad/releases/tag/v0.1.12) Â·
-[Report a problem](https://github.com/camchatt/mesh-to-cad/issues) Â·
+[Download for Windows](https://github.com/camchatt/Meshmelt/releases/tag/v0.1.13-rc.25) ·
+[Previous 0.1.12 release and checksums](https://github.com/camchatt/Meshmelt/releases/tag/v0.1.12) ·
+[Report a problem](https://github.com/camchatt/Meshmelt/issues) ·
 [License](LICENSE.md)
 
 ## What you can do
@@ -42,7 +44,7 @@ applied. See [import and cleanup details](docs/MESH-IMPORT-REPAIR.md).
 ## Get the Windows app
 
 1. Download the **Windows x64 portable ZIP** from the
-   [website](https://mesh-to-cad.camchatt.chatgpt.site/#download).
+   [website](https://github.com/camchatt/Meshmelt/releases/tag/v0.1.13-rc.25).
 2. Compare its SHA-256 with the release checksum, then use Windows **Extract All**
    to extract the **entire ZIP** into a writable folder.
 3. Open **`Meshmelt.exe`**. Keep `_internal`, `licenses` and the other bundled files
@@ -177,7 +179,7 @@ Windows ZIP users do not need these steps.
 Use Windows x64, Python 3.12 and Node.js. From this directory:
 
 ```powershell
-git clone https://github.com/camchatt/mesh-to-cad.git
+git clone https://github.com/camchatt/Meshmelt.git
 cd mesh-to-cad
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -214,7 +216,7 @@ with the Python environment activated. After building the frontend:
 
 ```powershell
 New-Item -ItemType Directory -Force data/release-materials | Out-Null
-Invoke-WebRequest "https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.10/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip" -OutFile "data/release-materials/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip"
+Invoke-WebRequest "https://github.com/camchatt/Meshmelt/releases/download/v0.1.10/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip" -OutFile "data/release-materials/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip"
 # Optional: compile native extensions (Python modules also work).
 # python packaging/windows/compile_native.py
 python -m PyInstaller --noconfirm packaging/windows/Meshmelt.spec
@@ -225,7 +227,7 @@ python packaging/windows/package_release.py --folder dist/Meshmelt --sources dis
 ```
 
 Obtain the exact 0.1.10 portable ZIP from the immutable release asset:
-[MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip](https://github.com/camchatt/mesh-to-cad/releases/download/v0.1.10/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip).
+[MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip](https://github.com/camchatt/Meshmelt/releases/download/v0.1.10/MeshToCAD-0.1.10-preliminary-portable-Windows-x64.zip).
 Pass that local file to `--archive`. The restoration tool verifies its pinned
 SHA-256 from the [0.1.10 manifest](docs/releases/0.1.10/release-manifest.json),
 checks both dependency lockfiles, and copies only notices/licenses and the
@@ -265,7 +267,7 @@ with an explicit report. The [0.1.3 record](docs/releases/0.1.3/README.md) inclu
 Rhino verification, measured deviations and the roughly two-minute runtime
 tradeoff. This is separate from the rejected transition-loft experiment.
 
-# Meshmelt 0.1.13-rc.20 preview
+# Meshmelt 0.1.13-rc.25 preview
 
 Adds smooth source-derived recovery of supported Z-axis stepped shafts, full tori, round bosses on rectangular stock, and drilled plates. These reconstruct as genuine cylinders, torus surfaces and planes instead of source-faceted fallback. The five recorded original meshes produce 7, 5, 1, 8 and 3 smooth CAD faces (plate, shaft, ring, boss mount, irregular dome).
 
@@ -277,7 +279,7 @@ The original irregular dome measures about 0.31 mm sampled baseline deviation. A
 
 The Windows app performs conversion locally. No external Python, cloud account or AI provider is required. Private learning/training modules, research datasets and checkpoints are excluded. Existing third-party licences, notices and dependency corresponding sources remain included.
 
-# Meshmelt 0.1.13-rc.20 preview
+# Meshmelt 0.1.13-rc.25 preview
 
 Adds General smooth surfaces: source-driven analytic segmentation and existing MIT LSCM/bicubic B-spline patch fitting, rather than selecting only named whole-body families. Auto retains supported specific methods and uses general fitting otherwise. Closed periodic support topology and planar subdivision stability are corrected. For graph-like solids, a source-derived projection adapter fits an unstructured cap and constructs exact cap/ruled-wall/base boundaries. It rejects holes, undercuts and ambiguous overhangs rather than relaxing validity.
 
@@ -293,4 +295,4 @@ Actual workflow qualification used the existing public worker's fixed 20,000 are
 
 The Windows app performs conversion locally with bundled geometry libraries. No external Python, cloud account or AI provider is required. Private training code, datasets and checkpoints remain excluded. Third-party notices and corresponding-source materials are retained.
 
-[RC24 release notes](docs/releases/0.1.13-rc.24.md) and [RC23 release notes](docs/releases/0.1.13-rc.23.md).
+[RC25 release notes](docs/releases/0.1.13-rc.25.md), [RC24 release notes](docs/releases/0.1.13-rc.24.md) and [RC23 release notes](docs/releases/0.1.13-rc.23.md).
