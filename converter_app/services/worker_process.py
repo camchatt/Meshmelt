@@ -1,6 +1,5 @@
-"""Durable supervision for local geometry processes."""
+"""Durable, deadline-free supervision for local geometry processes."""
 import json
-import math
 import os
 import subprocess
 import time
@@ -8,10 +7,12 @@ from pathlib import Path
 
 
 def configured_timeout(value=None):
-    seconds = float(os.environ.get('MESH_TO_CAD_JOB_TIMEOUT_SECONDS', '3600') if value is None else value)
-    if not math.isfinite(seconds) or seconds < 0:
-        raise ValueError('MESH_TO_CAD_JOB_TIMEOUT_SECONDS must be finite and nonnegative (0 disables timeout)')
-    return seconds or None
+    """Compatibility shim: conversion deadlines are no longer supported.
+
+    Older callers and MESH_TO_CAD_JOB_TIMEOUT_SECONDS cannot stop a conversion.
+    Users cancel jobs explicitly; heartbeat waits only monitor the process.
+    """
+    return None
 
 
 def event(log, kind, message):
@@ -29,19 +30,12 @@ def last_stage(folder):
         return 'worker startup (no stage reported yet)'
 
 
-def wait_worker(process, folder, log, timeout, heartbeat=30):
+def wait_worker(process, folder, log, timeout=None, heartbeat=30):
+    """Wait until exit or explicit cancellation, retaining periodic diagnostics."""
     started = time.monotonic()
     while True:
-        elapsed = time.monotonic() - started
-        remaining = None if timeout is None else timeout - elapsed
-        if remaining is not None and remaining <= 0:
-            process.kill()
-            process.wait()
-            message = f'Job exceeded configured {timeout:g}s limit; last stage: {last_stage(folder)}'
-            event(log, 'TIMEOUT', message)
-            raise RuntimeError(message)
         try:
-            code = process.wait(timeout=heartbeat if remaining is None else min(heartbeat, remaining))
+            code = process.wait(timeout=heartbeat)
             event(log, 'EXIT', f'code={code}; elapsed={time.monotonic()-started:.1f}s; last stage: {last_stage(folder)}')
             return code
         except subprocess.TimeoutExpired:

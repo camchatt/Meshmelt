@@ -266,8 +266,12 @@ class Builder:
         key = (min(a, b), max(a, b))
         e = self.seg_edges.get(key)
         if e is None:
-            mk = BRepBuilderAPI_MakeEdge(self._vertex(key[0]), self._vertex(key[1]))
-            e = mk.Edge() if mk.IsDone() else None
+            support=getattr(self,'_trim_support_edges',{}).get(key)
+            if support is None:
+                mk = BRepBuilderAPI_MakeEdge(self._vertex(key[0]), self._vertex(key[1]))
+                e = mk.Edge() if mk.IsDone() else None
+            else:
+                e=self._source_uv_edge(key,support)
             self.seg_edges[key] = e
         if e is None:
             return None
@@ -940,8 +944,24 @@ class Builder:
         BRepMesh_IncrementalMesh(face, defl, False, 0.2, True)
         loc = TopLoc_Location()
         tri = BRep_Tool.Triangulation_s(face, loc)
-        if tri is None:
-            return True
+        if tri is None or tri.NbTriangles()==0:
+            # A topologically valid wire may still cross itself in UV. Do not
+            # accept an unmeasurable face: repair the shared source boundaries
+            # on both neighbours, or retain the source facets if repair fails.
+            crossings=self._crossing_trim_chains(face,ri)
+            # Preserve an established analytic/analytic intersection when its
+            # neighbour is a fitted blend boundary; only that blend needs repair.
+            blends={cid for cid in crossings if any(r>=0 and self.regions[r].kind=='bspline'
+                                                    for r in self.chains[cid]['regions'])}
+            if blends:crossings=blends
+            if crossings and reg.kind!='bspline':
+                self._trim_polyline_requests.update(crossings)
+                for cid in crossings:self._trim_support_for_chain[cid]=ri
+                self.report.setdefault('trim_boundary_repairs',[]).append({
+                    'region':ri,'kind':reg.kind,'chains':sorted(crossings),
+                    'reason':'Unmeshable trim has intersecting pcurves',
+                    'replacement':'shared source-derived UV polysegments; analytic support retained'})
+            return False
         tr = loc.Transformation()
         pts = []
         nn = tri.NbNodes()
@@ -954,9 +974,119 @@ class Builder:
         if getattr(self, "_tree", None) is None:          # one lookup tree for the whole mesh
             self._tree = igl.AABB()
             self._F64 = self.F.astype(np.int64)
-            self._tree.init(self.V, self._F64)
-        d2 = self._tree.squared_distance(self.V, self._F64, np.array(pts, float))[0]
+            # CAD boundary vertices may be projected later; keep the geometry
+            # reference and its spatial index on the immutable source mesh.
+            self._geometry_reference_vertices = np.array(self.m.vertices)
+            self._tree.init(self._geometry_reference_vertices, self._F64)
+        d2 = self._tree.squared_distance(self._geometry_reference_vertices, self._F64, np.array(pts, float))[0]
         return float(np.sqrt(d2.max())) <= thr
+
+    def _crossing_trim_chains(self,face,ri):
+        """Identify crossing fitted edges without changing the face or its neighbours."""
+        from OCP.Geom2d import Geom2d_TrimmedCurve
+        from OCP.Geom2dAPI import Geom2dAPI_InterCurveCurve
+        candidates=[]
+        for loop in self.loops.get(ri,[]):
+            for cid,_ in loop:
+                if cid in self.poly_chains:continue
+                edge=self.edges.get(cid)
+                if edge is None:continue
+                try:
+                    curve=BRep_Tool.CurveOnSurface_s(edge,face,0.,0.)
+                    if curve is None:continue
+                    first,last=BRep_Tool.Range_s(edge,face)
+                    trimmed=Geom2d_TrimmedCurve(curve,first,last)
+                    ends=(trimmed.Value(first),trimmed.Value(last))
+                    candidates.append((cid,trimmed,ends))
+                except Exception:continue
+        crossings=set();uv_tol=1e-7
+        for i,(cid,curve,ends) in enumerate(candidates):
+            for other,second,other_ends in candidates[:i]:
+                if cid==other:continue
+                try:
+                    hits=Geom2dAPI_InterCurveCurve(curve,second,uv_tol)
+                    crossed=hits.NbSegments()>0
+                    for k in range(1,hits.NbPoints()+1):
+                        point=hits.Point(k)
+                        shared_endpoint=(min(point.Distance(p) for p in ends)<=uv_tol
+                                         and min(point.Distance(p) for p in other_ends)<=uv_tol)
+                        if not shared_endpoint:crossed=True
+                    if crossed:crossings.update((cid,other))
+                except Exception:continue
+        return crossings
+
+    def _prepare_trim_support_edges(self,chains):
+        """Project only the affected CAD construction vertices within the fit budget."""
+        origins=getattr(self,'_trim_projection_origins',{})
+        self._trim_projection_origins=origins
+        for cid in sorted(chains):
+            ri=self._trim_support_for_chain.get(cid)
+            if ri is None:continue
+            surface,_=self._surface(self.regions[ri])
+            vids=self.chains[cid]['verts']
+            for vid in dict.fromkeys(vids):
+                before=self.V[vid].copy()
+                origin=origins.setdefault(vid,before.copy())
+                projection=GeomAPI_ProjectPointOnSurf(P(before),surface)
+                if projection.NbPoints()==0:raise RuntimeError('Cannot project repaired trim vertex onto its support')
+                u,v=projection.LowerDistanceParameters();point=surface.Value(u,v)
+                after=np.array([point.X(),point.Y(),point.Z()]);move=float(np.linalg.norm(after-origin))
+                budget=10*self.ctol  # Existing analytic-curve endpoint budget (_make_curve_edge).
+                if move>budget+1e-9:raise RuntimeError(f'Trim vertex {vid} projection {move:.6g} mm exceeds existing curve budget {budget:.6g} mm')
+                self.V[vid]=after
+                if vid in self.vtx:
+                    self.B.UpdateVertex(self.vtx[vid],P(after),max(BRep_Tool.Tolerance_s(self.vtx[vid]),2*move))
+                self.report.setdefault('trim_vertex_projections',[]).append({
+                    'region':ri,'vertex':int(vid),'displacement_mm':move,'allowed_mm':budget})
+            for a,b in zip(vids[:-1],vids[1:]):
+                key=(min(a,b),max(a,b));self._trim_support_edges[key]=ri
+                self.seg_edges.pop(key,None)
+
+    def _source_uv_edge(self,key,ri):
+        """A no-overshoot source segment lifted to its exact analytic support."""
+        from OCP.gp import gp_Pnt2d
+        from OCP.GCE2d import GCE2d_MakeSegment
+        from OCP.BRepLib import BRepLib
+        surface,_=self._surface(self.regions[ri]);uv=[]
+        for vid in key:
+            projection=GeomAPI_ProjectPointOnSurf(P(self.V[vid]),surface)
+            if projection.NbPoints()==0:return None
+            uv.append(np.array(projection.LowerDistanceParameters()))
+        for axis,periodic,period in ((0,surface.IsUPeriodic(),surface.UPeriod if surface.IsUPeriodic() else None),
+                                     (1,surface.IsVPeriodic(),surface.VPeriod if surface.IsVPeriodic() else None)):
+            if periodic:
+                span=period();uv[1][axis]-=round((uv[1][axis]-uv[0][axis])/span)*span
+        curve=GCE2d_MakeSegment(gp_Pnt2d(*uv[0]),gp_Pnt2d(*uv[1])).Value()
+        mk=BRepBuilderAPI_MakeEdge(curve,surface,self._vertex(key[0]),self._vertex(key[1]))
+        if not mk.IsDone():return None
+        edge=mk.Edge()
+        if not BRepLib.BuildCurve3d_s(edge,1e-9):return None
+        return edge
+
+    def _repair_trim_parameters(self):
+        """Synchronize repaired shared-edge pcurves after both faces own them."""
+        from OCP.BRepLib import BRepLib
+        done=getattr(self,'_parameterized_trim_edges',set())
+        self._parameterized_trim_edges=done
+        chains={cid for item in self.report.get('trim_boundary_repairs',[]) for cid in item['chains']}
+        records=[]
+        for cid in sorted(chains & self.poly_chains):
+            owners=[r for r in self.chains[cid]['regions'] if r>=0]
+            budget=min(max(20*self.ctol,2*self._sag(self.regions[r])+10*self.ctol) for r in owners)
+            for edge in self._chain_edges(cid,True) or []:
+                key=hash(edge)
+                if key in done:continue
+                geometry=self._edge_geo(edge);before=BRep_Tool.Tolerance_s(edge)
+                self.B.SameParameter(edge,False)
+                BRepLib.SameParameter_s(edge,1e-7)
+                after=BRep_Tool.Tolerance_s(edge);updated=self._edge_geo(edge)
+                shift=float(np.max(np.linalg.norm(updated[3]-geometry[3],axis=1))) if geometry and updated else float('inf')
+                if after>budget or shift>1e-10:
+                    raise RuntimeError('Shared trim parameter repair exceeded its geometry/tolerance budget')
+                records.append({'chain':cid,'before_tolerance_mm':before,'after_tolerance_mm':after,
+                                'allowed_tolerance_mm':budget,'curve_change_mm':shift})
+                done.add(key)
+        if records:self.report.setdefault('trim_parameter_repairs',[]).extend(records)
 
     @staticmethod
     def _edge_geo(e):
@@ -1386,6 +1516,9 @@ class Builder:
         self.chains, self.loops, self.corners = boundary_chains(self.F, tri_region, len(self.V))
         self.vtx, self.edges, self.edge_kind, self.seg_edges = {}, {}, {}, {}
         self.poly_chains = set()
+        self._trim_polyline_requests = set()
+        self._trim_support_for_chain = {}
+        self._trim_support_edges = {}
         chains_of = defaultdict(set)
         for ri, loops in self.loops.items():
             for loop in loops:
@@ -1406,13 +1539,18 @@ class Builder:
                         continue
                     f, why = self._make_face(ri, self.regions[ri])
                     if f is None:
-                        failed.add(ri); why_failed[ri] = why
+                        requested=self._trim_polyline_requests & chains_of[ri]
+                        if not requested:
+                            failed.add(ri); why_failed[ri] = why
                         built.pop(ri, None)
                     else:
                         built[ri] = f
-                new_poly = {cid for ri in failed for cid in chains_of[ri]} - self.poly_chains
+                new_poly = ({cid for ri in failed for cid in chains_of[ri]}
+                            | self._trim_polyline_requests) - self.poly_chains
+                self._trim_polyline_requests.clear()
                 if not new_poly:
                     return
+                self._prepare_trim_support_edges(new_poly)
                 self.poly_chains |= new_poly
                 for cid in new_poly:
                     self.edges.pop(cid, None)
@@ -1425,6 +1563,7 @@ class Builder:
         settle(list(range(len(self.regions))))
         # assemble; faces still owning open edges after sewing fall back to facets, and we go again
         for attempt in range(1 if os.environ.get("MESH2CAD_NOSEAM") else 10):
+            self._repair_trim_parameters()
             emit('build_sew',f'Assembling and sewing BRep, pass {attempt+1}')
             faces, owners = [], []
             for ri, reg in enumerate(self.regions):

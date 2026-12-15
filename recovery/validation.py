@@ -154,10 +154,14 @@ def validate(mesh_path,step_path,tolerance=.01,samples=20000,proxy_deflection=.0
     for kind,key,cast,out in [(TopAbs_VERTEX,'vertices',TopoDS.Vertex_s,vertex_tolerances),(TopAbs_EDGE,'edges',TopoDS.Edge_s,edge_tolerances),(TopAbs_FACE,'faces',TopoDS.Face_s,[])]:
         mapping=TopTools_IndexedMapOfShape();TopExp.MapShapes_s(shape,kind,mapping);topology[key]=mapping.Extent()
         for i in range(1,mapping.Extent()+1):out.append(float(BRep_Tool.Tolerance_s(cast(mapping.FindKey(i)))))
-    wire_holes=0
-    for face in faces_of(shape):
-        wires=TopTools_IndexedMapOfShape();TopExp.MapShapes_s(face,TopAbs_WIRE,wires)
-        wire_holes += wires.Extent()-1
+    from .cad_topology import face_boundary_components
+    wire_holes=0;boundary_connectivity_corrections=[]
+    for face_index,face in enumerate(faces_of(shape)):
+        wires,components=face_boundary_components(face)
+        wire_holes+=max(0,components-1)
+        if wires!=components:
+            boundary_connectivity_corrections.append({'face_index':face_index,'wires':wires,
+                                                     'connected_boundary_components':components})
     edge_map=TopTools_IndexedMapOfShape();TopExp.MapShapes_s(shape,TopAbs_EDGE,edge_map)
     degenerate=sum(BRep_Tool.Degenerated_s(TopoDS.Edge_s(edge_map.FindKey(i))) for i in range(1,edge_map.Extent()+1))
     brep_euler=topology['vertices']-(topology['edges']-degenerate)+topology['faces']-wire_holes
@@ -191,7 +195,7 @@ def validate(mesh_path,step_path,tolerance=.01,samples=20000,proxy_deflection=.0
                    'surface_area_mm2':float(sum(i['area'] for i in infos)),
                    'surface_type_area_mm2':{kind:float(sum(i['area'] for i in infos if i['type']==kind)) for kind in counts},
                    'face_reduction_fraction':1-len(infos)/len(source.faces),
-                   'brep_euler_characteristic':int(brep_euler),'brep_closed_orientable_genus':brep_genus,'euler_method':'shared BRep V - nondegenerate E + F minus inner wire count; total boundary genus = shell count minus Euler/2; source shell and material-solid counts checked separately',
+                   'brep_euler_characteristic':int(brep_euler),'brep_closed_orientable_genus':brep_genus,'euler_method':'shared BRep V - nondegenerate E + F minus additional disconnected native boundary components; wires sharing a native vertex are one boundary component; total boundary genus = shell count minus Euler/2; no coordinate welding', 'boundary_connectivity_corrections':boundary_connectivity_corrections,
                    'mesh_proxy_euler_characteristic':None,
                    'mesh_proxy_closed_orientable_genus':None})
     report={'source':str(mesh_path),'source_sha256':digest(mesh_path),'step':str(step_path),'step_sha256':digest(step_path),

@@ -71,7 +71,7 @@ class ConformingTests(unittest.TestCase):
             for suffix in ('.step','.construction.json','.evaluation.json'):
                 output.with_suffix(suffix).write_text('accepted strategy artifact')
             state['validated_shape']=marker
-            return {'acceptance':{'accepted':True},'representation':{'classification':'mixed_analytic_and_source_conforming_patches'},'total_seconds':1.}
+            return {'acceptance':dict.fromkeys(('accepted','valid_complete_solid','sampled_fidelity_within_target','manifold_step_topology','manifold_source_topology','source_topology_preserved','source_immutable','exact_curve_on_surface_valid'),True),'representation':{'classification':'mixed_analytic_and_source_conforming_patches'},'total_seconds':1.}
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);source=root/'renamed.stl';trimesh.creation.box().export(source);output=root/'candidate.step'
             rejected={'acceptance':{'accepted':False},'representation':{'classification':'reconstruction_failed'}}

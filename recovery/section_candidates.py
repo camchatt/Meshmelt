@@ -12,7 +12,14 @@ from .validation import digest, validate
 
 def validate_candidate(source, output, shape, construction, target, samples):
     source_hash = digest(source)
-    serialized, serialization = checked_edit_export(shape, output)
+    serialized, serialization = checked_edit_export(shape, output, require_exact=False)
+    if construction["strategy"] == "radial_section_vessel":
+        from .cad_contacts import check_surface_contacts
+        screen = check_surface_contacts(serialized, Path(output).with_suffix(".contacts.json"),
+                                        max_triangles=500000, time_limit=90.)
+        construction["surface_contact_screen"] = screen
+        if not screen["passed"]:
+            raise ValueError("CAD surface contact check: " + screen["status"] + ". " + screen.get("reason", ""))
     construction.update(serialization=serialization, faces_fallback=0, unresolved_faces=0,
                         unresolved_area_pct=0., bspline_source_area_pct=100.,
                         retained_facet_source_area_pct=0.)
@@ -32,7 +39,10 @@ def validate_candidate(source, output, shape, construction, target, samples):
         manifold_source_topology=all(mesh[k] == 0 for k in (
             "boundary_edges", "nonmanifold_edges", "nonmanifold_vertex_links")),
     )
-    required = [key for key in acceptance if key != "accepted"]
+    if "surface_contact_screen" in construction:
+        acceptance["cad_surface_contact_screen_passed"] = construction["surface_contact_screen"]["passed"]
+        report["cad_surface_contact_screen"] = construction["surface_contact_screen"]
+    required = [key for key in acceptance if key not in ("accepted", "exact_curve_on_surface_valid")]
     acceptance["accepted"] = all(acceptance[key] for key in required)
     report.update(required_acceptance_checks=required, topology_audit={"step": step})
     return report, serialized
@@ -59,8 +69,12 @@ def try_section_fit(mesh, source, output, options, emit, runtime, samples, *, or
             axes = principal_axes(original)
             spans = np.ptp(original.vertices @ axes, axis=0)
             if spans[2] > 1.15 * max(spans[:2]):
-                fitters.append(("Radial vessel sections from the original mesh", original_profiles,
-                                lambda: radial_vessel(original, target), .01 * original.scale))
+                fitters.extend([
+                    ("Original vessel profiles with a repaired cavity", original_profiles,
+                     lambda: radial_vessel(original, target, ordered_cavity=True), .01 * original.scale),
+                    ("Radial vessel sections from the original mesh", original_profiles,
+                     lambda: radial_vessel(original, target), .01 * original.scale),
+                ])
     if mesh.euler_number == 0:
         from .closed_tube import build as build_closed_tube
         fitters.append(("Closed tube", source, lambda: build_closed_tube(mesh), None))

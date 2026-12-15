@@ -16,9 +16,10 @@ validation/
 .env
 .env.local
 
-# Private research, learned checkpoints and local qualification fixtures
+# Hosted download assets are supplied separately, never source files.
+website/downloads/
+
+# Never distribute private advisory training/checkpoint material.
 recovery/models/
-benchmarks/reference_cad/
-tests/fixtures/
-releases/
-.env.*
+scripts/train_mesh_patch_model.py
+fixtures/reverse-engineering-heldout-*/

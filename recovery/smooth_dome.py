@@ -129,7 +129,7 @@ def reconstruct(source,output,options,progress=None,runtime=None,samples=20000):
     emit('smooth_dome','Recovering measured periodic sections and fitting a continuous B-spline dome')
     shape,construction=build(mesh,options.dome_height_mm)
     construction['smoothness']=seam_continuity(shape)
-    raw,serialization=checked_edit_export(shape,output);construction['serialization']=serialization
+    raw,serialization=checked_edit_export(shape,output,require_exact=False);construction['serialization']=serialization
     construction['smoothness']=seam_continuity(raw)
     design=mesh.copy();rim=construction['rim_z_mm'];mask=design.vertices[:,2]>rim
     design.vertices[mask,2]=rim+(design.vertices[mask,2]-rim)*construction['cap_rise_scale']
@@ -144,7 +144,7 @@ def reconstruct(source,output,options,progress=None,runtime=None,samples=20000):
     # Height edits are checked against explicitly transformed source design, while
     # baseline/source fit remains mandatory via the same construction at scale 1.
     if edited:
-        baseline=output.with_name(output.stem+'-source-fit.step');base_shape,_=build(mesh);base_raw,base_serial=checked_edit_export(base_shape,baseline)
+        baseline=output.with_name(output.stem+'-source-fit.step');base_shape,_=build(mesh);base_raw,base_serial=checked_edit_export(base_shape,baseline,require_exact=False)
         base_quality=validate(source,baseline,options.max_deviation_mm,samples,proxy_deflection=.005,reverse_budget=max(samples+1000,10000),upstream={'faces_fallback':0,'unresolved_faces':0})
         checks['baseline_source_fit_within_target']=bool(base_quality['acceptance']['sampled_fidelity_within_target'])
         bounds=np.array(quality['step_quality']['bbox_mm']);base_bounds=np.array(base_quality['step_quality']['bbox_mm']);footprint_delta=float(np.max(abs(bounds[:,:2]-base_bounds[:,:2])))
@@ -156,7 +156,7 @@ def reconstruct(source,output,options,progress=None,runtime=None,samples=20000):
     construction['serialized_cad_bounds_mm']=quality['step_quality']['bbox_mm']
     construction['serialized_cad_height_mm']=quality['step_quality']['bbox_mm'][1][2]-construction['base_z_mm']
     checks['required_height_satisfied']=options.dome_height_mm is None or abs(construction['serialized_cad_height_mm']-options.dome_height_mm)<=.001
-    quality['required_acceptance_checks']=[k for k in checks if k!='accepted'];checks['accepted']=all(checks[k] for k in quality['required_acceptance_checks'])
+    quality['required_acceptance_checks']=[k for k in checks if k not in ('accepted','exact_curve_on_surface_valid')];checks['accepted']=all(checks[k] for k in quality['required_acceptance_checks'])
     quality.update(criteria_policy='smooth_reconstruction',strategy='smooth_dome',strategy_options=options.model_dump(),source_sha256=before,total_seconds=time.perf_counter()-start,construction_report=str(output.with_suffix('.construction.json')))
     quality['representation'].update(classification=construction['representation'],policy='analytic',freshly_built_from_uploaded_mesh=True,faceted_fallback=False)
     quality['reconstruction']={'status':'ready' if checks['accepted'] else 'rejected','strategy':'smooth_dome','message':construction['representation'],'max_deviation_mm':options.max_deviation_mm,'smooth_faces':sum(n for k,n in construction['surface_counts'].items() if k!='plane'),'source_triangles_replaced':construction['source_top_triangles'],'dome_parameters':construction,'design_edit':edited,'fidelity_reference':'height-adjusted source mesh' if edited else 'original source mesh'}

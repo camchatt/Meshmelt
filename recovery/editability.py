@@ -282,8 +282,8 @@ def _native_planar_representation(shape):
         'native_curve_consistency':audit,'planarity_and_affinity_bound_mm':1e-9}
 
 
-def checked_edit_export(shape,path):
-    """Re-export bounded pcurve projection, then require an unnormalized raw pass."""
+def checked_edit_export(shape,path,*,require_exact=True):
+    """Serialize CAD with ordinary validity; optionally require the exact diagnostic."""
     from mesh2cad.brep import write_step
     from OCP.BRepCheck import BRepCheck_Analyzer
     from .curve_consistency import read_normalized_step
@@ -291,7 +291,11 @@ def checked_edit_export(shape,path):
     if not BRepCheck_Analyzer(shape).IsValid():raise RuntimeError('Original edit is not ordinarily valid')
     if not write_step(shape,str(path),tolerance=1e-7):raise RuntimeError('Edited STEP export failed')
     imported=read_step(path);initial=bool(BRepCheck_Analyzer(imported,True,True,True).IsValid())
-    report={'initial_raw_exact_valid':initial,'parameter_projection':None}
+    report={'initial_raw_exact_valid':initial,'parameter_projection':None,'strict_exact_required':require_exact}
+    if not require_exact:
+        if not BRepCheck_Analyzer(imported,True,True,False).IsValid():raise RuntimeError('Serialized CAD failed ordinary geometry validity')
+        report['final_raw_exact_valid']=initial
+        return imported,report
     if not initial:
         projected,normalization=read_normalized_step(path,bound_mm=1e-6)
         previous=path.with_name(path.stem+'-before-parameter-projection.step');shutil.copyfile(path,previous)

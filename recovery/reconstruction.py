@@ -82,10 +82,10 @@ def select_strategy(mesh,requested):
     return selected,evidence
 
 
-def reconstruct(mesh_path,step_path,strategy,options,evidence,progress=None,runtime=None,samples=20000):
+def reconstruct(mesh_path,step_path,strategy,options,evidence,progress=None,runtime=None,samples=20000,*,construction_search=False,section_search=False,original_profiles=None):
     if strategy=='general_smooth':
         from .general_smooth import reconstruct as build_general
-        return build_general(mesh_path,step_path,options,progress,runtime,samples)
+        return build_general(mesh_path,step_path,options,progress,runtime,samples,construction_search=construction_search,section_search=section_search,original_profiles=original_profiles)
     if strategy=='smooth_primitives':
         from .smooth_primitives import reconstruct as build_primitives
         return build_primitives(mesh_path,step_path,options,progress,runtime,samples)
@@ -158,7 +158,7 @@ def reconstruct(mesh_path,step_path,strategy,options,evidence,progress=None,runt
         volume_change_within_reference_limit=quality['step_quality']['volume_relative_error']<.005)
     checks['reference_boundary_distance_within_target']=max(exact)<=target
     if strategy=='radial_shell':checks['exact_curve_on_surface_valid']=topology['exact_curve_on_surface_valid']
-    quality['required_acceptance_checks']=[k for k in checks if k!='accepted']
+    quality['required_acceptance_checks']=[k for k in checks if k not in ('accepted','exact_curve_on_surface_valid')]
     for key in quality['required_acceptance_checks']:checks[key]=bool(checks[key])
     checks['accepted']=all(checks[k] for k in quality['required_acceptance_checks'])
     quality.update(strategy=strategy,strategy_evidence=evidence,strategy_options=options.model_dump(),

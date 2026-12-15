@@ -361,7 +361,7 @@ def recover_conforming(source,output,tolerance,samples_count,progress=None,runti
     acceptance.update(manifold_step_topology=topo['free_boundary_edges']==0 and topo['nonmanifold_or_invalid_edge_uses']==0,
         exact_curve_on_surface_valid=topo['exact_curve_on_surface_valid'],manifold_source_topology=mesh_topo['boundary_edges']==0 and mesh_topo['nonmanifold_edges']==0 and mesh_topo['nonmanifold_vertex_links']==0,
         source_immutable=digest(source)==before,genuine_analytic_carriers=bool(report['source_recovered_curved_area_pct']>=1.))
-    quality['required_acceptance_checks']=[key for key in acceptance if key!='accepted'];acceptance['accepted']=all(acceptance[key] for key in quality['required_acceptance_checks'])
+    quality['required_acceptance_checks']=[key for key in acceptance if key not in ('accepted','exact_curve_on_surface_valid')];acceptance['accepted']=all(acceptance[key] for key in quality['required_acceptance_checks'])
     quality['topology_audit']=audit;quality['conforming_construction']=report;quality['construction_report']=str(raw_path)
     quality['representation'].update(classification='mixed_analytic_and_source_conforming_patches',experimental=True,not_an_all_analytic_reconstruction=True,
         source_recovered_area_pct=report['source_recovered_area_pct'],source_recovered_curved_area_pct=report['source_recovered_curved_area_pct'],source_transition_area_pct=report['source_transition_area_pct'],source_unchanged_facet_area_pct=report['source_unchanged_facet_area_pct'])

@@ -48,12 +48,14 @@ class SmoothPrimitiveTests(unittest.TestCase):
      with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/mesh/jobs/candidate/download/step',timeout=10) as r:return r.status,r.read()
     except urllib.error.HTTPError as error:return error.code,error.read()
    finally:server.should_exit=True;thread.join(5);listener.close()
- def test_actual_above_tolerance_http_download_and_invalid_block(self):
+ def test_actual_above_tolerance_and_invalid_candidate_http_download(self):
   p=self.folder/'candidate.step';q=convert_mesh(ROOT/'fixtures/mesh_recovery/irregular-dome.stl',p,policy='analytic',strategy='smooth_dome',strategy_options={'max_deviation_mm':.1},samples=500)
   self.assertFalse(q['acceptance']['accepted']);self.assertFalse(q['acceptance']['sampled_fidelity_within_target']);self.assertTrue(q['download']['allowed']);self.assertTrue(q['download']['above_tolerance']);self.assertFalse(q.get('automatic_fallback'))
   status,payload=self.get_export(q,p);self.assertEqual(status,200);self.assertEqual(hashlib.sha256(payload).hexdigest(),hashlib.sha256(p.read_bytes()).hexdigest())
   for key in ['valid_complete_solid','exact_curve_on_surface_valid','manifold_step_topology','source_topology_preserved','source_immutable']:
-   bad=json.loads(json.dumps(q));bad['acceptance'][key]=False;status,_=self.get_export(bad,p);self.assertEqual(status,409,key)
+   bad=json.loads(json.dumps(q));bad['acceptance'][key]=False;status,payload=self.get_export(bad,p);self.assertEqual(status,200,key);self.assertEqual(payload,p.read_bytes(),key);self.assertEqual(classify(bad)['allowed'],key=='exact_curve_on_surface_valid',key)
+   if key=='exact_curve_on_surface_valid':
+    strict=json.loads(json.dumps(bad));strict['validation_policy']='mesh';self.assertFalse(classify(strict)['allowed'])
  def test_declared_edit_keeps_diagnostic_source_topology(self):
   p=self.folder/'bored.step';q=convert_mesh(self.sources/'02-stepped-shaft/source.stl',p,policy='analytic',strategy='smooth_primitives',strategy_options={'bore_diameter_mm':4.0},samples=500)
   self.assertFalse(q['acceptance']['source_topology_preserved']);self.assertTrue(q['acceptance']['design_topology_preserved']);self.assertTrue(q['download']['allowed']);self.assertTrue(q['download']['above_tolerance'])

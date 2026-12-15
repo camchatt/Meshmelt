@@ -1,0 +1,67 @@
+{
+  "source_archive": "C:\\Users\\camch\\OneDrive\\Documents\\ChatGPT\\Sudo Mesh\\releases\\0.1.13-rc.25\\Meshmelt-0.1.13-rc.25-source.zip",
+  "source_archive_sha256": "dfaaba56c068cafbe9e66e3d21596720b7b151f208722964f55e7d747fb578d9",
+  "purpose": "Restore the existing local RC25 sample browser; no publication or new license grant.",
+  "license": "Original RC25 application licensing statement preserved in RC25-APPLICATION-LICENSE.md. Existing separately licensed Bolt fixture notices remain in fixtures/mesh_recovery/.",
+  "assets": [
+    {
+      "file": "Bolt.webp",
+      "source_entry": "Meshmelt/frontend/public/assets/samples/Bolt.webp",
+      "bytes": 2988,
+      "sha256": "5ba3582cba9ba45b2cd4fec9ca0af3bb479ae749f44511faeb38d454791c301e"
+    },
+    {
+      "file": "Lotus-Petal-Reference.step",
+      "source_entry": "Meshmelt/frontend/public/assets/samples/Lotus-Petal-Reference.step",
+      "bytes": 1285323,
+      "sha256": "a9511a5ba09b1724b8821ebd5d3647f309b31461e31321ffee4313530b72b65e"
+    },
+    {
+      "file": "Lotus-Petal.stl",
+      "source_entry": "Meshmelt/frontend/public/assets/samples/Lotus-Petal.stl",
+      "bytes": 2612784,
+      "sha256": "f533003678d7be4612b8f8f7270436729fa0b10f7d89a17754bb7287134fcc36"
+    },
+    {
+      "file": "Lotus-Petal.webp",
+      "source_entry": "Meshmelt/frontend/public/assets/samples/Lotus-Petal.webp",
+      "bytes": 1110,
+      "sha256": "1f12ec986eea0ee62ef12d1ea95cc7742c5e9a8f207caad518cb2aac6b4f762e"
+    },
+    {
+      "file": "Twisted-Flower-Vase-Reference.step",
+      "source_entry": "Meshmelt/frontend/public/assets/samples/Twisted-Flower-Vase-Reference.step",
+      "bytes": 7887342,
+      "sha256": "5790293100637c822375407a041a73f87c26d9946a47279bfa55de8b05f56085"
+    },
+    {
+      "file": "Twisted-Flower-Vase.stl",
+      "source_entry": "Meshmelt/frontend/public/assets/samples/Twisted-Flower-Vase.stl",
+      "bytes": 2904084,
+      "sha256": "e69f66c30b7f23a001545cc2489057b58fe75d25d0dcc50ea32130836667b6c0"
+    },
+    {
+      "file": "Twisted-Flower-Vase.webp",
+      "source_entry": "Meshmelt/frontend/public/assets/samples/Twisted-Flower-Vase.webp",
+      "bytes": 1960,
+      "sha256": "d6d68ccf834653d2b044a8737403ba0257f4e6dec1de81c9474199845f90421a"
+    },
+    {
+      "file": "Bolt-Test-Reference.step",
+      "source_file": "C:\\Users\\camch\\Meshmelt\\releases\\website-lovable-0.1.13-rc.17\\website\\downloads\\Bolt_Test-0.1.13-rc.16.step",
+      "bytes": 9648038,
+      "sha256": "f86b511569f9a8494b8525aefbc4254ef2e22e5a9e9572756bec189b0c7c13a8",
+      "validation": "Ordinary OCCT BRepCheck passed; accompanying STL hash matches bundled Bolt fixture."
+    }
+  ],
+  "bolt": {
+    "file": "fixtures/mesh_recovery/Bolt_Test.stl",
+    "sha256": "d852412ab1b73b6409dd1e366e3f68251e475fa70949b4d60cd816c9fc679670",
+    "load_route": "POST /api/mesh/samples/bolt",
+    "intent": {
+      "thread_pitch_mm": 1.5,
+      "head_diameter_mm": 16.0,
+      "overall_length_mm": 34.8
+    }
+  }
+}

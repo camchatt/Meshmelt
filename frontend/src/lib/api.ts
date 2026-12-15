@@ -56,6 +56,11 @@ export type DisplayMesh = {
   triangle_face_ids: string[];
   face_id_to_triangle_range?: Record<string, number[]>;
   identity_note?: string;
+  iso_positions?: number[];
+  iso_source?: "brep_surface_isocurves";
+  iso_curve_count?: number;
+  iso_positions_limitation?: string;
+  iso_report?: { status: "complete" | "partial" | "unavailable"; faces_total: number; faces_drawn: number; faces_skipped: number; curve_count: number; segment_count: number; limitations: string[] };
   edge_positions?: number[];
   edge_source?: "brep_curves";
   edge_display_deflection_mm?: number;

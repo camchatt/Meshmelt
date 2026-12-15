@@ -12,12 +12,13 @@ export type SampleMesh = {
   kind: "bolt" | "mesh";
   local?: boolean;
   reference?: string;
+  stepFaceCount?: number;
 };
 
 const samples: SampleMesh[] = [
-  { name: "Twisted flower vase", file: "Twisted-Flower-Vase.stl", description: "Original mesh has surface crossings", image: "Twisted-Flower-Vase.webp", faceCount: 58080, kind: "mesh", reference: "Twisted-Flower-Vase-Reference.step" },
-  { name: "Lotus petal", file: "Lotus-Petal.stl", description: "Original mesh has surface crossings", image: "Lotus-Petal.webp", faceCount: 52254, kind: "mesh", reference: "Lotus-Petal-Reference.step" },
-  { name: "Bolt", file: "Bolt_Test.stl", faceCount: 26062, description: "Threaded fastener", image: "Bolt.webp", kind: "bolt" },
+  { name: "Twisted flower vase", file: "Twisted-Flower-Vase.stl", description: "Original mesh has surface crossings", image: "Twisted-Flower-Vase.webp", faceCount: 58080, kind: "mesh", reference: "Twisted-Flower-Vase-Reference.step", stepFaceCount: 8 },
+  { name: "Lotus petal", file: "Lotus-Petal.stl", description: "Original mesh has surface crossings", image: "Lotus-Petal.webp", faceCount: 52254, kind: "mesh", reference: "Lotus-Petal-Reference.step", stepFaceCount: 4 },
+  { name: "Bolt", file: "Bolt_Test.stl", faceCount: 26062, description: "Threaded fastener", image: "Bolt.webp", kind: "bolt", reference: "Bolt-Test-Reference.step", stepFaceCount: 563 },
 ];
 
 function assetUrl(sample: SampleMesh, file: string) {
@@ -60,6 +61,7 @@ export function SamplePicker({ onPick, onClose }: { onPick: (sample: SampleMesh)
             <strong>{sample.name}</strong>
             <span>{sample.description}</span>
             <small>{sample.faceCount.toLocaleString()} mesh faces</small>
+            {sample.reference && <small>{sample.stepFaceCount == null ? "STEP face count unavailable" : `${sample.stepFaceCount.toLocaleString()} CAD faces in STEP`}</small>}
             <small>{sample.file}</small>
           </span>
         </button>

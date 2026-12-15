@@ -199,3 +199,5 @@ class PortableTrimTests(unittest.TestCase):
             self.assertIsInstance(BRep_Tool.Surface_s(face),Geom_ToroidalSurface)
 
 if __name__=='__main__':unittest.main()
+
+

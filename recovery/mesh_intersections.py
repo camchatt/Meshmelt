@@ -38,19 +38,39 @@ def nonadjacent_crossings(mesh,max_hits=100,progress=None):
             if not hit:continue
             record={'triangles':[i,j],'coplanar':bool(coplanar),'classification':'coplanar_contact_requires_review' if coplanar else 'noncoplanar_intersection'}
             if not coplanar:
-                record.update(start=np.asarray(a).reshape(3).tolist(),end=np.asarray(b).reshape(3).tolist(),segment_length_mm=float(np.linalg.norm(np.asarray(a)-np.asarray(b))))
+                endpoints=np.asarray([a,b],dtype=float).reshape(2,3)
+                if np.isfinite(endpoints).all():
+                    record.update(start=endpoints[0].tolist(),end=endpoints[1].tolist(),segment_length_mm=float(np.linalg.norm(endpoints[1]-endpoints[0])))
+                else:record['classification']='noncoplanar_intersection_without_finite_endpoints'
             hits.append(record)
             if len(hits)>=max_hits:complete=False;break
         if not complete:break
     return {'method':'VTK static locator and exact AABB filtering; libigl core triangle intersection test','triangles':len(faces),'tested_nonadjacent_bbox_pairs':tested,'exhausted_nonadjacent_pairs':complete,'hit_limit':max_hits,'hits':hits,'seconds':time.perf_counter()-start,'no_intersection_certified':False,'limitations':['Shared-vertex pairs are excluded.','Coplanar contacts require separate overlap analysis.','Floating-point triangle predicates are diagnostic evidence, not a certified global intersection proof.']}
 
 
-ALGORITHM_VERSION=2
+ALGORITHM_VERSION=3
+
+
+def cache_source_audit(source,report_path,nonadjacent,adjacent=None):
+    from converter_app.atomic_json import write_json_atomic
+    source=Path(source)
+    with source.open('rb') as stream:sha=hashlib.file_digest(stream,'sha256').hexdigest()
+    report=dict(nonadjacent);report['nonadjacent_crossing_audit']=nonadjacent
+    if adjacent is not None:report['adjacent_crossing_audit']=adjacent
+    hits=list(nonadjacent.get('hits',[]))+list((adjacent or {}).get('hits',[]))
+    complete=bool(nonadjacent.get('exhausted_nonadjacent_pairs')) and bool((adjacent or {}).get('exhausted_shared_vertex_pairs'))
+    passed=complete and not hits
+    report.update(hits=hits,passed=passed,status='detected' if hits else ('no_crossings_detected' if passed else 'not_checked'),
+                  source_sha256=sha,source_immutable=True,algorithm_version=ALGORITHM_VERSION,
+                  message='Surface crossings remain in the working mesh; conversion is blocked and the original is preserved.' if hits else ('No crossings detected by complete nonadjacent and shared-vertex scans.' if passed else nonadjacent.get('reason','Surface-crossing checks are incomplete.')),
+                  launch_constraint='Working geometry must pass surface-crossing checks; no CAD acceptance tolerance is relaxed.')
+    write_json_atomic(Path(report_path),report);return report
+
 
 def check_source_file(source,report_path,progress=None):
     import trimesh
     from .mesh_repair import _indexed
-    from converter_app.atomic_json import write_json_atomic
+    from .mesh_crossing_repair import adjacent_crossings
     source=Path(source);report_path=Path(report_path)
     with source.open('rb') as stream:before=hashlib.file_digest(stream,'sha256').hexdigest()
     if report_path.is_file():
@@ -59,15 +79,11 @@ def check_source_file(source,report_path,progress=None):
             if cached.get('source_sha256')==before and cached.get('algorithm_version')==ALGORITHM_VERSION and isinstance(cached.get('passed'),bool):return cached
         except (OSError,ValueError):pass
     if progress:progress('inspect_intersections','Checking source surface crossings')
-    mesh=_indexed(trimesh.load(str(source),force='mesh',process=False))
-    if len(mesh.faces)>500000:
-        report={'status':'not_checked','passed':False,'hits':[],'reason':'CAD conversion supports at most 500,000 triangles.'}
+    mesh=_indexed(trimesh.load(str(source),force='mesh',process=False));adjacent=None
+    if len(mesh.faces)>500000:report={'status':'not_checked','passed':False,'hits':[],'reason':'CAD conversion supports at most 500,000 triangles.'}
     else:
         report=nonadjacent_crossings(mesh,progress=progress)
-        report.update(passed=report['exhausted_nonadjacent_pairs'] and not report['hits'],status='detected' if report['hits'] else 'no_crossings_detected')
+        if not report['hits'] and report['exhausted_nonadjacent_pairs']:adjacent=adjacent_crossings(mesh)
     with source.open('rb') as stream:after=hashlib.file_digest(stream,'sha256').hexdigest()
     if before!=after:raise RuntimeError('Source changed during surface-crossing inspection')
-    report.update(source_sha256=before,source_immutable=True,algorithm_version=ALGORITHM_VERSION,
-                  message=('Surface crossings remain in the checked mesh. The original upload is preserved.' if report['hits'] else report.get('reason','No crossings detected by the source preflight.')),
-                  launch_constraint='Conversion requires a working mesh that passes the crossing check.')
-    write_json_atomic(report_path,report);return report
+    return cache_source_audit(source,report_path,report,adjacent)

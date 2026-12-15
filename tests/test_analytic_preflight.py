@@ -80,7 +80,7 @@ class AnalyticPreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             source=Path(temp)/'mesh.stl';source.write_bytes(mesh.export(file_type='stl'));before=source.read_bytes()
             output=Path(temp)/'out.step'
-            faceted={'acceptance':{'accepted':True},'total_seconds':0.,'representation':{'classification':'faceted_solid'}}
+            faceted={'acceptance':dict.fromkeys(('accepted','valid_complete_solid','sampled_fidelity_within_target','manifold_step_topology','manifold_source_topology','source_topology_preserved','source_immutable','exact_curve_on_surface_valid'),True),'total_seconds':0.,'representation':{'classification':'faceted_solid'}}
             with patch('mesh2cad.segment.load_mesh',return_value=mesh), \
                  patch('mesh2cad.segment.Segmenter',return_value=SimpleNamespace(run=lambda:[region])), \
                  patch('mesh2cad.segment.flag_unresolved'), \

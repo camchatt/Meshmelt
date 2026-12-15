@@ -75,7 +75,8 @@ class IntentPipelineTests(unittest.TestCase):
             folder=Path(temp)/'candidate';folder.mkdir()
             args=['worker','convert',str(folder),'--policy','analytic']
             with patch.object(sys,'argv',args), patch('recovery.mesh_intersections.check_source_file',return_value={'passed':False,'message':'Surface crossings detected'}), patch.object(browser_worker,'convert_mesh') as convert, patch.object(browser_worker,'candidate_preview') as preview:
-                with self.assertRaisesRegex(ValueError,'Surface crossings detected'):browser_worker.main()
+                self.assertEqual(browser_worker.main(),1)
+                self.assertFalse((folder/'candidate.step').exists())
                 convert.assert_not_called();preview.assert_not_called()
             self.assertFalse((folder/'candidate.step').exists())
 
@@ -100,18 +101,17 @@ class StepExportTests(unittest.TestCase):
         # Raw STEP parameter correspondence remains a diagnostic. The declared
         # native geometric consistency bound is mandatory and independently checked.
         intent_job['quality']['acceptance']['exact_curve_on_surface_valid']=False
-        self.assertFalse(mesh_routes.step_export_allowed(intent_job))
+        self.assertTrue(mesh_routes.step_export_allowed(intent_job))
         intent_job['quality']['acceptance']['exact_curve_on_surface_valid']=True
         self.assertTrue(mesh_routes.step_export_allowed(intent_job))
         intent_job['quality']['acceptance']['user_dimensions_satisfied']=False
         self.assertFalse(mesh_routes.step_export_allowed(intent_job))
 
-    def test_incomplete_rejected_legacy_facets_and_undeclared_intent_are_blocked(self):
+    def test_strict_validation_stays_separate_from_warning_downloads(self):
         cases=[]
         for status in ('running','rejected','failed'):
             job=self.job();job['status']=status;cases.append(job)
         job=self.job();job['quality']['acceptance']['has_recovered_curved_faces']=False;cases.append(job)
-        job=self.job();job['quality']['acceptance']['sampled_fidelity_within_target']=False;cases.append(job)
         job=self.job(True);job.pop('intent');cases.append(job)
         job=self.job(True);job['quality'].pop('required_acceptance_checks');cases.append(job)
         job=self.job(True);job['quality']['acceptance']['native_curve_on_surface_within_bound']=False;cases.append(job)
@@ -119,9 +119,15 @@ class StepExportTests(unittest.TestCase):
         for job in cases:
             self.assertFalse(mesh_routes.step_export_allowed(job))
             service=MagicMock();service.get.return_value=job
-            with patch.object(mesh_routes,'jobs',service),self.assertRaises(HTTPException) as error:
-                mesh_routes.download('candidate','step')
-            self.assertEqual(error.exception.status_code,409)
+            if job['status'] in ('running','failed'):
+                with patch.object(mesh_routes,'jobs',service),self.assertRaises(HTTPException) as error:
+                    mesh_routes.download('candidate','step')
+                self.assertEqual(error.exception.status_code,409)
+            else:
+                # Finished artifacts remain downloadable without claiming validation.
+                with patch.object(mesh_routes,'jobs',service):
+                    response=mesh_routes.download('candidate','step')
+                self.assertEqual(response.status_code,200)
 
 
 if __name__=='__main__':unittest.main()

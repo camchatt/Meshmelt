@@ -1,5 +1,6 @@
 """Local mesh workbench routes. Uploads and downloads are job-scoped."""
 from pathlib import Path
+import re,json
 from typing import Literal
 from fastapi import APIRouter,UploadFile,File,HTTPException
 from fastapi.responses import FileResponse
@@ -9,7 +10,6 @@ from recovery.reconstruction import Strategy,StrategyOptions,validate_strategy
 from converter_app.config import REPO_ROOT
 from converter_app.services.mesh_jobs import MeshJobs,MeshBusyError,MAX_CAD_TRIANGLES
 from recovery.faceted import MAX_FACETED_TRIANGLES
-from recovery.general_smooth import MAX_GENERAL_SMOOTH_TRIANGLES
 
 router=APIRouter(prefix='/mesh',tags=['mesh recovery']);jobs=MeshJobs()
 BOLT_INTENT={'thread_pitch_mm':1.5,'head_diameter_mm':16.0,'overall_length_mm':34.8}
@@ -31,7 +31,7 @@ class ConversionRequest(BaseModel):
         return self
 
 @router.get('/status')
-def status():return {'available':jobs.available(),'busy':bool(jobs.active),'cancel_available':True,'dense_fit_mesh':True,'max_upload_mb':50,'supported_formats':['stl','obj','3mf'],'max_import_triangles':2000000,'cad_triangle_limit':MAX_CAD_TRIANGLES,'faceted_triangle_limit':MAX_FACETED_TRIANGLES,'general_smooth_triangle_limit':MAX_GENERAL_SMOOTH_TRIANGLES,'sample_available':(REPO_ROOT/'fixtures/mesh_recovery/Bolt_Test.stl').is_file()}
+def status():return {'available':jobs.available(),'busy':bool(jobs.active),'max_upload_mb':50,'supported_formats':['stl','obj','3mf'],'max_import_triangles':2000000,'cad_triangle_limit':MAX_CAD_TRIANGLES,'faceted_triangle_limit':MAX_FACETED_TRIANGLES,'sample_available':(REPO_ROOT/'fixtures/mesh_recovery/Bolt_Test.stl').is_file()}
 
 @router.get('/project')
 def current_project():return jobs.project()
@@ -72,14 +72,14 @@ def bolt_sample():
 @router.get('/jobs/{job_id}')
 def get_job(job_id:str):return invoke(lambda:jobs.get(job_id))
 
-@router.post('/jobs/{job_id}/cancel')
-def cancel(job_id: str):
-    return invoke(lambda: jobs.cancel(job_id))
-
 @router.post('/jobs/{job_id}/convert',status_code=202)
 def convert(job_id:str,body:ConversionRequest):
     return invoke(lambda:jobs.convert(job_id,body.policy,body.tolerance_mm,intent=body.intent.model_dump() if body.intent else None,
         strategy=body.strategy,strategy_options=body.strategy_options.model_dump() if body.strategy_options else None))
+
+@router.post('/jobs/{job_id}/cancel')
+def cancel_job(job_id:str):
+    return invoke(lambda:jobs.cancel(job_id))
 
 @router.get('/jobs/{job_id}/display/{role}')
 def display(job_id:str,role:Literal['source','working','candidate']):
@@ -93,28 +93,46 @@ def analysis(job_id:str):
     if not path.is_file():raise HTTPException(404,'Candidate analysis is not ready')
     return FileResponse(path,media_type='application/json')
 
+def step_download_filename(source_name):
+    """Name exported STEP after the source, without accepting directory/header text."""
+    basename=Path(str(source_name or '').replace('\\','/')).name
+    stem=Path(basename).stem.strip().rstrip('.')
+    stem=re.sub(r'[\x00-\x1f\x7f]', '_', stem)
+    return (stem or 'converted-model')+'_meshmelt.step'
+
+
 @router.get('/jobs/{job_id}/download/{artifact}')
 def download(job_id:str,artifact:Literal['step','report','construction','source','original','cleaned','repair','import','log','smooth_report','source_check']):
     if artifact=='step':
         job=invoke(lambda:jobs.get(job_id))
-        if not step_export_allowed(job):
-            raise HTTPException(409,'STEP export requires valid exact CAD and source/topology checks. Fit deviations alone can be downloaded with a warning.')
+        from converter_app.candidate_download import candidate_download
+        if not candidate_download(job)['allowed']:
+            reason=candidate_download(job).get('reason')
+            raise HTTPException(409,reason or 'STEP is not ready for download. Wait for conversion to finish, or review the conversion result and log.')
     job=invoke(lambda:jobs.get(job_id))
     if artifact=='cleaned' and not job.get('cleaned_mesh_ready'):raise HTTPException(409,'No validated cleaned mesh is available; the original is preserved')
     folder=invoke(lambda:jobs.folder(job_id));names={'step':'candidate.step','report':'candidate.evaluation.json','construction':'candidate.construction.json','source':'source.stl','original':job.get('original_filename','source.stl'),'cleaned':'repaired.stl','repair':'repair-report.json','import':'import-report.json','log':'worker.log','smooth_report':'smooth-candidate.evaluation.json','source_check':'source-intersections.json'}
     path=folder/names[artifact]
     if not path.is_file():raise HTTPException(404,'Artifact is not ready')
-    return FileResponse(path,filename=names[artifact],media_type='application/octet-stream')
+    filename=step_download_filename(job.get('name')) if artifact=='step' else names[artifact]
+    headers={}
+    if artifact=='step':
+        from converter_app.candidate_download import candidate_download
+        decision=candidate_download(job)
+        headers={'X-Meshmelt-Step-Validation':'warning' if decision['warning_required'] else 'passed'}
+        if decision['warning_required']:headers['X-Meshmelt-Failed-Checks']=json.dumps(decision['failed_checks'])
+    return FileResponse(path,filename=filename,media_type='application/octet-stream',headers=headers)
 
 
 def step_export_allowed(job):
     from recovery.cad_export import classify
-    if job.get('status') not in ('complete','rejected') or job.get('source_intersections',{}).get('passed') is False:return False
+    if not (job.get('status') in ('complete','rejected') or (job.get('status')=='running' and job.get('export_complete') is True)) or job.get('source_intersections',{}).get('passed') is False:return False
     q=job.get('quality') or {}
-    if q.get('acceptance',{}).get('accepted') is True and job.get('status')!='complete':return False
+    if q.get('acceptance',{}).get('accepted') is True and not (job.get('status')=='complete' or (job.get('status')=='running' and job.get('export_complete') is True)):return False
     criteria=q.get('criteria_policy','source_fidelity')
     if criteria not in ('source_fidelity','planar_source_fidelity','faceted_source_fidelity','smooth_reconstruction','smooth_primitives','smooth_user_intent','general_smooth'):return False
     if criteria=='smooth_user_intent':
+        if not q.get('required_acceptance_checks'):return False
         try:SmoothIntent.model_validate(job.get('intent'))
         except ValueError:return False
     if criteria in ('smooth_reconstruction','smooth_primitives','general_smooth'):
@@ -122,13 +140,5 @@ def step_export_allowed(job):
         if not q.get('required_acceptance_checks'):return False
     if criteria in ('planar_source_fidelity','faceted_source_fidelity') and not q.get('required_acceptance_checks'):return False
     if criteria=='planar_source_fidelity' and q.get('representation',{}).get('classification')!='planar_mesh_reconstruction':return False
-    if criteria=='faceted_source_fidelity':
-        classification=q.get('representation',{}).get('classification')
-        if classification=='simplified_faceted_solid':
-            fit=q.get('fit_mesh') or {}
-            source_count=fit.get('source_triangles')
-            fit_count=fit.get('fit_triangles')
-            if type(source_count) is not int or type(fit_count) is not int or not 0<fit_count<source_count:return False
-            if source_count!=q.get('source_health',{}).get('triangles'):return False
-        elif classification!='faithful_faceted_solid':return False
-    return classify(q)['allowed']
+    if criteria=='faceted_source_fidelity' and q.get('representation',{}).get('classification')!='faithful_faceted_solid':return False
+    return classify(q,job.get('policy'))['allowed']

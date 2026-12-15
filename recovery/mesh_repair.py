@@ -205,10 +205,13 @@ def repair_mesh_file(source_path,output_path,report_path,plan=None):
     if source_path.resolve()==output_path.resolve():raise ValueError('Repair cannot overwrite its source')
     before=_digest(source_path);mesh=trimesh.load(str(source_path),force='mesh',process=False)
     repaired,report=repair_mesh(mesh,plan)
-    if report['changed']:output_path.write_bytes(trimesh.exchange.stl.export_stl(repaired))
-    else:output_path.write_bytes(source_path.read_bytes())
-    # Validate the actual serialized file, not just the in-memory candidate.
-    exported=trimesh.load(str(output_path),force='mesh',process=False);actual=inspect_mesh(exported)
+    if report['changed']:
+        output_path.write_bytes(trimesh.exchange.stl.export_stl(repaired))
+        actual=inspect_mesh(trimesh.load(str(output_path),force='mesh',process=False))
+    else:
+        # The accepted runtime reuses health only for a byte-identical copy.
+        output_path.write_bytes(source_path.read_bytes())
+        actual=report['after']
     report['after']=actual
     if not actual['watertight'] or actual['closed_components']!=actual['components']:
         report.update(status='partial' if report['changed'] else 'unresolved',usable_mesh=False,

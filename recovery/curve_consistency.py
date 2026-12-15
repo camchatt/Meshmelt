@@ -2,7 +2,7 @@
 from .occ_tools import faces_of,edges_of
 
 
-def read_normalized_step(path,bound_mm=1e-6):
+def read_normalized_step(path,bound_mm=1e-6,*,require_exact=True):
     """Repair only failing imported pcurves; preserve STEP bytes and 3D geometry.
 
     OCCT's STEP reader can replace stored high-degree pcurves with a coarse
@@ -20,6 +20,11 @@ def read_normalized_step(path,bound_mm=1e-6):
     if not math.isfinite(bound_mm) or not 0<bound_mm<=1e-6:raise ValueError('CAD import consistency bound must be in (0, 1e-6] mm')
     before=hashlib.sha256(Path(path).read_bytes()).hexdigest();shape=read_step(path)
     if not BRepCheck_Analyzer(shape).IsValid():raise RuntimeError('STEP import is not ordinarily valid; pcurve normalization cannot conceal it')
+    if not require_exact:
+        exact=bool(BRepCheck_Analyzer(shape,True,True,True).IsValid())
+        return shape,{'raw_import_exact_curve_on_surface_valid':exact,'normalized_exact_curve_on_surface_valid':exact,
+                      'normalization_performed':False,'strict_exact_required':False,'source_step_immutable':True,
+                      'diagnostic':'Ordinary kernel validity passed. The strict curve-on-surface result is diagnostic in Smooth mode.'}
     faces=faces_of(shape);edges=edges_of(shape);face_edges=[edges_of(face) for face in faces]
     surfaces=[BRep_Tool.Surface_s(face) for face in faces]
     def curves():

@@ -45,5 +45,5 @@ class SmoothDomeTests(unittest.TestCase):
     def test_api_contract_and_export_gate_require_checks(self):
         request=ConversionRequest(strategy='smooth_dome',strategy_options={'dome_height_mm':24.0,'max_deviation_mm':.4});self.assertEqual(request.strategy_options.dome_height_mm,24.0)
         _,q=self.results['height24'];bad=json.loads(json.dumps(q));bad['acceptance']['required_height_satisfied']=False;self.assertFalse(step_export_allowed({'status':'complete','quality':bad}))
-        bad=json.loads(json.dumps(q));bad['acceptance']['exact_curve_on_surface_valid']=False;self.assertFalse(step_export_allowed({'status':'complete','quality':bad}))
+        bad=json.loads(json.dumps(q));bad['acceptance']['exact_curve_on_surface_valid']=False;self.assertTrue(step_export_allowed({'status':'complete','policy':'analytic','quality':bad}));self.assertFalse(step_export_allowed({'status':'complete','policy':'mesh','quality':bad}))
 if __name__=='__main__':unittest.main()

@@ -1,4 +1,5 @@
-# Preserve upstream legal texts verbatim, including line endings and whitespace.
-packaging/windows/release-materials/licenses/** -text -whitespace
-LICENSES/** -text -whitespace
-recovery/THREAD-APACHE-2.0.txt -text -whitespace
+* -text
+*.stl -diff
+*.step -diff
+*.webp -diff
+*.png -diff

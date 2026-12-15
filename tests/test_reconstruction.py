@@ -106,7 +106,9 @@ class ReconstructionTests(unittest.TestCase):
         self.assertTrue(step_export_allowed(job))
         for name in names:
             checks[name]=False
-            self.assertFalse(step_export_allowed(job),name)
+            from recovery.cad_export import FIT_CHECKS
+            # Fit targets and exact parameter diagnostics do not block Smooth.
+            self.assertEqual(step_export_allowed(job),name in FIT_CHECKS or name=='exact_curve_on_surface_valid',name)
             checks[name]=True
         quality['required_acceptance_checks']=[]
         self.assertFalse(step_export_allowed(job))

@@ -31,27 +31,24 @@ class WorkerProcessTests(unittest.TestCase):
                     if stream:stream.close()
             self.assertFalse((folder/'worker-python.log').exists())
 
-    def test_configuration(self):
-        with patch.dict(os.environ, {'MESH_TO_CAD_JOB_TIMEOUT_SECONDS': '0'}):
-            self.assertIsNone(configured_timeout())
-        self.assertEqual(configured_timeout(1800),1800)
-        for value in (-1,float('nan'),float('inf')):
-            with self.assertRaises(ValueError):configured_timeout(value)
+    def test_legacy_configuration_cannot_enable_deadlines(self):
+        for value in (None, 0, .01, 1800, -1, float('nan'), float('inf')):
+            with patch.dict(os.environ, {'MESH_TO_CAD_JOB_TIMEOUT_SECONDS': '1'}):
+                self.assertIsNone(configured_timeout(value))
 
-    def test_live_output_and_timeout_retained(self):
+    def test_live_output_and_monitoring_continue_past_old_deadline(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp)
             (folder/'progress.json').write_text('{"stage":"build_faces","message":"Test face"}')
             with (folder/'worker.log').open('ab',buffering=0) as log:
                 event(log,'START','test')
-                process=subprocess.Popen([sys.executable,'-u','-c',"import time;print('before long operation',flush=True);time.sleep(30)"],stdout=log,stderr=subprocess.STDOUT)
-                with self.assertRaisesRegex(RuntimeError,'build_faces'):
-                    wait_worker(process,folder,log,.5,heartbeat=.1)
+                process=subprocess.Popen([sys.executable,'-u','-c',"import time;print('before long operation',flush=True);time.sleep(.5)"],stdout=log,stderr=subprocess.STDOUT)
+                self.assertEqual(wait_worker(process,folder,log,.01,heartbeat=.05),0)
             output=(folder/'worker.log').read_text()
             self.assertIn('before long operation',output)
             self.assertIn('RUNNING',output)
-            self.assertIn('TIMEOUT',output)
-            self.assertIsNotNone(process.poll())
+            self.assertNotIn('TIMEOUT',output)
+            self.assertEqual(process.poll(),0)
 
     def test_no_deadline_and_exit_logging(self):
         with tempfile.TemporaryDirectory() as tmp:

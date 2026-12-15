@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:menu": "node scripts/test-streamlined-menu.cjs",
+    "test:samples": "node scripts/test-sample-picker.cjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },

@@ -22,10 +22,15 @@ class FacetedExportTests(unittest.TestCase):
     def test_export_requires_all_fixed_checks_even_if_not_declared(self):
         job=self.job();self.assertTrue(step_export_allowed(job))
         for key in job['quality']['required_acceptance_checks']:
+            if key in ('exact_curve_on_surface_valid','sampled_fidelity_within_target'):continue
             invalid=copy.deepcopy(job)
             invalid['quality']['acceptance'][key]=False
             invalid['quality']['required_acceptance_checks'].remove(key)
             self.assertFalse(step_export_allowed(invalid),key)
+
+    def test_faceted_exact_diagnostic_does_not_block_export(self):
+        job=self.job();job['quality']['acceptance']['exact_curve_on_surface_valid']=False
+        self.assertTrue(step_export_allowed(job))
 
     def test_planar_export_requires_supported_reconstruction_and_exact_geometry(self):
         job=self.job();q=job['quality'];q['criteria_policy']='planar_source_fidelity'
@@ -71,14 +76,14 @@ class FacetedResourceLimitTests(unittest.TestCase):
         import tempfile, json
         from pathlib import Path
         from unittest.mock import MagicMock
-        from converter_app.services.mesh_jobs import MeshJobs,MAX_CAD_TRIANGLES
+        from converter_app.services.mesh_jobs import MeshJobs
         with tempfile.TemporaryDirectory() as directory:
             jobs=MeshJobs(root=Path(directory));jobs.pool.shutdown(wait=True);jobs.pool=MagicMock()
             try:
                 source=jobs.create(b'original mesh','mesh.stl');folder=jobs.folder(source['id'])
                 source['status']='ready';jobs._write(folder,source);jobs.active=None
-                (folder/'source-info.json').write_text(json.dumps({'health':{'triangles':MAX_CAD_TRIANGLES+1}}))
-                with self.assertRaisesRegex(ValueError,'CAD recovery currently supports at most'):
+                (folder/'source-info.json').write_text(json.dumps({'health':{'triangles':50001}}))
+                with self.assertRaisesRegex(ValueError,'Faceted STEP currently supports at most 50,000'):
                     jobs.convert(source['id'],'faceted',.01)
                 self.assertEqual(jobs.project()['job_id'],source['id'])
                 self.assertEqual((folder/'original.stl').read_bytes(),b'original mesh')

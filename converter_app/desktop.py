@@ -3,7 +3,7 @@ import os,sys,json,time,socket,threading,secrets,argparse,webbrowser,ctypes
 from pathlib import Path
 from fastapi import Request
 
-VERSION='0.1.13-rc.23'
+VERSION='0.1.13-rc.26'
 WORKER_MODE=len(sys.argv)>1 and sys.argv[1]=='--geometry-worker'
 WORKER_FOLDER=Path(sys.argv[3]) if WORKER_MODE and len(sys.argv)>3 else None
 ORIGINAL_ARGS=list(sys.argv)
@@ -13,7 +13,7 @@ def resources():return Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().pare
 
 
 def user_data():
-    return Path(os.environ.get('LOCALAPPDATA',Path.home()/'AppData/Local'))/'MeshToCAD'
+    return Path(os.environ.get('LOCALAPPDATA',Path.home()/'AppData/Local'))/'MeshToCAD'/VERSION
 
 
 def redirect_missing_streams(path):
@@ -37,41 +37,60 @@ def local_write_origin_allowed(origin,host,fetch_site=None):
     except (ValueError,TypeError):return False
 
 
-def reset_existing_instance(data, no_browser=False):
-    """Reuse this version with a fresh project; gracefully retire an older app."""
-    from urllib.request import urlopen, Request as UrlRequest
-    from urllib.error import HTTPError
-    from urllib.parse import urlsplit
-    import re
-    runtime=data/'desktop-runtime.json'
-    if not runtime.is_file():return False
+def reopen(data, no_browser):
+    """Only read status. Never clear a project or stop a conversion on launch."""
+    from urllib.request import urlopen
     try:
-        info=json.loads(runtime.read_text(encoding='utf8'))
-        parsed=urlsplit(info['url'])
-        if parsed.scheme!='http' or parsed.hostname not in ('127.0.0.1','localhost') or parsed.username or parsed.port!=info['port']:return False
-        base=f'http://127.0.0.1:{parsed.port}'
-        def read(path):
-            with urlopen(base+path,timeout=3) as response:return response.read().decode('utf8')
-        status=json.loads(read('/api/desktop/status'))
-        if status.get('pid')!=info['pid']:return False
-        html=read('/')
-        match=re.search(r'window\.meshToCadSession=("[^"\r\n]+")',html)
-        if not match:raise RuntimeError('Running app cannot be reset securely. Quit it before reopening Meshmelt.')
-        token=json.loads(match.group(1))
-        same=status.get('version')==VERSION
-        action='/api/desktop/new-project' if same else '/api/desktop/quit'
-        request=UrlRequest(base+action,data=b'',method='POST',headers={'X-Mesh-To-Cad-Session':token})
-        with urlopen(request,timeout=15):pass
-        if same:
-            if not no_browser:webbrowser.open(info['url'])
-            return True
-        for _ in range(100):
-            try:read('/api/desktop/status')
-            except OSError:return False
-            time.sleep(.1)
-        raise RuntimeError('The older Meshmelt app is still closing. Retry after it stops.')
-    except HTTPError as exc:raise RuntimeError("The running Meshmelt app could not be reset. Quit it and reopen the executable.") from exc
-    except (OSError,ValueError,KeyError):return False
+        info = json.loads((data/'desktop-runtime.json').read_text(encoding='utf8'))
+        port = info['port']
+        if type(port) is not int or not 0 < port < 65536:
+            return False
+        base = f'http://127.0.0.1:{port}'
+        url = base + '/#/mesh'
+        if info['url'] != url:
+            return False
+        with urlopen(base+'/api/desktop/status', timeout=.6) as response:
+            status = json.load(response)
+        if not isinstance(status, dict) or status.get('pid') != info['pid'] or not status.get('standalone'):
+            return False
+        if status.get('version') != VERSION:
+            raise RuntimeError('Another version is using this data folder. Finish your work and choose Quit app before retrying.')
+        if status.get('closing'):
+            return False
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    if not no_browser:
+        try:
+            if webbrowser.open(url):
+                return True
+        except Exception:
+            pass
+        raise RuntimeError(f'Meshmelt is running. Open {url} in your browser.')
+    return True
+
+
+def acquire_instance(data, no_browser, timeout=20):
+    import hashlib
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create = kernel.CreateMutexW
+    create.argtypes = (ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p)
+    create.restype = ctypes.c_void_p
+    key = hashlib.sha256(str(data).casefold().encode()).hexdigest()[:16]
+    deadline = time.monotonic() + timeout
+    while True:
+        ctypes.set_last_error(0)
+        handle = create(None, False, 'Local\\MeshToCAD_'+key)
+        error = ctypes.get_last_error()
+        if not handle:
+            raise ctypes.WinError(error)
+        if error != 183:
+            return handle
+        kernel.CloseHandle(ctypes.c_void_p(handle))
+        if reopen(data, no_browser):
+            return None
+        if time.monotonic() >= deadline:
+            raise RuntimeError('The Meshmelt data folder is still in use. Wait for any conversion to finish, choose Quit app in the existing window, then try again. If the app is unresponsive, save your work and restart Windows.')
+        time.sleep(.2)
 
 
 def main():
@@ -89,19 +108,13 @@ def main():
     os.environ['MESH_TO_CAD_RESOURCE_ROOT']=str(resources())
     os.environ['MESH_TO_CAD_DATA_DIR']=str(data)
     os.environ['MESH_TO_CAD_STANDALONE']='1'
-    if reset_existing_instance(data,args.no_browser):return 0
-    instance=None
-    if os.name=='nt':
-        import hashlib
-        kernel=ctypes.WinDLL('kernel32',use_last_error=True);kernel.CreateMutexW.restype=ctypes.c_void_p
-        key=hashlib.sha256(str(data).casefold().encode()).hexdigest()[:16]
-        instance=kernel.CreateMutexW(None,False,'Local\\MeshToCAD_'+key)
-        if ctypes.get_last_error()==183:
-            kernel.CloseHandle(ctypes.c_void_p(instance))
-            for _ in range(50):
-                if reset_existing_instance(data,args.no_browser):return 0
-                time.sleep(.1)
-            raise RuntimeError('Another Meshmelt instance is starting. Retry shortly.')
+    instance = None
+    if os.name == 'nt':
+        instance = acquire_instance(data, args.no_browser)
+        if instance is None:
+            return 0
+    elif reopen(data, args.no_browser):
+        return 0
     from contextlib import asynccontextmanager
     from fastapi import FastAPI,HTTPException
     from fastapi.responses import HTMLResponse,JSONResponse
@@ -109,7 +122,7 @@ def main():
     from starlette.middleware.trustedhost import TrustedHostMiddleware
     import uvicorn
     from converter_app.mesh_routes import router,jobs
-    token=secrets.token_urlsafe(32);state={'server':None}
+    token=secrets.token_urlsafe(32);state={'server':None,'closing':False}
     @asynccontextmanager
     async def lifespan(app):
         yield
@@ -123,7 +136,7 @@ def main():
             return JSONResponse({'detail':'State changes require this local app origin'},status_code=403)
         return await call_next(request)
     @app.get('/api/desktop/status')
-    def desktop_status():return {'ok':True,'version':VERSION,'standalone':True,'pid':os.getpid(),'frozen':bool(getattr(sys,'frozen',False)),'executable':sys.executable}
+    def desktop_status():return {'ok':True,'version':VERSION,'standalone':True,'closing':state['closing'],'pid':os.getpid(),'frozen':bool(getattr(sys,'frozen',False)),'executable':sys.executable}
     @app.post('/api/desktop/new-project')
     def new_project(request:Request):
         if not secrets.compare_digest(request.headers.get('X-Mesh-To-Cad-Session',''),token):raise HTTPException(403,'Invalid local session')
@@ -131,6 +144,7 @@ def main():
     @app.post('/api/desktop/quit')
     def quit_app(request:Request):
         if not secrets.compare_digest(request.headers.get('X-Mesh-To-Cad-Session',''),token):raise HTTPException(403,'Invalid local session')
+        state["closing"] = True
         def stop():time.sleep(.3);state['server'].should_exit=True
         threading.Thread(target=stop,daemon=True).start()
         return {'stopping':True}
@@ -144,7 +158,7 @@ def main():
     port=sock.getsockname()[1];url=f'http://127.0.0.1:{port}/#/mesh'
     runtime={'pid':os.getpid(),'url':url,'port':port,'version':VERSION,'data_dir':str(data)}
     (data/'desktop-runtime.json').write_text(json.dumps(runtime,indent=2),encoding='utf8')
-    server=uvicorn.Server(uvicorn.Config(app,host='127.0.0.1',port=port,log_level='info',loop='asyncio',http='h11',ws='none',access_log=False));state['server']=server
+    server=uvicorn.Server(uvicorn.Config(app,host='127.0.0.1',port=port,log_level='info',loop='asyncio',http='h11',ws='none',timeout_graceful_shutdown=5,access_log=False));state['server']=server
     if not args.no_browser:
         def open_ui():
             problem = 'Meshmelt did not start listening in time.'
@@ -180,6 +194,6 @@ def run():
         if WORKER_MODE and WORKER_FOLDER:
             with (WORKER_FOLDER/'worker.log').open('a',encoding='utf8') as log:log.write(traceback.format_exc())
             raise SystemExit(1)  # No modal/bootloader GUI for a background worker failure.
-        path=user_data()/'logs/desktop-error.log';path.parent.mkdir(parents=True,exist_ok=True);path.write_text(traceback.format_exc(),encoding='utf8')
+        path=Path(os.environ.get('MESH_TO_CAD_DATA_DIR',user_data()))/'logs/desktop-error.log';path.parent.mkdir(parents=True,exist_ok=True);path.write_text(traceback.format_exc(),encoding='utf8')
         if os.name=='nt' and '--no-browser' not in ORIGINAL_ARGS:ctypes.windll.user32.MessageBoxW(None,f'Meshmelt could not start. Details: {path}\n\n{exc}','Meshmelt',0x10)
         raise SystemExit(1)
