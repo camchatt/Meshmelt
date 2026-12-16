@@ -11,7 +11,7 @@ import numpy as np
 def nonadjacent_crossings(mesh,max_hits=100,progress=None):
     import igl
     from vtkmodules.vtkCommonCore import vtkPoints,vtkIdList
-    from vtkmodules.vtkCommonDataModel import vtkCellArray,vtkPolyData,vtkStaticCellLocator
+    from vtkmodules.vtkCommonDataModel import vtkCellArray,vtkPolyData,vtkCellTreeLocator
     from vtkmodules.util.numpy_support import numpy_to_vtk,numpy_to_vtkIdTypeArray
     if max_hits<1:raise ValueError('max_hits must be positive')
     start=time.perf_counter();tri=np.asarray(mesh.triangles);faces=np.asarray(mesh.faces,dtype=np.int64)
@@ -19,7 +19,7 @@ def nonadjacent_crossings(mesh,max_hits=100,progress=None):
     points=vtkPoints();points.SetData(numpy_to_vtk(np.asarray(mesh.vertices),deep=True))
     cells=vtkCellArray();cells.SetCells(len(faces),numpy_to_vtkIdTypeArray(np.column_stack((np.full(len(faces),3,dtype=np.int64),faces)).ravel(),deep=True))
     poly=vtkPolyData();poly.SetPoints(points);poly.SetPolys(cells)
-    locator=vtkStaticCellLocator();locator.SetDataSet(poly);locator.BuildLocator()
+    locator=vtkCellTreeLocator();locator.SetDataSet(poly);locator.BuildLocator()
     boxes=np.column_stack((tri.min(axis=1),tri.max(axis=1)));tested=0;hits=[];complete=True
     last_update = time.monotonic()
     for i,bounds in enumerate(boxes):
@@ -32,7 +32,8 @@ def nonadjacent_crossings(mesh,max_hits=100,progress=None):
             b=boxes[candidates];candidates=candidates[np.all(b[:,:3]<=bounds[3:],axis=1)&np.all(b[:,3:]>=bounds[:3],axis=1)]
         if len(candidates):
             candidates=candidates[~np.any(faces[candidates,:,None]==faces[i][None,None,:],axis=(1,2))]
-        for j in candidates:
+        # Locator traversal order is unspecified; use source IDs for stable capped hits.
+        for j in np.sort(candidates):
             j=int(j);tested+=1
             hit,coplanar,a,b=igl.tri_tri_intersection_test_3d(*(np.asarray(v).reshape(1,3) for v in [*tri[i],*tri[j]]))
             if not hit:continue
@@ -45,10 +46,10 @@ def nonadjacent_crossings(mesh,max_hits=100,progress=None):
             hits.append(record)
             if len(hits)>=max_hits:complete=False;break
         if not complete:break
-    return {'method':'VTK static locator and exact AABB filtering; libigl core triangle intersection test','triangles':len(faces),'tested_nonadjacent_bbox_pairs':tested,'exhausted_nonadjacent_pairs':complete,'hit_limit':max_hits,'hits':hits,'seconds':time.perf_counter()-start,'no_intersection_certified':False,'limitations':['Shared-vertex pairs are excluded.','Coplanar contacts require separate overlap analysis.','Floating-point triangle predicates are diagnostic evidence, not a certified global intersection proof.']}
+    return {'method':'VTK cell-tree locator and exact AABB filtering; libigl core triangle intersection test','triangles':len(faces),'tested_nonadjacent_bbox_pairs':tested,'exhausted_nonadjacent_pairs':complete,'hit_limit':max_hits,'hits':hits,'seconds':time.perf_counter()-start,'no_intersection_certified':False,'limitations':['Shared-vertex pairs are excluded.','Coplanar contacts require separate overlap analysis.','Floating-point triangle predicates are diagnostic evidence, not a certified global intersection proof.']}
 
 
-ALGORITHM_VERSION=3
+ALGORITHM_VERSION=4
 
 
 def cache_source_audit(source,report_path,nonadjacent,adjacent=None):
