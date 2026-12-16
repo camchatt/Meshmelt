@@ -10,9 +10,9 @@ from .topology_audit import step_audit, stl_audit
 from .validation import digest, validate
 
 
-def validate_candidate(source, output, shape, construction, target, samples):
+def validate_candidate(source, output, shape, construction, target, samples, *, require_exact=False):
     source_hash = digest(source)
-    serialized, serialization = checked_edit_export(shape, output, require_exact=False)
+    serialized, serialization = checked_edit_export(shape, output, require_exact=require_exact)
     if construction["strategy"] == "radial_section_vessel":
         from .cad_contacts import check_surface_contacts
         screen = check_surface_contacts(serialized, Path(output).with_suffix(".contacts.json"),
@@ -21,8 +21,8 @@ def validate_candidate(source, output, shape, construction, target, samples):
         if not screen["passed"]:
             raise ValueError("CAD surface contact check: " + screen["status"] + ". " + screen.get("reason", ""))
     construction.update(serialization=serialization, faces_fallback=0, unresolved_faces=0,
-                        unresolved_area_pct=0., bspline_source_area_pct=100.,
-                        retained_facet_source_area_pct=0.)
+                        unresolved_area_pct=0., retained_facet_source_area_pct=0.)
+    construction.setdefault("bspline_source_area_pct", 100.)
     # Large periodic supports need a practical tessellation. All mesh vertices
     # and centroids are still compared, and reverse points use the exact CAD.
     proxy = {"proxy_deflection": min(.05, target / 4), "proxy_angle": .2} if construction["strategy"] == "radial_section_vessel" else {}
@@ -42,7 +42,8 @@ def validate_candidate(source, output, shape, construction, target, samples):
     if "surface_contact_screen" in construction:
         acceptance["cad_surface_contact_screen_passed"] = construction["surface_contact_screen"]["passed"]
         report["cad_surface_contact_screen"] = construction["surface_contact_screen"]
-    required = [key for key in acceptance if key not in ("accepted", "exact_curve_on_surface_valid")]
+    required = [key for key in acceptance if key != "accepted"
+                and (require_exact or key != "exact_curve_on_surface_valid")]
     acceptance["accepted"] = all(acceptance[key] for key in required)
     report.update(required_acceptance_checks=required, topology_audit={"step": step})
     return report, serialized

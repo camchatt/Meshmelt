@@ -6,6 +6,9 @@ EXACT_CHECK = 'exact_curve_on_surface_valid'
 
 def strict_exact_required(quality, policy=None):
     q = quality or {}
+    reconstruction = q.get('reconstruction') or {}
+    if q.get('strategy') == 'rounded_stock' or reconstruction.get('method') == 'countersunk_stock':
+        return True
     mode = policy or q.get('validation_policy') or (q.get('representation') or {}).get('policy')
     if mode is not None:
         return mode == 'mesh'

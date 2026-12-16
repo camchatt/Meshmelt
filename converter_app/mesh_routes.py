@@ -136,7 +136,7 @@ def step_export_allowed(job):
         try:SmoothIntent.model_validate(job.get('intent'))
         except ValueError:return False
     if criteria in ('smooth_reconstruction','smooth_primitives','general_smooth'):
-        if q.get('reconstruction',{}).get('strategy') not in ('smooth_dome','smooth_primitives','radial_shell','mechanical_joint','general_smooth','section_fit'):return False
+        if q.get('reconstruction',{}).get('strategy') not in ('smooth_dome','smooth_primitives','radial_shell','mechanical_joint','general_smooth','section_fit','rounded_stock'):return False
         if not q.get('required_acceptance_checks'):return False
     if criteria in ('planar_source_fidelity','faceted_source_fidelity') and not q.get('required_acceptance_checks'):return False
     if criteria=='planar_source_fidelity' and q.get('representation',{}).get('classification')!='planar_mesh_reconstruction':return False

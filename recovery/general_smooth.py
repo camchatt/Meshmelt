@@ -146,6 +146,13 @@ def reconstruct(source,output,options,progress=None,runtime=None,samples=20000,*
 
     # Explicit strategies and recursive generic fitting never opt into this hook.
 
+    if construction_search and original_profiles is not None:
+        from .countersunk_stock import try_countersunk_stock
+
+        proposal = try_countersunk_stock(mesh, source, output, options, emit, runtime, samples, original_profiles)
+        if proposal is not None:
+            return proposal
+
     if construction_search:
 
         from .opening_refit.route import try_construction
@@ -195,6 +202,13 @@ def reconstruct(source,output,options,progress=None,runtime=None,samples=20000,*
 
         if proposal is not None:
 
+            return proposal
+
+    if section_search and stock_result is None:
+        from .rounded_stock import try_rounded_stock
+
+        proposal = try_rounded_stock(mesh, source, output, options, emit, runtime, samples, original_profiles)
+        if proposal is not None:
             return proposal
 
     from .fit_mesh import fitting_mesh
