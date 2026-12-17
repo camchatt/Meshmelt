@@ -298,14 +298,14 @@ def boundary_retention(source,candidate,allowed_changed_faces=None):
             'method':'Every source face center, two-sided generalized winding probes, and original bounds; buried union faces may disappear.',
             'limitations':['Fast winding classification and face-center distances are sampled numerical evidence, not exact material equivalence.']}
 
-def stock_surface_retention(source, candidate, change):
-    """Qualify whole-surface remeshing of one measured through-hole stock."""
+def stock_surface_retention(source, candidate, change, *, rounded=False):
+    """Qualify topology-preserving resampling of measured analytic stock."""
     target = .1
     maximum_limit = min(3.5 * target, .02 * float(np.linalg.norm(source.extents)))
     bounds_shift = float(np.max(abs(source.bounds - candidate.bounds)))
     same_through_topology = (
         source.is_volume and candidate.is_volume and source.body_count == candidate.body_count == 1
-        and source.euler_number == candidate.euler_number == 0
+        and source.euler_number == candidate.euler_number == (2 if rounded else 0)
     )
     volume_change = abs(float(candidate.volume - source.volume)) / max(abs(float(source.volume)), 1e-15)
     fits = [change[name] for name in ('source_to_repaired', 'repaired_to_source')]
@@ -313,8 +313,9 @@ def stock_surface_retention(source, candidate, change):
     return {
         'passed': bool(same_through_topology and fits_surface and bounds_shift <= maximum_limit
                        and volume_change <= .01),
-        'method': 'Bounded full-surface resampling of one source-supported countersunk through-hole',
-        'single_through_topology_preserved': bool(same_through_topology),
+        'method': ('Bounded full-surface resampling of a source-supported round protrusion' if rounded else 'Bounded full-surface resampling of one source-supported countersunk through-hole'),
+        'single_body_topology_preserved': bool(same_through_topology),
+        **({} if rounded else {'single_through_topology_preserved': bool(same_through_topology)}),
         'max_sampled_surface_shift_limit_mm': maximum_limit,
         'p95_sampled_surface_shift_limit_mm': target,
         'bounds_change_max_mm': bounds_shift,
@@ -341,13 +342,13 @@ def validate_candidate(source,candidate_path,method,allowed_changed_faces=None):
     adjacent=adjacent_crossings(candidate);report['adjacent_crossing_audit']=adjacent
     if adjacent['hits'] or not adjacent['exhausted_shared_vertex_pairs']:
         report['reason']='Candidate has overlapping adjacent triangles or the shared-vertex scan is incomplete';return report
-    if method == 'stock_surface':
+    if method in ('stock_surface', 'rounded_stock_surface'):
         change=surface_change(source,candidate,include_face_centers=True)
-        retention=stock_surface_retention(source,candidate,change)
+        retention=stock_surface_retention(source,candidate,change,rounded=method=='rounded_stock_surface')
         report['boundary_retention']=retention
         report['surface_change']=change
         if not retention['passed']:
-            report['reason']='Stock resampling failed through-hole topology or bounded bidirectional surface retention';return report
+            report['reason']='Stock resampling failed single-body topology or bounded bidirectional surface retention';return report
     else:
         retention=boundary_retention(source,candidate,allowed_changed_faces);report['boundary_retention']=retention
         if not retention['passed']:
@@ -388,7 +389,7 @@ def repair_crossings(source_path,output_path,report_path,progress=None,backends=
             complete=initial['exhausted_nonadjacent_pairs'] and bool((source_adjacent or {}).get('exhausted_shared_vertex_pairs'))
             report.update(status='not_needed' if complete else 'unresolved',message='No surface crossings detected; no crossing repair was performed.' if complete else 'Surface-crossing checks are incomplete; conversion remains blocked.')
         else:
-            engines=backends if backends is not None else ('windows_native','blender_exact','cyclic_ring','bounded_local','stock_surface')
+            engines=backends if backends is not None else ('windows_native','blender_exact','cyclic_ring','bounded_local','stock_surface','rounded_stock_surface')
             root=report_path.parent/'crossing-attempts';root.mkdir(exist_ok=True)
             import uuid
             for name in engines:
@@ -423,6 +424,12 @@ def repair_crossings(source_path,output_path,report_path,progress=None,backends=
                         if candidate is None:
                             attempt['engine']=evidence
                             raise ValueError(evidence.get('reason','No supported countersunk stock repair'))
+                    elif name == 'rounded_stock_surface':
+                        from .rounded_stock_repair import repair_candidate
+                        candidate,evidence=repair_candidate(mesh,folder,tolerance=.1)
+                        if candidate is None:
+                            attempt['engine']=evidence
+                            raise ValueError(evidence.get('reason','No supported rounded stock repair'))
                     else:raise ValueError('Unknown crossing-repair backend')
                     attempt['engine']=evidence;path=folder/'candidate.stl';candidate.export(path)
                     allowed=None
