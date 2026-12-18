@@ -35,3 +35,17 @@ This app-root source is an export of the reviewed combined integration. [Provena
 Build the React frontend in `frontend/`, then use `packaging/windows/Meshmelt.spec` with the matching Python/CAD dependencies. Public builds deliberately omit private model weights and training code. Licenses and corresponding third-party sources accompany the Windows download. Private qualification inputs are not required by the application and are not distributed here.
 
 The application source is available for inspection. No app-wide open-source license has been granted. Vendored mesh2cad retains its MIT license; separately licensed components and samples retain their own terms. See [LICENSE.md](LICENSE.md).
+
+### Mac
+
+The Windows portable download is not available for macOS, but the source app runs
+on macOS with Python 3.12 and Node.js. From the repository root:
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r packaging/windows/requirements-build.lock.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+python -m converter_app.desktop
+```
