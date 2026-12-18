@@ -13,6 +13,8 @@ def resources():return Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().pare
 
 
 def user_data():
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Meshmelt"
     return Path(os.environ.get('LOCALAPPDATA',Path.home()/'AppData/Local'))/'MeshToCAD'/VERSION
 
 
@@ -197,3 +199,6 @@ def run():
         path=Path(os.environ.get('MESH_TO_CAD_DATA_DIR',user_data()))/'logs/desktop-error.log';path.parent.mkdir(parents=True,exist_ok=True);path.write_text(traceback.format_exc(),encoding='utf8')
         if os.name=='nt' and '--no-browser' not in ORIGINAL_ARGS:ctypes.windll.user32.MessageBoxW(None,f'Meshmelt could not start. Details: {path}\n\n{exc}','Meshmelt',0x10)
         raise SystemExit(1)
+
+if __name__ == "__main__":
+    run()
